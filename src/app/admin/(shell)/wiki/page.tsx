@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Plus, BookOpen, Clock, Pin } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
@@ -89,7 +90,7 @@ export default async function AdminWikiIndexPage({
       </div>
 
       {/* Search */}
-      <form className="flex items-center gap-2" action="/admin/wiki" method="get">
+      <Form className="flex items-center gap-2" action="/admin/wiki">
         <input
           type="search"
           name="q"
@@ -113,7 +114,7 @@ export default async function AdminWikiIndexPage({
             Clear
           </Link>
         )}
-      </form>
+      </Form>
 
       {/* Results */}
       {search ? (

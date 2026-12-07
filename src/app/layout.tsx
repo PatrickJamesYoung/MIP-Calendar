@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Montserrat, Work_Sans } from "next/font/google";
 import { PrivacySafeAnalytics } from "@/components/privacy-safe-analytics";
+import { NavigationProgress } from "@/components/navigation-progress";
 import "./globals.css";
 
 const montserrat = Montserrat({
@@ -40,6 +42,10 @@ export default function RootLayout({
       className={`${montserrat.variable} ${workSans.variable}`}
     >
       <body className="antialiased">
+        {/* Suspense: useSearchParams must not opt static pages out of prerendering. */}
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {children}
         <PrivacySafeAnalytics />
       </body>

@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -300,10 +301,9 @@ export default async function AdminSpacesPage({
         />
       </div>
 
-      <form
+      <Form
         className="mt-4 flex items-center gap-2"
         action="/admin/spaces"
-        method="get"
       >
         {filter && <input type="hidden" name="status" value={filter} />}
         {!filter && <input type="hidden" name="status" value="all" />}
@@ -341,7 +341,7 @@ export default async function AdminSpacesPage({
             Clear
           </Link>
         )}
-      </form>
+      </Form>
 
       {rows.length === 0 ? (
         <div className="mt-8 p-8 border border-dashed border-mip-gray-300 text-center">

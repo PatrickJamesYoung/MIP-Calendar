@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { AdminRole } from "@/lib/types";
 import { NAV, type NavGroup } from "./nav-config";
+import { LinkPending } from "@/components/link-pending";
 
 interface Props {
   role: AdminRole;
@@ -16,6 +17,13 @@ interface Props {
  */
 export function AdminNav({ role }: Props) {
   const pathname = usePathname();
+  // Optimistic highlight: move the active state to the clicked item
+  // immediately instead of waiting for the new page to arrive.
+  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(
+    null
+  );
+  const pendingHref = clicked && clicked.from === pathname ? clicked.href : null;
+  const onNavigate = (href: string) => setClicked({ href, from: pathname });
 
   return (
     <nav className="hidden md:flex items-center gap-1">
@@ -23,15 +31,18 @@ export function AdminNav({ role }: Props) {
         if (entry.kind === "link") {
           const leaf = entry.leaf;
           if (leaf.superOnly && role !== "super") return null;
-          const isActive = leaf.exact
-            ? pathname === leaf.href
-            : pathname.startsWith(leaf.href);
+          const isActive = pendingHref
+            ? pendingHref === leaf.href
+            : leaf.exact
+              ? pathname === leaf.href
+              : pathname.startsWith(leaf.href);
           return (
             <NavLink
               key={leaf.href}
               href={leaf.href}
               active={isActive}
               label={leaf.label}
+              onNavigate={onNavigate}
             />
           );
         }
@@ -47,6 +58,8 @@ export function AdminNav({ role }: Props) {
             key={`${entry.group.label}-${i}`}
             group={{ ...entry.group, items: visibleItems }}
             pathname={pathname}
+            pendingHref={pendingHref}
+            onNavigate={onNavigate}
           />
         );
       })}
@@ -58,14 +71,17 @@ function NavLink({
   href,
   active,
   label,
+  onNavigate,
 }: {
   href: string;
   active: boolean;
   label: string;
+  onNavigate: (href: string) => void;
 }) {
   return (
     <Link
       href={href}
+      onClick={() => onNavigate(href)}
       className={`mip-button-text px-3 py-1.5 transition-colors ${
         active
           ? "bg-mip-purple text-mip-white"
@@ -74,6 +90,7 @@ function NavLink({
       style={{ borderRadius: "var(--radius-button)" }}
     >
       {label}
+      <LinkPending />
     </Link>
   );
 }
@@ -81,16 +98,20 @@ function NavLink({
 function NavDropdown({
   group,
   pathname,
+  pendingHref,
+  onNavigate,
 }: {
   group: NavGroup;
   pathname: string;
+  pendingHref: string | null;
+  onNavigate: (href: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const groupActive = group.activePrefixes.some((prefix) =>
-    pathname.startsWith(prefix)
-  );
+  const groupActive = pendingHref
+    ? group.items.some((it) => it.href === pendingHref)
+    : group.activePrefixes.some((prefix) => pathname.startsWith(prefix));
 
   // Close on outside click and on Escape. Keeps behavior predictable
   // without pulling in a dropdown library.
@@ -140,15 +161,20 @@ function NavDropdown({
           style={{ borderRadius: "var(--radius-card)" }}
         >
           {group.items.map((item) => {
-            const isActive = item.exact
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
+            const isActive = pendingHref
+              ? pendingHref === item.href
+              : item.exact
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 role="menuitem"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  onNavigate(item.href);
+                }}
                 className={`block px-3 py-1.5 mip-button-text text-sm transition-colors ${
                   isActive
                     ? "bg-mip-purple/10 text-mip-purple"
@@ -156,6 +182,7 @@ function NavDropdown({
                 }`}
               >
                 {item.label}
+                <LinkPending />
               </Link>
             );
           })}
