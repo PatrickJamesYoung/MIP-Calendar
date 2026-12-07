@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Montserrat, Work_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { PrivacySafeAnalytics } from "@/components/privacy-safe-analytics";
 import { NavigationProgress } from "@/components/navigation-progress";
 import "./globals.css";
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// Fonts are bundled (SIL Open Font License, latin subset, variable weight)
+// instead of fetched from Google Fonts at build time, so production builds
+// don't fail when Google's CSS endpoint misbehaves for Vercel's builders.
+const montserrat = localFont({
+  src: "./fonts/montserrat-latin.woff2",
+  weight: "400 800",
   variable: "--font-montserrat",
   display: "swap",
 });
 
-const workSans = Work_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800", "900"],
+const workSans = localFont({
+  src: "./fonts/work-sans-latin.woff2",
+  weight: "500 900",
   variable: "--font-work-sans",
   display: "swap",
 });
