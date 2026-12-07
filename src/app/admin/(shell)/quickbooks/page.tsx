@@ -3,6 +3,7 @@ import { requireSuperAdmin } from "@/lib/auth";
 import { configuration, connection, qbo } from "@/lib/quickbooks/client";
 import { connectQuickBooks, disconnectQuickBooks, saveQuickBooksSettings, type ItemOption } from "./actions";
 import { QuickBooksDisconnectForm } from "@/components/quickbooks-disconnect-form";
+import { SubmitButton } from "@/components/submit-button";
 
 export const dynamic = "force-dynamic";
 export default async function QuickBooksSettings({ searchParams }: {
@@ -34,9 +35,9 @@ export default async function QuickBooksSettings({ searchParams }: {
       {c ? <p><strong>{c.company_name}</strong><br />Company ID: {c.realm_id}<br />
         Environment: {c.environment}<br />{!c.tokens_encrypted ? "Disconnected" : c.enabled ? "Enabled" : "Invoicing disabled; review setup or reconnect"}</p>
         : <p>No company connected. Select the MIP company, not Re:Action, when authorizing.</p>}
-      <form action={connectQuickBooks}><button className="rounded bg-neutral-900 px-4 py-2 text-white"
+      <form action={connectQuickBooks}><SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-white"
         disabled={!process.env.QBO_CLIENT_ID || !process.env.QBO_CLIENT_SECRET || !process.env.QBO_TOKEN_ENCRYPTION_KEY}>
-        {c ? "Reconnect QuickBooks" : "Connect to QuickBooks"}</button></form>
+        {c ? "Reconnect QuickBooks" : "Connect to QuickBooks"}</SubmitButton></form>
       <p className="text-sm text-neutral-600">Only super admins can connect or configure accounting. Tokens are encrypted server-side and refreshed automatically while authorization remains valid.</p>
       {c?.tokens_encrypted && <QuickBooksDisconnectForm company={c.company_name} realm={c.realm_id} action={disconnectQuickBooks} />}
     </section>
@@ -65,7 +66,7 @@ export default async function QuickBooksSettings({ searchParams }: {
         I verified automatic sending of imported invoices is OFF in QuickBooks (Account and Settings → Sales → Invoice payments), so creating an invoice will not email it before review.</label>
       <p className="text-sm">This is a one-time company setup check. QuickBooks can enable automatic sending independently of the API. If that happens, the portal detects it and disables further invoicing until this setting is checked again.</p>
       <p className="text-sm">Default terms: Net 15. Invoices are never sent automatically when a reservation is submitted or approved.</p>
-      <button className="rounded bg-neutral-900 px-4 py-2 text-white" disabled={!items.length}>Confirm MIP company and save</button>
+      <SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-white" disabled={!items.length}>Confirm MIP company and save</SubmitButton>
     </form>}
     <p className="text-sm text-neutral-600">Review the <Link className="underline" href="/reservations/privacy">Reservations Privacy Policy</Link> and <Link className="underline" href="/reservations/terms">Terms of Use</Link>. Connecting authorizes MIP reservation accounting only; this portal does not request QuickBooks Payments access.</p>
     <Link href="/admin/gear" className="underline">Back to reservations</Link>

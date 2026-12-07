@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { saveSpaceTemplate } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export const dynamic = "force-dynamic";
 
@@ -163,12 +164,12 @@ function TemplateCard({ template }: { template: Template }) {
         </label>
 
         <div className="flex justify-end">
-          <button
+          <SubmitButton
             type="submit"
             className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-neutral-800"
           >
             Save template
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </section>

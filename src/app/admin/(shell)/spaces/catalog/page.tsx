@@ -8,6 +8,7 @@ import {
   deleteSpace,
 } from "./actions";
 import { PhotoField } from "./photo-field";
+import { SubmitButton } from "@/components/submit-button";
 
 export const dynamic = "force-dynamic";
 
@@ -195,12 +196,12 @@ function NewSpaceForm() {
         </label>
 
         <div className="sm:col-span-6 flex justify-end">
-          <button
+          <SubmitButton
             type="submit"
             className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-neutral-800"
           >
             Add space
-          </button>
+          </SubmitButton>
         </div>
       </form>
     </section>
@@ -233,7 +234,7 @@ function SpaceRow({ item }: { item: Space }) {
               name="next_active"
               value={item.active ? "false" : "true"}
             />
-            <button
+            <SubmitButton
               type="submit"
               className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                 item.active
@@ -243,7 +244,7 @@ function SpaceRow({ item }: { item: Space }) {
               title={item.active ? "Click to deactivate" : "Click to activate"}
             >
               {item.active ? "Active" : "Inactive"}
-            </button>
+            </SubmitButton>
           </form>
         </td>
         <td className="px-3 py-2 text-right"></td>
@@ -339,12 +340,12 @@ function EditForm({ item }: { item: Space }) {
 
       <div className="sm:col-span-6 flex justify-between gap-2">
         <ConfirmDelete id={item.id} name={item.name} />
-        <button
+        <SubmitButton
           type="submit"
           className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800"
         >
           Save changes
-        </button>
+        </SubmitButton>
       </div>
     </form>
   );
@@ -365,12 +366,12 @@ function ConfirmDelete({ id, name }: { id: string; name: string }) {
           Delete <span className="font-medium">{name}</span>? This is permanent
           and will fail if any reservations still reference it.
         </p>
-        <button
+        <SubmitButton
           type="submit"
           className="w-full rounded-md bg-rose-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-rose-700"
         >
           Yes, delete
-        </button>
+        </SubmitButton>
       </form>
     </details>
   );

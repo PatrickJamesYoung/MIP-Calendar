@@ -400,3 +400,185 @@ textarea.mip-input {
   font-weight: 600;
 }
 .wiki-prose img { max-width: 100%; height: auto; border-radius: 4px; }
+
+/* ============================================
+   RESPONSIVENESS — instant feedback on every click
+   Goal: acknowledge any tap/click within ~100 ms, even when the server
+   takes longer (NN/g response-time limits; web.dev INP ≤ 200 ms).
+   ============================================ */
+
+/* Pressed states. Hover doesn't exist on touch screens, so this is the
+   only feedback phone users get. In @layer base so component-level
+   `active:` utilities still win. */
+@layer base {
+  a[href],
+  button,
+  [role="button"],
+  summary,
+  input[type="submit"],
+  input[type="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation; /* removes the legacy 300 ms tap delay */
+  }
+
+  button:not(:disabled),
+  [role="button"],
+  input[type="submit"]:not(:disabled),
+  input[type="button"]:not(:disabled) {
+    transition-property: color, background-color, border-color, opacity, filter, scale;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:active,
+  input[type="submit"]:not(:disabled):active,
+  input[type="button"]:not(:disabled):active {
+    scale: 0.97;
+    filter: brightness(0.92);
+    transition-duration: 40ms;
+  }
+
+  a[href]:active {
+    opacity: 0.7;
+  }
+
+  button:disabled,
+  input[type="submit"]:disabled {
+    cursor: not-allowed;
+  }
+
+  button[aria-busy="true"] {
+    cursor: progress;
+  }
+}
+
+/* Inline spinner used by <SubmitButton> and nav pending states. */
+.mip-spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 9999px;
+  animation: mip-spin 0.6s linear infinite;
+}
+
+@keyframes mip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Skeleton blocks for loading.tsx screens. */
+.mip-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-mip-gray-100) 0%,
+    var(--color-mip-gray-200) 50%,
+    var(--color-mip-gray-100) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: var(--radius-button);
+  animation: mip-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes mip-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Top-of-page navigation progress bar (see navigation-progress.tsx). */
+.mip-nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  height: 3px;
+  width: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--color-mip-cyan);
+  box-shadow: 0 0 6px var(--color-mip-cyan);
+}
+
+.mip-nav-progress[data-phase="loading"] {
+  opacity: 1;
+  animation: mip-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+.mip-nav-progress[data-phase="done"] {
+  animation: mip-progress-done 350ms ease-out forwards;
+}
+
+@keyframes mip-progress {
+  from {
+    width: 0;
+  }
+  8% {
+    width: 25%;
+  }
+  to {
+    width: 85%;
+  }
+}
+
+@keyframes mip-progress-done {
+  0% {
+    width: 100%;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+/* Small pending dot inside a nav link while its route loads. */
+.mip-link-pending {
+  display: inline-block;
+  width: 0;
+  height: 0.5em;
+  margin-left: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0;
+  vertical-align: 0.1em;
+  transition: width 120ms ease-out, margin 120ms ease-out, opacity 120ms ease-out;
+}
+
+.mip-link-pending.is-pending {
+  width: 0.5em;
+  margin-left: 0.4em;
+  opacity: 1;
+  animation: mip-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes mip-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mip-spinner,
+  .mip-skeleton,
+  .mip-link-pending.is-pending {
+    animation: none;
+  }
+  button:not(:disabled):active,
+  [role="button"]:active,
+  input[type="submit"]:not(:disabled):active {
+    scale: none;
+  }
+  .mip-nav-progress[data-phase="loading"] {
+    animation: none;
+    width: 60%;
+  }
+}

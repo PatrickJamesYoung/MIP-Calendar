@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -234,7 +235,7 @@ export default async function AdminGearPage({
       </div>
 
       {/* Search */}
-      <form className="mt-4 flex items-center gap-2" action="/admin/gear" method="get">
+      <Form className="mt-4 flex items-center gap-2" action="/admin/gear">
         {filter && <input type="hidden" name="status" value={filter} />}
         {!filter && <input type="hidden" name="status" value="all" />}
         {sortKey !== "created" && <input type="hidden" name="sort" value={sortKey} />}
@@ -269,7 +270,7 @@ export default async function AdminGearPage({
             Clear
           </Link>
         )}
-      </form>
+      </Form>
 
       {/* Results */}
       {rows.length === 0 ? (
