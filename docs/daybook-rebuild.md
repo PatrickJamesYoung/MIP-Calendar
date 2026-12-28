@@ -1,7 +1,8 @@
 # DC Daybook rebuild — architecture and operations
 
-Status: **scaffold**. Live sends disabled until `composeWithLlm` is wired and
-manual approval gate has run for at least 5 clean weekdays.
+Status: **dry runs only**. Scheduled runs fetch, compose, validate, and
+store a draft, but do not send unless the repository variable
+`DAYBOOK_LIVE_SEND` is `true`. Nothing has been sent to subscribers yet.
 
 ## Why this exists
 
@@ -20,22 +21,83 @@ events ingest.
 
 ## Runtime
 
-- **Scheduler**: GitHub Actions cron (`.github/workflows/daybook.yml`).
-  Weekdays 06:15 ET (`15 10 * * 1-5`), Sundays 07:00 ET (`0 11 * * 0`).
-  Cron is UTC on GitHub Actions and does not follow DST. The 1-hour
-  EDT↔EST drift is accepted, matching the existing `ingest.yml` decision.
+- **Scheduler**: Vercel Cron (`vercel.json`) calls `/api/daybook/cron`,
+  which handles daylight saving time and dispatches
+  `.github/workflows/daybook.yml` with `trigger=cron`. Weekdays 06:15 ET
+  (daybook), Sundays 07:00 ET (weekly planner).
 - **Fetchers**: Python 3.11, `ingest/daybook/fetch_daybook_sources.py`.
   Each source is isolated; failure in one does not abort the run.
-- **Composition, validation, send**: Next.js API routes at
+- **Composition**: deterministic, `src/lib/daybook/build.ts`. Every item a
+  fetcher returns is copied into the briefing as is. No LLM. (The earlier
+  LLM composer dropped movement-calendar events on 2026-10-12 and
+  2026-10-29; it was removed in December 2026.)
+- **Rendering, validation, send**: Next.js API routes at
   `/api/daybook/{run,sources,compose,send,alert}`, all bearer-gated by
   `DAYBOOK_BEARER_TOKEN`.
 - **State**: Supabase, `0300_daybook_schema.sql`. Five tables:
   `daybook_runs`, `daybook_sources`, `daybook_drafts`, `daybook_sends`,
-  `daybook_mirrors`.
+  `daybook_mirrors`. The `llm_*` columns on `daybook_drafts` are now
+  always null.
 - **Delivery**: Buttondown, single canonical send. No Gmail fallback.
-- **Notion mirror**: post-send only, via Notion API. Weather stripped.
 - **Alerting**: Resend email to `ADMIN_NOTIFY_EMAILS`; workflow also
   fires `/api/daybook/alert` on failure.
+- **Review**: `/admin/daybook/<run_id>` shows the rendered draft, the
+  validation report, and a per-section table of what each source returned
+  and whether the section was included, empty, skipped, or left out.
+
+## Sources and sections
+
+Sections appear in this order. A section with no items is left out.
+
+| Section in the email | Source key | Where it comes from |
+|---|---|---|
+| Movement Calendar | `mip_calendar` | MIP calendar ICS feed (hard-required) |
+| AlertDC | `alert_dc` | AlertDC list page; crime alerts skipped; publication day plus the day before |
+| Congressional Press Pool | `ebbs` | Senate EBBS "Upcoming Schedule" (ebbs.senate.gov) |
+| Congressional Committee Schedule | `congress` | api.congress.gov committee meetings |
+| Supreme Court | `scotus` | The Court's per-session argument calendar PDFs |
+| Trump's Schedule | `forth` | Factba.se / Roll Call public calendar |
+| Mayor's Office | `mayor` | "Mayor ... Public Calendar" releases in the mayor.dc.gov newsroom |
+| DC Council | `dc_council` | Council Hearings Management System (lims.dccouncil.gov) |
+
+Rules:
+
+- **Failed section**: if a source fails, or returns something the parser
+  does not recognize, the whole section is left out and the failure is
+  recorded on the run. Parsers raise on unrecognized page structure rather
+  than returning an empty list, so a site redesign shows up as a failed
+  source instead of a silently missing section.
+- **Malformed item**: if any one item in a section fails its schema, the
+  whole section is left out (never a partial list). For the movement
+  calendar this blocks the send.
+- **Friday rule**: on Fridays the daily edition skips the Congressional
+  Press Pool and Committee Schedule and shows a one-line note that
+  Congress is typically out of session.
+- **Weekly edition**: each line carries its day ("Mon, Dec 28 · 5:00 PM").
+
+Known limits of the sources:
+
+- Supreme Court: argument days only (not opinion or order days). Case
+  names are converted from the calendar's ALL CAPS, which loses unusual
+  capitalization ("PepsiCo" becomes "Pepsico").
+- Senate EBBS: the parser was written against two saved copies of the
+  page (October and December 2026), neither from a busy in-session day.
+- DC Council: the hearings system has no per-hearing public link, so
+  every item links to the hearings calendar.
+- Mayor: if the day's release is not posted by the time the run starts,
+  the section is left out. "Watch Live" lines appear in the location.
+- AlertDC: at most 12 alerts; detail text cut at 320 characters.
+- Weather: no fetcher exists. The schema and renderer keep an optional
+  email-only weather field, which is always empty today.
+
+### Python to TypeScript contract
+
+`ingest/daybook/contract_sample.py` runs the real parsers over the saved
+real responses in `ingest/daybook/fixtures/` and the result is committed
+at `tests/fixtures/daybook-source-payloads.json`. `pytest` fails if that
+file is out of date; `npm test` fails if `build.ts` rejects any item in
+it. Change a parser, regenerate the file (command in the module
+docstring), and run both test suites.
 
 ## How duplicate sends are prevented
 
@@ -67,19 +129,23 @@ Current checks:
   `undefined`, `[object Object]`, `NaN`, bare `null`).
 - Movement calendar item count matches the source ICS count.
 - Buttondown publication home resolves (HEAD check).
-- HTML byte size between 2 KB and 500 KB.
+- HTML byte size between 500 bytes and 500 KB.
 - No section header with an empty body.
+- The briefing has at least one item.
+- No section is partially carried over (it is whole or absent), and the
+  section report matches the draft.
+- Sections left out for errors are listed (informational; does not block).
 
 Add checks liberally; false positives (blocked sends) are cheap, false
 negatives (bad drafts sent) are the failure mode we are engineering out.
 
 ## User-preference honoring
 
-- Weather is omitted from the Notion mirror (`renderForNotion`).
 - Empty, non-substantive, and failed sections are dropped from the
   rendered output rather than shown with "N/A".
-- All routine outputs land in Notion; failures land in email (matches
-  Patrick's routing preference).
+- Weather is omitted from the Notion payload (`renderForNotion`). The
+  Notion mirror route itself was never built.
+- Failures land in email.
 
 ## Environment
 
@@ -92,29 +158,23 @@ negatives (bad drafts sent) are the failure mode we are engineering out.
 | `EMAIL_FROM` | Vercel env | From address on alerts |
 | `ADMIN_NOTIFY_EMAILS` | Vercel env | Comma-separated recipients |
 | `CONGRESS_API_KEY` | Actions secret | api.congress.gov |
-| `PERPLEXITY_API_KEY` | Vercel env | Perplexity Agent API composition (JSON schema structured output) |
-| `DAYBOOK_PERPLEXITY_MODEL` | Vercel env (optional) | Model override (default `sonar-pro`) |
 
-## Rollout plan
+`PERPLEXITY_API_KEY` and `DAYBOOK_PERPLEXITY_MODEL` were used by the
+removed LLM composer and are no longer read by the Daybook.
 
-1. Apply migration `0300_daybook_schema.sql`.
-2. Provision all env vars above.
-3. Merge this branch; verify the workflow appears with `workflow_dispatch`.
-4. Run manually with `dry_run=true` for 5 weekdays. Inspect
-   `daybook_drafts.validation_report` — every check should pass.
-5. Wire `composeWithLlm` in `/api/daybook/compose/route.ts` (Vercel AI SDK
-   + Zod schema tool, prompt from `src/lib/daybook/prompts/compose.md`).
-6. Re-run dry for another 5 weekdays with real composition output.
-7. Enable live sends by removing `dry_run: true` from the schedule
-   invocation. Keep the manual-dispatch flag.
-8. Add the Notion mirror step (`/api/daybook/mirror`, not yet built).
+## Running it
+
+- Safe test that cannot send: Actions → Daybook → Run workflow with
+  `trigger=cron` (or `gh workflow run daybook.yml -f edition=daybook -f trigger=cron`).
+  With `DAYBOOK_LIVE_SEND` unset, the send step is skipped.
+- Tests: `pip install -r ingest/requirements.txt pytest && python3 -m pytest ingest/daybook`
+  and `npm test`. No CI workflow runs these yet.
 
 ## What is NOT yet built
 
-- `composeWithLlm` — currently throws. This is intentional: the pipeline
-  must not silently emit an empty briefing.
-- ICS parsing in `_parse_ics` — returns `[]` until wired to `icalendar`.
-- Forth pool parsing beyond a marker check.
-- FactBase, Congress, AlertDC, SCOTUS, Mayor, DC Council fetchers.
-- `/api/daybook/mirror` for the Notion post-send step.
-- Wiki-note update once shipped (updates `memory/knowledge/projects/dc-daybook.md`).
+- Email visual design. The renderer outputs plain, readable HTML; the
+  branded card layout is a separate change.
+- A weather fetcher.
+- `/api/daybook/mirror` for a Notion post-send step.
+- A fix for the retry lock in `/api/daybook/send` (a failed send can
+  leave the day's `daybook_sends` row in place and block a retry).

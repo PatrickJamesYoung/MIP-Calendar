@@ -1,0 +1,198 @@
+{
+  "alert_dc": {
+    "crime_skipped": 10,
+    "items": [
+      {
+        "detail": "DDOT reports that South Capitol Street from Firth Sterling Avenue to Suitland Parkway is closed in both directions due to high standing water caused by a broken sewer main. DC Water and DDOT crews are on scene and working to address the issue. Please use alternate routes.",
+        "headline": "Lane Closures / High Standing Water (South Capitol Street, SE)",
+        "issued_at": "2026-12-28T11:43:00-05:00",
+        "url": "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66116"
+      },
+      {
+        "detail": "Starting in January, DC Water crews will use small, carefully controlled blasts to break up rock underground at the Capital Crescent Trail site for the Potomac River Tunnel Project. The site is near the west side of the Potomac Aqueduct Ruins at the trailhead. Blasting will occur Monday – Friday, between 9 a.m. and 3…",
+        "headline": "DC Water Controlled Blasting Beginning January 2027",
+        "issued_at": "2026-12-28T09:00:00-05:00",
+        "url": "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66115"
+      },
+      {
+        "detail": "Will feel like 32F or colder; precipitation possible. Find shelter and other assistance: cold.dc.gov",
+        "headline": "Cold Alert for DC: 9AM Today to 9AM on 12/29",
+        "issued_at": "2026-12-28T06:30:00-05:00",
+        "url": "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66114"
+      },
+      {
+        "detail": "DC Water reports the repairs are complete and water has been restored to the intersection of 56th and Foote Streets, NE.",
+        "headline": "Final Update: Water Outage / Utility Repairs (56th Street, NE)",
+        "issued_at": "2026-12-27T07:39:00-05:00",
+        "url": "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66110"
+      },
+      {
+        "detail": "Will feel like 32F or colder. Find shelter and other assistance: cold.dc.gov",
+        "headline": "Cold Alert for DC: 7PM Today to 9AM on 12/28",
+        "issued_at": "2026-12-27T06:30:00-05:00",
+        "url": "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66109"
+      },
+      {
+        "detail": "DC Water reports the utility repairs are complete and water has been restored to the 100 block of K Street, NW, between 1st Street and New Jersey Avenue.",
+        "headline": "Water Outage / Utility Repairs (K Street, NW)",
+        "issued_at": "2026-12-27T00:44:00-05:00",
+        "url": "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66106"
+      }
+    ],
+    "rows_seen": 20,
+    "truncated": 0
+  },
+  "congress": {
+    "items": [
+      {
+        "chamber": "senate",
+        "committee": "Committee on the Judiciary",
+        "room": "226 Dirksen Senate Office Building",
+        "start": "2026-12-08T10:00:00-05:00",
+        "title": "Hearings to examine pending nominations",
+        "url": "https://www.congress.gov/committee-meeting/119/senate/337001"
+      },
+      {
+        "chamber": "house",
+        "committee": "Committee on Rules",
+        "room": null,
+        "start": "2026-12-08T16:00:00-05:00",
+        "title": "Meeting to consider H.R. 1",
+        "url": null
+      }
+    ]
+  },
+  "dc_council": {
+    "items": [
+      {
+        "committee": "Legislative Meeting",
+        "detail": "Legislative Meeting Breakfast",
+        "hearing_type": "Meeting",
+        "start": "2026-12-01T09:00:00-05:00",
+        "title": "Legislative Meeting",
+        "url": "https://lims.dccouncil.gov/hearings/"
+      },
+      {
+        "committee": "Committee of the Whole",
+        "detail": "Additional Meeting; B26-0259: Medical Cannabis Retailer Craft Preparation Endorsement Act of 2025 (\"now known as \"Medical Cannabis Omnibus Amendment Act of 2026\"); B26-0324: Pass-Through Entities Income Tax and Tax Credit on Certain S Corporations and Partnerships Amendment Act of 2025; and 9 more",
+        "hearing_type": "Meeting",
+        "location": "Room 500 (Track A)",
+        "start": "2026-12-01T11:00:00-05:00",
+        "title": "Committee of the Whole (Meeting)",
+        "url": "https://lims.dccouncil.gov/hearings/"
+      },
+      {
+        "committee": "Legislative Meeting",
+        "detail": "Forty-First Legislative Meeting",
+        "hearing_type": "Meeting",
+        "location": "Room 500 (Track A)",
+        "start": "2026-12-01T12:00:00-05:00",
+        "title": "Legislative Meeting",
+        "url": "https://lims.dccouncil.gov/hearings/"
+      }
+    ],
+    "records_seen": 24
+  },
+  "ebbs": {
+    "entries_seen": 1,
+    "items": [
+      {
+        "category": "House Floor Schedule",
+        "description": "The House meets at 3:00 pm in a pro forma session.",
+        "location": "House Floor",
+        "start": "2026-12-31T15:00:00-05:00",
+        "time": "3:00 PM",
+        "url": "https://ebbs.senate.gov/events/10065"
+      }
+    ]
+  },
+  "forth": {
+    "items": [
+      {
+        "description": "The President receives his Intelligence Briefing",
+        "pool_status": "Closed Press",
+        "start": "2026-12-28T11:00:00-05:00",
+        "time": "11:00 AM ET"
+      },
+      {
+        "description": "The President signs Executive Orders",
+        "start": "2026-12-28T14:00:00-05:00",
+        "time": "2:00 PM ET"
+      }
+    ]
+  },
+  "mayor": {
+    "items": [
+      {
+        "location": "Southeast Tennis and Learning Center, 701 Mississippi Ave SE",
+        "press": "Open Press",
+        "start": "2026-12-10T11:00:00-05:00",
+        "time": "11:00 AM",
+        "title": "Deliver Remarks at the 28th Annual Senior Holiday Celebration",
+        "url": "https://mayor.dc.gov/release/sample"
+      }
+    ]
+  },
+  "mip_calendar": {
+    "items": [
+      {
+        "start": "2026-12-28T10:00:00-05:00",
+        "title": "Rally & March: \"Housing Now\" <bring signs>"
+      },
+      {
+        "end": "2026-12-28T18:30:00-05:00",
+        "location": "Petworth Library, 4200 Kansas Ave NW",
+        "organizer": "info@example.org",
+        "start": "2026-12-28T17:00:00-05:00",
+        "title": "Tenant Union Organizing Meeting",
+        "url": "https://calendar.movementinfrastructureproject.org/events/sample-1"
+      }
+    ]
+  },
+  "scotus": {
+    "items": [
+      {
+        "convenes": "10 a.m.",
+        "date": "2026-11-30",
+        "dockets": [
+          "25-183"
+        ],
+        "order": 1,
+        "title": "Crowther v. Board of Regents of Univ. System of Georgia",
+        "url": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/25-183.html"
+      },
+      {
+        "convenes": "10 a.m.",
+        "date": "2026-11-30",
+        "dockets": [
+          "25-842"
+        ],
+        "order": 2,
+        "title": "Wassily v. Blanche, Att’y Gen.",
+        "url": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/25-842.html"
+      },
+      {
+        "convenes": "10 a.m.",
+        "date": "2026-12-01",
+        "dockets": [
+          "25-246"
+        ],
+        "order": 1,
+        "title": "Jouppi v. Alaska",
+        "url": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/25-246.html"
+      },
+      {
+        "convenes": "10 a.m.",
+        "date": "2026-12-02",
+        "dockets": [
+          "25-238",
+          "25-566"
+        ],
+        "note": "Consolidated – 1 hr. for argument",
+        "order": 1,
+        "title": "Khaya v. Cook County; Grant v. Higgins",
+        "url": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/25-238.html"
+      }
+    ]
+  }
+}

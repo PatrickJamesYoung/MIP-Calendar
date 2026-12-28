@@ -1,0 +1,267 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import {
+  buildComposition,
+  buildSubject,
+  FRIDAY_CONGRESS_NOTE,
+  type SourceRecord,
+} from "@/lib/daybook/build";
+import { renderEmailHtml } from "@/lib/daybook/render";
+import { validateDraft } from "@/lib/daybook/validation";
+import { SOURCE_KEYS, type SourceKey } from "@/lib/daybook/types";
+
+/**
+ * What the Python fetchers actually emit, generated from the saved real
+ * source responses (see ingest/daybook/contract_sample.py). Using it here
+ * means a field the two sides disagree about fails a test instead of
+ * silently dropping a section from the email.
+ */
+const SAMPLE = JSON.parse(
+  readFileSync(path.resolve(import.meta.dirname, "fixtures/daybook-source-payloads.json"), "utf8"),
+) as Record<SourceKey, { items: Record<string, unknown>[] }>;
+
+function sources(overrides: Partial<Record<SourceKey, SourceRecord>> = {}) {
+  const out: Partial<Record<SourceKey, SourceRecord>> = {};
+  for (const key of SOURCE_KEYS) out[key] = { ok: true, payload: SAMPLE[key] };
+  return { ...out, ...overrides };
+}
+
+const MONDAY = "2026-12-28";
+const FRIDAY = "2027-01-08";
+
+function validate(built: ReturnType<typeof buildComposition>, mipSourceCount: number) {
+  return validateDraft({
+    composition: built.composition,
+    html: renderEmailHtml(built.composition),
+    subject: built.composition.subject,
+    archiveUrlResolves: true,
+    movementCalendarSourceCount: mipSourceCount,
+    sections: built.sections,
+  });
+}
+
+describe("contract with the Python fetchers", () => {
+  it("has a sample for every source key", () => {
+    expect(Object.keys(SAMPLE).sort()).toEqual([...SOURCE_KEYS].sort());
+  });
+
+  it("carries every item from every source into the briefing", () => {
+    const { composition, sections } = buildComposition({
+      publication_date: MONDAY,
+      edition: "daybook",
+      sources: sources(),
+    });
+    for (const s of sections) {
+      expect(s.status, `${s.section}: ${s.detail ?? ""}`).toBe("included");
+      expect(s.composed).toBe(SAMPLE[s.source_key].items.length);
+      expect(composition[s.section]).toHaveLength(SAMPLE[s.source_key].items.length);
+    }
+  });
+
+  it("keeps items in the order the source gave them", () => {
+    const { composition } = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: sources() });
+    expect(composition.movement_calendar.map((i) => i.title)).toEqual(
+      SAMPLE.mip_calendar.items.map((i) => i.title),
+    );
+    expect(composition.dc_council.map((i) => i.title)).toEqual(SAMPLE.dc_council.items.map((i) => i.title));
+    expect(composition.alert_dc.map((i) => i.headline)).toEqual(SAMPLE.alert_dc.items.map((i) => i.headline));
+  });
+
+  it("produces a draft that passes every pre-send check", () => {
+    const built = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: sources() });
+    const report = validate(built, SAMPLE.mip_calendar.items.length);
+    expect(report.checks.filter((c) => !c.ok)).toEqual([]);
+    expect(report.passed).toBe(true);
+  });
+});
+
+describe("subject line", () => {
+  it("names the weekday and date for the daily edition", () => {
+    expect(buildSubject("2026-12-28", "daybook")).toBe("DC Daybook — Monday, December 28, 2026");
+    expect(buildSubject("2027-01-08", "daybook")).toBe("DC Daybook — Friday, January 8, 2027");
+  });
+  it("names the week for the weekly edition", () => {
+    expect(buildSubject("2027-01-03", "weekly")).toBe("DC Weekly Planner — Week of January 3, 2027");
+  });
+});
+
+describe("failed or unreadable sources", () => {
+  it("omits the section for a source that failed", () => {
+    const built = buildComposition({
+      publication_date: MONDAY,
+      edition: "daybook",
+      sources: sources({ scotus: { ok: false, payload: null } }),
+    });
+    expect(built.composition.scotus).toEqual([]);
+    expect(built.sections.find((s) => s.section === "scotus")?.status).toBe("source_failed");
+    const html = renderEmailHtml(built.composition);
+    expect(html).not.toContain("Supreme Court");
+    expect(html).toContain("DC Council");
+    // A failed optional section does not hold up the rest of the email.
+    const report = validate(built, SAMPLE.mip_calendar.items.length);
+    expect(report.passed).toBe(true);
+    expect(report.checks.find((c) => c.name === "sections_omitted_for_errors")?.detail).toContain("scotus");
+  });
+
+  it("omits the section for a source that never reported", () => {
+    const s = sources();
+    delete s.mayor;
+    const built = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: s });
+    expect(built.sections.find((x) => x.section === "mayor")?.status).toBe("source_failed");
+    expect(renderEmailHtml(built.composition)).not.toContain("Mayor");
+  });
+
+  it("omits the whole section, not just the bad item, when one item is malformed", () => {
+    const items = [...SAMPLE.dc_council.items, { title: "", start: "2026-12-01T10:00:00-05:00" }];
+    const built = buildComposition({
+      publication_date: MONDAY,
+      edition: "daybook",
+      sources: sources({ dc_council: { ok: true, payload: { items } } }),
+    });
+    const count = built.sections.find((s) => s.section === "dc_council");
+    expect(count?.status).toBe("bad_items");
+    expect(count?.source).toBe(items.length);
+    expect(count?.composed).toBe(0);
+    expect(built.composition.dc_council).toEqual([]);
+  });
+
+  it("treats a payload without an items array as unreadable", () => {
+    const built = buildComposition({
+      publication_date: MONDAY,
+      edition: "daybook",
+      sources: sources({ alert_dc: { ok: true, payload: { note: "todo" } } }),
+    });
+    expect(built.sections.find((s) => s.section === "alert_dc")?.status).toBe("bad_payload");
+  });
+
+  it("blocks the send when a movement calendar event is malformed", () => {
+    const items = [...SAMPLE.mip_calendar.items, { title: "No start time" }];
+    const built = buildComposition({
+      publication_date: MONDAY,
+      edition: "daybook",
+      sources: sources({ mip_calendar: { ok: true, payload: { items } } }),
+    });
+    const report = validate(built, items.length);
+    expect(report.passed).toBe(false);
+    expect(report.checks.find((c) => c.name === "movement_calendar_count_matches_source")?.ok).toBe(false);
+  });
+
+  it("blocks the send when there is nothing at all to publish", () => {
+    const empty: Partial<Record<SourceKey, SourceRecord>> = {};
+    for (const key of SOURCE_KEYS) empty[key] = { ok: true, payload: { items: [] } };
+    const built = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: empty });
+    expect(built.sections.every((s) => s.status === "empty")).toBe(true);
+    const report = validate(built, 0);
+    expect(report.checks.find((c) => c.name === "has_content")?.ok).toBe(false);
+    expect(report.passed).toBe(false);
+  });
+});
+
+describe("Friday rule", () => {
+  it("skips both congressional sections and shows the note on a Friday daybook", () => {
+    const built = buildComposition({ publication_date: FRIDAY, edition: "daybook", sources: sources() });
+    expect(built.composition.congress).toEqual([]);
+    expect(built.composition.press_gallery).toEqual([]);
+    expect(built.composition.congress_note).toBe(FRIDAY_CONGRESS_NOTE);
+    expect(built.sections.filter((s) => s.status === "friday_rule").map((s) => s.section).sort()).toEqual([
+      "congress",
+      "press_gallery",
+    ]);
+    const html = renderEmailHtml(built.composition);
+    expect(html).toContain("Congress is typically out of session on Fridays");
+    expect(html).not.toContain("Congressional Committee Schedule");
+    expect(html).not.toContain("Congressional Press Pool");
+    expect(validate(built, SAMPLE.mip_calendar.items.length).passed).toBe(true);
+  });
+
+  it("does not apply Monday through Thursday", () => {
+    const built = buildComposition({ publication_date: "2027-01-07", edition: "daybook", sources: sources() });
+    expect(built.composition.congress_note).toBeNull();
+    expect(built.composition.congress.length).toBeGreaterThan(0);
+  });
+
+  it("does not apply to the weekly planner", () => {
+    // A weekly edition is never dated on a Friday in practice, but the rule
+    // is about the daily edition and must not leak.
+    const built = buildComposition({ publication_date: FRIDAY, edition: "weekly", sources: sources() });
+    expect(built.composition.congress_note).toBeNull();
+    expect(built.composition.congress.length).toBeGreaterThan(0);
+  });
+});
+
+describe("rendered email", () => {
+  const built = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: sources() });
+  const html = renderEmailHtml(built.composition);
+
+  it("puts the sections in the agreed order with the agreed names", () => {
+    const order = [
+      "Movement Calendar",
+      "AlertDC",
+      "Congressional Press Pool",
+      "Congressional Committee Schedule",
+      "Supreme Court",
+      "Trump&#39;s Schedule",
+      "Mayor&#39;s Office",
+      "DC Council",
+    ];
+    const positions = order.map((name) => html.indexOf(`>${name}</h2>`));
+    expect(positions.every((p) => p >= 0), JSON.stringify(positions)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it("includes the two requested subheadings and their links", () => {
+    expect(html).toContain("From the Movement Infrastructure Project&#39;s Movement Calendar.".replace(/&#39;/g, "'"));
+    expect(html).toContain('href="https://calendar.movementinfrastructureproject.org"');
+    expect(html).toContain("White House Press Pool Report</a>");
+    expect(html).toContain('href="https://www.forth.news/whpool/Cbva3YjK27VrM6642eary"');
+  });
+
+  it("escapes text that came from a source", () => {
+    expect(html).toContain("Rally &amp; March: &quot;Housing Now&quot; &lt;bring signs&gt;");
+    expect(html).not.toContain("<bring signs>");
+  });
+
+  it("does not print an organizer's email address", () => {
+    expect(SAMPLE.mip_calendar.items.some((i) => String(i.organizer ?? "").includes("@"))).toBe(true);
+    expect(html).not.toContain("info@example.org");
+  });
+
+  it("shows every item's title or description", () => {
+    const esc = (s: string) =>
+      s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    for (const key of SOURCE_KEYS) {
+      for (const item of SAMPLE[key].items) {
+        const label = (item.title ?? item.headline ?? item.description) as string;
+        expect(html, `${key}: ${label}`).toContain(esc(label));
+      }
+    }
+  });
+
+  it("builds the Supreme Court line from the calendar's own fields", () => {
+    const first = built.composition.scotus[0];
+    expect(first.summary).toMatch(/^Oral argument at 10 a\.m\. · No\. \d{2}-\d+/);
+    const second = built.composition.scotus.find((i, idx) => idx > 0 && /second case/.test(i.summary));
+    expect(second, "expected a second argument on some day in the sample").toBeTruthy();
+  });
+
+  it("labels the day on every line of the weekly edition", () => {
+    const weekly = buildComposition({ publication_date: "2026-11-29", edition: "weekly", sources: sources() });
+    const out = renderEmailHtml(weekly.composition);
+    expect(out).toContain("<strong>Mon, Nov 30</strong>");          // Supreme Court (date only)
+    expect(out).toContain("<strong>Tue, Dec 1 · 9:00 AM</strong>"); // DC Council
+    expect(out).toContain("<strong>Thu, Dec 10 · 11:00 AM</strong>"); // Mayor
+    expect(out).toContain("<strong>Mon, Dec 28 · 11:00 AM ET</strong>"); // White House
+    expect(out).toContain("<strong>Thu, Dec 31 · 3:00 PM</strong>"); // press gallery
+  });
+
+  it("leaves no heading without content", () => {
+    for (const edition of ["daybook", "weekly"] as const) {
+      const empty: Partial<Record<SourceKey, SourceRecord>> = {};
+      for (const key of SOURCE_KEYS) empty[key] = { ok: true, payload: { items: [] } };
+      empty.mip_calendar = { ok: true, payload: SAMPLE.mip_calendar };
+      const out = renderEmailHtml(buildComposition({ publication_date: MONDAY, edition, sources: empty }).composition);
+      expect(out.match(/<h2/g)).toHaveLength(1);
+    }
+  });
+});
