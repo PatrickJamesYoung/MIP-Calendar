@@ -90,24 +90,35 @@ def build_sample() -> dict:
             "items": fds._parse_wh_ics(_WH_ICS, publication_date="2026-12-28", edition="daybook"),
         },
         # fetch_congress talks to api.congress.gov and has no offline parser,
-        # so these two are written by hand in the shape it emits.
+        # so these are real items copied from production runs stored in
+        # daybook_sources (2026-09-30 and 2026-10-06).
         "congress": {
             "items": [
                 {
                     "chamber": "senate",
-                    "committee": "Committee on the Judiciary",
-                    "title": "Hearings to examine pending nominations",
-                    "start": "2026-12-08T10:00:00-05:00",
-                    "room": "226 Dirksen Senate Office Building",
-                    "url": "https://www.congress.gov/committee-meeting/119/senate/337001",
+                    "committee": "Senate Health, Education, Labor, and Pensions",
+                    "title": (
+                        'Business meeting to consider the nominations of Nicole Saphier, of New Jersey, to be Medical Director in the Regular Corps of the Public Health Service, subject to qualifications therefor as provided by law and regulations, and to be Surgeon General of the Public Health Service, Timothy Westlake, of Wisconsin, to be Assistant Secretary for Mental Health and Substance Use, and Mary Lazare, of Florida, to be Assistant Secretary for Aging, all of the Department of Health and Human Services, and Loren E. Sweatt, of Virginia, and Douglas Ralph, of Kentucky, both to be a Member of the National Mediation Board.'
+                    ),
+                    "start": "2026-09-30T09:45:00-04:00",
+                    "room": "Dirksen Senate Office Building 430",
+                    "url": "https://www.congress.gov/committee-meeting/119/senate/338770",
+                },
+                {
+                    "chamber": "senate",
+                    "committee": "Senate Judiciary",
+                    "title": "Hearings to examine pending nominations.",
+                    "start": "2026-09-30T10:15:00-04:00",
+                    "room": "Hart Senate Office Building 216",
+                    "url": "https://www.congress.gov/committee-meeting/119/senate/338781",
                 },
                 {
                     "chamber": "house",
-                    "committee": "Committee on Rules",
-                    "title": "Meeting to consider H.R. 1",
-                    "start": "2026-12-08T16:00:00-05:00",
+                    "committee": "House Ways and Means",
+                    "title": "The One, Big, Beautiful Bill Delivering for Small Business, Manufacturing, and Working Families",
+                    "start": "2026-10-06T09:00:00-04:00",
                     "room": None,
-                    "url": None,
+                    "url": "https://www.congress.gov/committee-meeting/119/house/119575",
                 },
             ],
         },

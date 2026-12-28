@@ -126,6 +126,22 @@ describe("failed or unreadable sources", () => {
     expect(built.composition.dc_council).toEqual([]);
   });
 
+  it("omits a section whose item has an empty or unreadable time", () => {
+    // Seen in a stored September 2026 run: a committee meeting with start "".
+    const items = [
+      ...SAMPLE.congress.items,
+      { chamber: "house", committee: "Committee", title: "Committee meeting", start: "" },
+    ];
+    const built = buildComposition({
+      publication_date: MONDAY,
+      edition: "daybook",
+      sources: sources({ congress: { ok: true, payload: { items } } }),
+    });
+    const count = built.sections.find((s) => s.section === "congress");
+    expect(count?.status).toBe("bad_items");
+    expect(count?.detail).toContain("start");
+  });
+
   it("treats a payload without an items array as unreadable", () => {
     const built = buildComposition({
       publication_date: MONDAY,
@@ -238,9 +254,29 @@ describe("rendered email", () => {
     for (const key of SOURCE_KEYS) {
       for (const item of SAMPLE[key].items) {
         const label = (item.title ?? item.headline ?? item.description) as string;
-        expect(html, `${key}: ${label}`).toContain(esc(label));
+        // Long committee titles are shortened for display, so check the opening.
+        expect(html, `${key}: ${label}`).toContain(esc(label.slice(0, 120)));
       }
     }
+  });
+
+  it("shortens a very long committee title and links to the full listing", () => {
+    const long = SAMPLE.congress.items.find((i) => String(i.title).length > 500);
+    expect(long, "the sample should include a long real title").toBeTruthy();
+    const title = String(long!.title);
+    expect(html).not.toContain(title);
+    expect(html).toMatch(/Business meeting to consider the nominations of Nicole Saphier[^<]{100,230}…<\/a>/);
+    expect(html).toContain(`href="${long!.url}"`);
+    // Shortening text is not dropping an item.
+    expect(built.composition.congress).toHaveLength(SAMPLE.congress.items.length);
+    expect(built.composition.congress[0].title).toBe(title);
+  });
+
+  it("does not repeat the chamber in front of a committee name that already has it", () => {
+    expect(html).toContain(">Senate Judiciary · Hart Senate Office Building 216<");
+    expect(html).toContain(">House Ways and Means<");
+    expect(html).not.toContain("Senate Senate");
+    expect(html).not.toContain("House House");
   });
 
   it("builds the Supreme Court line from the calendar's own fields", () => {
