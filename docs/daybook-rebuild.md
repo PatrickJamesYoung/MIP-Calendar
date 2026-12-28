@@ -51,6 +51,7 @@ Sections appear in this order. A section with no items is left out.
 
 | Section in the email | Source key | Where it comes from |
 |---|---|---|
+| Weather (daily edition only) | `weather` | National Weather Service forecast and active alerts for DC (api.weather.gov, no key) |
 | Movement Calendar | `mip_calendar` | MIP calendar ICS feed (hard-required) |
 | AlertDC | `alert_dc` | AlertDC list page; crime alerts skipped; publication day plus the day before |
 | Congressional Press Pool | `ebbs` | Senate EBBS "Upcoming Schedule" (ebbs.senate.gov) |
@@ -94,8 +95,15 @@ Known limits of the sources:
   `scanned` (total, listed, examined per chamber) and `capped` so this
   can be checked in `daybook_sources`. Not yet checked on an in-session
   week.
-- Weather: no fetcher exists. The schema and renderer keep an optional
-  email-only weather field, which is always empty today.
+- Weather: daily edition only. The forecast, temperatures, wind, and
+  alerts are printed exactly as the National Weather Service gives them
+  for downtown DC; sunrise and sunset are computed locally (`astral`).
+  The section is left out if the forecast is for a different date than
+  the publication, or was last updated more than 30 hours ago. If only
+  the alerts request fails, the forecast is still shown without an alert
+  banner and the payload records `alerts_error`. Alerts are only attached
+  when the publication date is today. Weather alone does not count as
+  content for the `has_content` check.
 
 ### Python to TypeScript contract
 
@@ -150,7 +158,8 @@ negatives (bad drafts sent) are the failure mode we are engineering out.
 
 - Empty, non-substantive, and failed sections are dropped from the
   rendered output rather than shown with "N/A".
-- Weather is omitted from the Notion payload (`renderForNotion`). The
+- Weather appears in the email only; it is omitted from the Notion
+  payload (`renderForNotion`). The
   Notion mirror route itself was never built.
 - Failures land in email.
 
@@ -181,7 +190,6 @@ removed LLM composer and are no longer read by the Daybook.
 
 - Email visual design. The renderer outputs plain, readable HTML; the
   branded card layout is a separate change.
-- A weather fetcher.
 - `/api/daybook/mirror` for a Notion post-send step.
 - A fix for the retry lock in `/api/daybook/send` (a failed send can
   leave the day's `daybook_sends` row in place and block a retry).

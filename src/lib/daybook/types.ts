@@ -104,6 +104,45 @@ export const AlertDcItem = z.object({
 });
 export type AlertDcItem = z.infer<typeof AlertDcItem>;
 
+/** One card in the weather outlook (tonight, tomorrow, the day after). */
+export const WeatherOutlook = z.object({
+  label: z.string().min(1),     // "Tonight", "Tuesday"
+  high_f: z.number().int().nullish(),
+  low_f: z.number().int().nullish(),
+  summary: z.string().min(1),
+});
+export type WeatherOutlook = z.infer<typeof WeatherOutlook>;
+
+/** An active National Weather Service alert for the District. */
+export const WeatherAlert = z.object({
+  event: z.string().min(1),     // "Wind Advisory"
+  ends: Timestamp.nullish(),
+  severity: z.string().nullish(),
+});
+export type WeatherAlert = z.infer<typeof WeatherAlert>;
+
+/**
+ * The National Weather Service forecast for the publication day. `date`
+ * is checked against the publication date in build.ts so a forecast for
+ * the wrong day is never printed.
+ */
+export const WeatherForecast = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  period: z.string().min(1),    // "Today", "This Afternoon", "Tonight"
+  headline: z.string().min(1),  // NWS short forecast, e.g. "Mostly Sunny"
+  detail: z.string().nullish(), // NWS detailed forecast sentence(s)
+  high_f: z.number().int().nullish(),
+  low_f: z.number().int().nullish(),
+  wind: z.string().nullish(),
+  precip_pct: z.number().int().min(0).max(100).nullish(),
+  sunrise: z.string().nullish(),
+  sunset: z.string().nullish(),
+  outlook: z.array(WeatherOutlook).max(4),
+  alerts: z.array(WeatherAlert),
+  url: z.string().url().nullish(),
+});
+export type WeatherForecast = z.infer<typeof WeatherForecast>;
+
 /**
  * The full composed briefing. Empty arrays are allowed and mean "section
  * omitted" — the renderer drops empty sections per Patrick's preference
@@ -125,20 +164,16 @@ export const DaybookComposition = z.object({
   mayor: z.array(MayorItem),
   dc_council: z.array(CouncilItem),
   alert_dc: z.array(AlertDcItem),
-  // Weather is intentionally NOT in the schema for the Notion mirror path.
-  // The email renderer reads a separate optional field only when edition
-  // === 'daybook' AND the email destination is set — never in Notion.
-  // No weather fetcher exists yet, so this is currently always absent.
-  weather_email_only: z.object({
-    summary: z.string(),
-    high_f: z.number().int().nullish(),
-    low_f: z.number().int().nullish(),
-  }).nullish(),
+  // Zero or one forecast (daily edition only). Kept as an array so it is
+  // counted and checked like every other section. Rendered in the email;
+  // renderForNotion() leaves it out.
+  weather: z.array(WeatherForecast).max(1).default([]),
 });
 export type DaybookComposition = z.infer<typeof DaybookComposition>;
 
 /** Source keys — used as `daybook_sources.source_key`. */
 export const SOURCE_KEYS = [
+  "weather",
   "mip_calendar",
   "forth",
   "congress",

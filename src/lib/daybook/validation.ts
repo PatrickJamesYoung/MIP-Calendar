@@ -102,6 +102,8 @@ export function validateDraft(args: {
 
   // 7. Weather MUST NOT appear in Notion mirror path — but the mirror is a
   // separate renderer, so this check is deferred to the mirror step.
+  // Weather is also deliberately not counted in has_content below: a
+  // briefing with a forecast and nothing else still needs a person.
 
   // 8. The briefing has something in it. A day where every section is
   // empty or failed should be looked at by a person, not mailed.

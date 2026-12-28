@@ -29,7 +29,18 @@ const validComp = DaybookComposition.parse({
   mayor: [],
   dc_council: [],
   alert_dc: [],
-  weather_email_only: { summary: "Sunny", high_f: 82, low_f: 64 },
+  weather: [
+    {
+      date: "2026-09-22",
+      period: "Today",
+      headline: "Sunny",
+      detail: "Sunny, with a high near 82.",
+      high_f: 82,
+      low_f: 64,
+      outlook: [{ label: "Tonight", low_f: 64, summary: "Mostly Clear" }],
+      alerts: [],
+    },
+  ],
 });
 
 describe("DaybookComposition schema", () => {
@@ -60,7 +71,9 @@ describe("renderForNotion", () => {
   it("strips weather", () => {
     const notion = renderForNotion(validComp);
     // @ts-expect-error runtime shape check
-    expect(notion.weather_email_only).toBeUndefined();
+    expect(notion.weather).toBeUndefined();
+    // @ts-expect-error runtime shape check
+    expect(notion.sections.weather).toBeUndefined();
     expect(JSON.stringify(notion)).not.toContain("Sunny");
   });
 });

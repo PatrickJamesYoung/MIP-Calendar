@@ -202,5 +202,57 @@
         "url": "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/25-238.html"
       }
     ]
+  },
+  "weather": {
+    "alerts_checked": true,
+    "items": [
+      {
+        "alerts": [
+          {
+            "ends": "2026-12-28T19:00:00-05:00",
+            "event": "Flood Watch",
+            "severity": "Severe"
+          },
+          {
+            "ends": "2026-12-28T18:00:00-05:00",
+            "event": "Wind Advisory",
+            "severity": "Moderate"
+          }
+        ],
+        "date": "2026-12-28",
+        "detail": "Rain. Cloudy, with a high near 46. Northwest wind around 24 mph, with gusts as high as 46 mph. Chance of precipitation is 90%. New rainfall amounts between a tenth and quarter of an inch possible.",
+        "headline": "Light Rain",
+        "high_f": 46,
+        "low_f": 37,
+        "outlook": [
+          {
+            "high_f": null,
+            "label": "Tonight",
+            "low_f": 37,
+            "summary": "Chance Light Rain then Partly Cloudy"
+          },
+          {
+            "high_f": 47,
+            "label": "Tuesday",
+            "low_f": 34,
+            "summary": "Mostly Sunny"
+          },
+          {
+            "high_f": 45,
+            "label": "Wednesday",
+            "low_f": 31,
+            "summary": "Sunny"
+          }
+        ],
+        "period": "This Afternoon",
+        "precip_pct": 87,
+        "sunrise": "7:26 AM",
+        "sunset": "4:53 PM",
+        "url": "https://forecast.weather.gov/MapClick.php?lat=38.9072&lon=-77.0369",
+        "wind": "NW 24 mph"
+      }
+    ],
+    "periods_seen": 14,
+    "updated_at": "2026-12-28T20:53:40+00:00"
   }
 }
