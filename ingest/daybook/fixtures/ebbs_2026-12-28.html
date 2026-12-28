@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta content="IE=edge" http-equiv="X-UA-Compatible">
+	<meta content="width=device-width, initial-scale=1" name="viewport">
+
+	<!-- font for brand type -->
+	<link href="https://fonts.googleapis.com/css?family=Lato:300" rel="stylesheet">
+	<!-- material design icons; fontawesome was being a pain -->
+	<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+	<title>EBBS: Today's Schedule</title>
+
+	
+<link rel="stylesheet" media="all" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"
+      integrity="sha512-jnSuA4Ss2PkkikSOLtYs8BlYIeeIK1h99ty4YfvRPAlzr377vr3CXDb7sb7eEEBYjDtcYj+AjBH3FLv5uSJuXg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+
+<link rel="stylesheet" media="all" href="https://storage.googleapis.com/ebbs-prod-2301/shared/css/main.css?v=20261022">
+
+
+	
+	
+
+	<!-- Fav and touch icons -->
+	<link rel="apple-touch-icon" sizes="144x144" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-144.png">
+	<link rel="apple-touch-icon" sizes="114x114" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-114.png">
+	<link rel="apple-touch-icon" sizes="72x72" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-72.png">
+	<link rel="apple-touch-icon" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-57.png">
+	<link rel="shortcut icon" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/favicon.ico">
+
+	
+    
+
+
+	
+</head>
+
+<body role="document">
+	<div class="container-wrap" id="top">
+		<div class="navbar-wrapper" role="banner">
+			
+
+			<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+				<div class="container">
+					<a href="#content" class="visually-hidden visually-hidden-focusable skipLink">Skip to main content</a>
+					<a class="navbar-brand" href="/events/">
+						<img src="https://storage.googleapis.com/ebbs-prod-2301/shared/images/eagle-white.png" alt="Senate Eagle"
+							class="float-start navbar-brand-img">
+						<span class="navbar-brand-type">
+							<small>Radio-TV Galleries</small><br>
+							<span class="d-none d-md-inline">ELECTRONIC BULLETIN BOARD</span>
+							<span class="d-md-none">EBBS</span>
+						</span>
+					</a>
+					<button id="navbarTogglerBtn" class="navbar-toggler" type="button"
+						aria-controls="navbarCollapse" aria-expanded="false"
+						aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+					<div class="collapse navbar-collapse" id="navbarCollapse">
+						
+						<div class="navbar-nav me-auto"></div>
+						<ul class="navbar-nav">
+							<li class="nav-item"><a href="/security/login/" class="nav-link">Sign-in</a></li>
+						</ul>
+						
+					</div>
+				</div>
+			</nav>
+		</div>
+		<div id="content" class="container">
+			<div class="pgContent" role="main">
+				
+				
+				<!--MESSAGE BLOCK-->
+				
+				<!--END MESSAGE BLOCK-->
+
+				
+	<div class="row">
+		<div class="col-lg-12 col-xl-8">
+			<div class="card todaysEvents">
+				<div class="card-header">
+					<h1 class="h4">
+						<span class="material-symbols-outlined" aria-hidden="true">calendar_month</span> Upcoming Schedule
+					</h1>
+				</div>
+				<div class="card-body">
+					
+						<div class="schedule-item p-2 table-info" aria-current="true">
+							<div class="row" role="button" tabindex="0" style="cursor:pointer;"
+								onclick="loadevent(10065);"
+								onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); loadevent(10065); }">
+								<div class="col-sm-5 col-md-6">
+									<div class="row">
+										<div class="col-md-6">
+											<span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span class="visually-hidden">Date</span>
+											12/31/2026
+											<br/>
+											<span class="material-symbols-outlined" aria-hidden="true">schedule</span><span class="visually-hidden">Time</span>
+											03:00 p.m.
+										</div>
+										<div class="col-md-6">
+											<span class="material-symbols-outlined" aria-hidden="true">location_on</span><span class="visually-hidden">Location</span>
+											House Floor
+										</div>
+									</div>
+								</div>
+								<div class="col-sm-7 col-md-6">
+									<small class="text-muted">House Floor Schedule</small>
+									<br/>
+									The House meets at 3:00 pm in a pro forma session.
+								</div>
+							</div>
+						</div>
+					
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4 d-none d-xl-block d-print-none">
+			<div class="card">
+				<div class="card-body table-info eventDetails">
+                    
+					<h2>
+						House Floor Schedule
+					</h2>
+					<div class="h5">
+						<span class="material-symbols-outlined" aria-hidden="true">gavel</span> House
+					</div>
+					<hr/>
+					<div class="h3">
+						<span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span class="visually-hidden">Date</span>
+						12/31
+						<span class="float-end">
+							<span class="material-symbols-outlined" aria-hidden="true">schedule</span><span class="visually-hidden">Time</span>
+							03:00 p.m.
+						</span>
+					</div>
+					<div class="h3">
+						<span class="material-symbols-outlined" aria-hidden="true">location_on</span><span class="visually-hidden">Location</span>
+						House Floor
+					</div>
+					<hr/>
+					<p class="lead">The House meets at 3:00 pm in a pro forma session.</p>
+                    
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <button type="button" class="btn btn-secondary mt-3 d-print-none" onclick="window.print();"><span class="material-symbols-outlined" aria-hidden="true">print</span> Print Schedule</button>
+
+			</div>
+		</div>
+	</div>
+
+	<footer id="footer" class="text-muted p-4">
+		<div class="container clearfix">
+			<p>
+				<strong>Questions? <a href="https://go.senate.gov/3Z7O7" target="_blank">Contact us</a>.</strong><br />
+				U.S. Senate, Sergeant at Arms Office
+			</p>
+		</div>
+	</footer>
+
+	
+
+</body>
+
+</html>

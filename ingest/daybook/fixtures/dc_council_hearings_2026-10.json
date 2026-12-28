@@ -1,0 +1,1131 @@
+[
+ {
+  "hearingId": 2408,
+  "hearingDateTime": "2026-10-01T10:00:00",
+  "hearingTitle": "Housing",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4183,
+    "topic": "Improving Housing Conditions and Strengthening Landlord Accountability in the District",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 123 (Track C)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 47,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "35296F3E-6D34-488B-A503-6579D15929E6",
+   "attachmentName": "10.1 Agenda Version 3.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2413,
+  "hearingDateTime": "2026-10-01T10:00:00",
+  "hearingTitle": "Transportation and the Environment",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4195,
+    "topic": "Department of Energy and Environment Reporting Requirements Amendment Act of 2026",
+    "legislationNumber": "B26-0697"
+   },
+   {
+    "hearingTopicId": 4196,
+    "topic": "Public Trust in Utility Regulation Act of 2026",
+    "legislationNumber": "B26-0704"
+   },
+   {
+    "hearingTopicId": 4197,
+    "topic": "Retail Energy Market Consumer Protection Amendment Act of 2026",
+    "legislationNumber": "B26-0750"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 120 (Track D)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 17,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "469D05BD-4813-43F4-A2AE-94803CA9F203",
+   "attachmentName": "2026-10-1 T&E Public Hearing Agenda (Utilities + DOEE Reporting).docx.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2428,
+  "hearingDateTime": "2026-10-02T09:30:00",
+  "hearingTitle": "Health",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4218,
+    "topic": "Public Oversight Roundtable on  Department of Behavioral Health\u2019s Financial Challenges",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 123 (Track C)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "FAA555FF-93F5-49E7-9AB0-E6F092A1E734",
+   "attachmentName": "DBH Roundtable Witness list.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2403,
+  "hearingDateTime": "2026-10-02T10:00:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4169,
+    "topic": "William Brockenberry Way Designation Act of 2026",
+    "legislationNumber": "B26-0589"
+   },
+   {
+    "hearingTopicId": 4170,
+    "topic": "Transfer of Jurisdiction over a Portion of Lot 1008 in Square 1299, being a Portion of Reservation 357, S.O. 25-01882, Approval Resolution of 2026",
+    "legislationNumber": "PR26-0544"
+   },
+   {
+    "hearingTopicId": 4171,
+    "topic": "Closing of a Portion of a Public Alley in Square 762, S.O. 23-01974,  Act of 2026",
+    "legislationNumber": "B26-0601"
+   },
+   {
+    "hearingTopicId": 4172,
+    "topic": "Dr. William Keelan Collins, Sr. Way Designation Act of 2026",
+    "legislationNumber": "B26-0626"
+   },
+   {
+    "hearingTopicId": 4173,
+    "topic": "Transfer of Jurisdiction Over a Portion of Reservation 360 and Reservation 639, S.O. 25-01393, Approval Resolution of 2026",
+    "legislationNumber": "PR26-0581"
+   },
+   {
+    "hearingTopicId": 4174,
+    "topic": "Closing of Portions of a Public Alley in Square 571, S.O. 25-01939, Act of 2026",
+    "legislationNumber": "B26-0642"
+   },
+   {
+    "hearingTopicId": 4175,
+    "topic": "Closing of a Portion of a Public Alley in Square 785, S.O. 21-03369, Act of 2026\n",
+    "legislationNumber": "B26-0689"
+   },
+   {
+    "hearingTopicId": 4176,
+    "topic": "William \u201cSpence\u201d Spencer, IV Way Designation Act of 2026",
+    "legislationNumber": "B26-0705"
+   },
+   {
+    "hearingTopicId": 4177,
+    "topic": "Closing of the Unimproved Portion of 35th Street N.W., Abutting Squares 1178 and 1179, S.O. 26-01008, Act of 2026",
+    "legislationNumber": "B26-0772"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 22,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "AA06A4F7-597B-4F01-964C-7AB36FC52B77",
+   "attachmentName": "10.2.26 Street Name Alley and Transfers - WITNESS LIST.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2431,
+  "hearingDateTime": "2026-10-05T09:30:00",
+  "hearingTitle": "Public Works and Operations",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4222,
+    "topic": "Commission on Human Rights Monika Nemeth Confirmation Resolution of 2026",
+    "legislationNumber": "PR26-0718"
+   },
+   {
+    "hearingTopicId": 4223,
+    "topic": "Commission on Human Rights Niranjan Adhikari Confirmation Resolution of 2026",
+    "legislationNumber": "PR26-0717"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "325314AA-4E21-4C91-898E-B9F33C8A3F45",
+   "attachmentName": "26.10.05 PWO Rtbl (COHR) Agenda & Witness List.docx",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2444,
+  "hearingDateTime": "2026-10-06T09:00:00",
+  "hearingTitle": "Legislative Meeting",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4240,
+    "topic": "Breakfast Meeting",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Other",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 2045,
+  "hearingDateTime": "2026-10-06T12:00:00",
+  "hearingTitle": "Legislative Meeting",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 3327,
+    "topic": "Thirty-Seventh Legislative Meeting",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 2415,
+  "hearingDateTime": "2026-10-07T12:00:00",
+  "hearingTitle": "Youth Affairs",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4199,
+    "topic": "DYRS' Fifth Rulemaking on the Community Placement of Juvenile Offenders",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 11,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "DC53AB78-1495-4642-A1D6-66487D2FEA3F",
+   "attachmentName": "10-7 DYRS Roundtable Agenda.docx",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2421,
+  "hearingDateTime": "2026-10-08T10:00:00",
+  "hearingTitle": "Human Services",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4205,
+    "topic": "The Eligibility Determination Process at the Virginia Williams Family Resource Center",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 37,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "81E16F7C-2265-47D0-828F-F14057AE766C",
+   "attachmentName": "2026-10-06 VW Roundtable Agenda FINAL.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2420,
+  "hearingDateTime": "2026-10-08T10:30:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4204,
+    "topic": "Stuck on the Ground Floor: Out-of-Service Elevators in the District of Columbia\u2019s Public Schools",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Joint Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 7,
+  "jointHearingCommittees": "Joint with Facilities",
+  "witnessListAttachment": {
+   "attachmentGuid": "D7283639-184C-460B-AE3E-F7314277A047",
+   "attachmentName": "10.8.26 DCPS Elevators Hearing- WITNESS LIST.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2419,
+  "hearingDateTime": "2026-10-09T10:00:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4203,
+    "topic": "Technology in Schools",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Oversight Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 119,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "8BA20654-8B13-46F5-BED9-9615CAA60C9B",
+   "attachmentName": "10.9.26 Tech in Schools WL.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2407,
+  "hearingDateTime": "2026-10-13T12:00:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4182,
+    "topic": "Restoration of Covenanted Roads and Alleys by the District Government Clarification Amendment Act of 2026",
+    "legislationNumber": "B26-0770"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "CA8A1BEA-FAC6-4672-B15B-BA1B157C64AC",
+   "attachmentName": "10.13.26 B26-770 Restoration of Covenanted Roads WL.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2423,
+  "hearingDateTime": "2026-10-14T10:00:00",
+  "hearingTitle": "Health",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4208,
+    "topic": "Streamlining Medicaid Credentialing Amendment Act of 2025",
+    "legislationNumber": "B26-0523"
+   },
+   {
+    "hearingTopicId": 4209,
+    "topic": "Captive Insurance Company Amendment Act of 2026",
+    "legislationNumber": "B26-0588"
+   },
+   {
+    "hearingTopicId": 4210,
+    "topic": "Rodent Education and Management Yields (\"REMY\") Results Amendment Act of 2026",
+    "legislationNumber": "B26-0707"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "5649EA1D-219F-44CE-B863-935F1632E537",
+   "attachmentName": "20261014 Markup Agenda .pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2427,
+  "hearingDateTime": "2026-10-14T10:00:00",
+  "hearingTitle": "Human Services",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4216,
+    "topic": "Fletcher-Johnson Surplus Declaration and Disposition Approval Act of 2026",
+    "legislationNumber": "B26-0720"
+   },
+   {
+    "hearingTopicId": 4217,
+    "topic": "Georgetown Boathouse Surplus Declaration and Disposition Approval Act of 2026",
+    "legislationNumber": "B26-0740"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 14,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "A4F6F778-12D8-40C4-95EF-EDDE8DE225C8",
+   "attachmentName": "2026-10-09 Georgetown and Fletcher Agenda and Witness List.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2452,
+  "hearingDateTime": "2026-10-14T10:30:00",
+  "hearingTitle": "Youth Affairs",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4260,
+    "topic": "Uniform Unregulated Transfer of Child Custody Act of 2025",
+    "legislationNumber": "B26-0071"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 123 (Track C)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 2422,
+  "hearingDateTime": "2026-10-14T11:00:00",
+  "hearingTitle": "Health",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4206,
+    "topic": "HealthCare Facilities Regulation Amendment Act of 2026",
+    "legislationNumber": "B26-0799"
+   },
+   {
+    "hearingTopicId": 4207,
+    "topic": "Health Benefit Exchange Authority Technical Amendment Act of 2026",
+    "legislationNumber": "B26-0809"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 3,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "4D149E30-EE77-489F-8897-829823513757",
+   "attachmentName": "20261014 Witness List.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2451,
+  "hearingDateTime": "2026-10-15T10:00:00",
+  "hearingTitle": "Public Works and Operations",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4256,
+    "topic": "Nightlife Noise Balance Amendment Act of 2025",
+    "legislationNumber": "B26-0369"
+   },
+   {
+    "hearingTopicId": 4257,
+    "topic": "Contracting and Procurement Reform Amendment Act of 2026",
+    "legislationNumber": "B26-0594"
+   },
+   {
+    "hearingTopicId": 4258,
+    "topic": "Commission on Human Rights Monika Nemeth Confirmation Resolution of 2026",
+    "legislationNumber": "PR26-0718"
+   },
+   {
+    "hearingTopicId": 4259,
+    "topic": "Commission on Human Rights Niranjan Adhikari Confirmation Resolution of 2026",
+    "legislationNumber": "PR26-0717"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 120 (Track D)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 2398,
+  "hearingDateTime": "2026-10-15T13:30:00",
+  "hearingTitle": "Health",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4156,
+    "topic": "A Public  Roundtable  on  Long-Term Care for District Residents with Complex Needs",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 24,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "982D165C-F296-45FD-BB29-52B8B60EEB6B",
+   "attachmentName": "20261015 Witness List_updated 10.13 4pm .docx",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2434,
+  "hearingDateTime": "2026-10-15T15:00:00",
+  "hearingTitle": "Housing",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4226,
+    "topic": "Fair Share Housing Targets Act of 2025",
+    "legislationNumber": "B26-0556"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 123 (Track C)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "DB3A3063-74A4-4C2D-8182-A334D1A3CB15",
+   "attachmentName": "10.15 Agenda Final.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2400,
+  "hearingDateTime": "2026-10-16T10:00:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4158,
+    "topic": "Wealth Proceeds Tax Amendment Act of 2026",
+    "legislationNumber": "B26-0749"
+   },
+   {
+    "hearingTopicId": 4159,
+    "topic": "Revenue Stabilization and Land Value Assessment Amendment Act of 2026",
+    "legislationNumber": "B26-0777"
+   },
+   {
+    "hearingTopicId": 4160,
+    "topic": "Business Activity Tax",
+    "legislationNumber": null
+   },
+   {
+    "hearingTopicId": 4161,
+    "topic": "Pied-a-Terre Tax",
+    "legislationNumber": null
+   },
+   {
+    "hearingTopicId": 4162,
+    "topic": "Sales Tax ",
+    "legislationNumber": null
+   },
+   {
+    "hearingTopicId": 4163,
+    "topic": "Real Property Tax",
+    "legislationNumber": null
+   },
+   {
+    "hearingTopicId": 4164,
+    "topic": "Individual Income Tax",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "A0958580-9CD0-49E0-A596-D5023E7FA004",
+   "attachmentName": "10.16.28 Revenue Proposal Hearing.WL.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2440,
+  "hearingDateTime": "2026-10-19T09:30:00",
+  "hearingTitle": "Public Works and Operations",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4233,
+    "topic": "Surveillance Pricing Prohibition Amendment Act of 2026",
+    "legislationNumber": "B26-0667"
+   },
+   {
+    "hearingTopicId": 4234,
+    "topic": "For-Hire Passenger Service Reform Act of 2026",
+    "legislationNumber": "B26-0818"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 48,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "83BA705D-37C1-4609-AB79-372076C44E32",
+   "attachmentName": "26.10.16 B26-667, B26-818 Agenda & Witness List (1).pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2438,
+  "hearingDateTime": "2026-10-19T10:00:00",
+  "hearingTitle": "Housing",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4231,
+    "topic": "Housing Production Omnibus Amendment Act of 2026",
+    "legislationNumber": "B26-0597"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 14,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "7ADB19C9-3E55-4A51-811F-316E8B7694CC",
+   "attachmentName": "10.19 Agenda V3.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2454,
+  "hearingDateTime": "2026-10-19T10:00:00",
+  "hearingTitle": "Executive Administration and Labor",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4265,
+    "topic": "The Board of Elections and the Office of Campaign Finance: Updates on the 2026 Election Cycle",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 123 (Track C)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 2456,
+  "hearingDateTime": "2026-10-20T11:00:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4267,
+    "topic": "Regular Meeting",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 2457,
+  "hearingDateTime": "2026-10-20T12:00:00",
+  "hearingTitle": "Legislative Meeting",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4268,
+    "topic": "Thirty-Eighth (Additional) Legislative Meeting",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 2424,
+  "hearingDateTime": "2026-10-21T14:30:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4211,
+    "topic": "Career and Technical Education",
+    "legislationNumber": null
+   },
+   {
+    "hearingTopicId": 4212,
+    "topic": "Advanced Technical Centers",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Oversight Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 57,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "87604A0E-67A2-478B-866B-D1CB916A2566",
+   "attachmentName": "10.21.26 CTE ATCs Hearing Witness List.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2437,
+  "hearingDateTime": "2026-10-22T10:00:00",
+  "hearingTitle": "Housing",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4229,
+    "topic": "Ownership and Wealth-building for our Neighbors (OWN) Omnibus Amendment Act of 2026",
+    "legislationNumber": "B26-0819"
+   },
+   {
+    "hearingTopicId": 4230,
+    "topic": "Understanding the Cost of Housing Regulations Act of 2026",
+    "legislationNumber": "B26-0822"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 21,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "52C3C9F7-745B-43E5-B4DB-07C065837E95",
+   "attachmentName": "10.22 Agenda V2.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2426,
+  "hearingDateTime": "2026-10-22T11:00:00",
+  "hearingTitle": "Human Services",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4214,
+    "topic": "Health and Human Service Programs and Benefits Eligibility and Delivery Data-Sharing Clarifications Amendment Act of 2026",
+    "legislationNumber": "B26-0753"
+   },
+   {
+    "hearingTopicId": 4215,
+    "topic": "Green Workforce Pilot Amendment Act of 2026",
+    "legislationNumber": "B26-0808"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 4,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "1D5C29AA-4812-4440-82C0-0FC89611AF03",
+   "attachmentName": "2026-10-20 B26-0753 and B26-0808 Hearing Agenda FINAL.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2405,
+  "hearingDateTime": "2026-10-23T10:00:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4180,
+    "topic": "Soccer Stadium Redevelopment and Maintenance Act of 2026",
+    "legislationNumber": "B26-0769"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 60,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "F3A844F4-7DBB-4B43-908C-DD121298484A",
+   "attachmentName": "10.23.26 B26-769 Soccer Stadium Redevelopment WL.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2443,
+  "hearingDateTime": "2026-10-26T09:30:00",
+  "hearingTitle": "Housing",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4237,
+    "topic": "Shared Housing Agreements and Resolution Effort Pilot Program Amendment Act of 2026",
+    "legislationNumber": "B26-0829"
+   },
+   {
+    "hearingTopicId": 4238,
+    "topic": "Advisory Neighborhood Commissions Functions Modernization Amendment Act of 2026",
+    "legislationNumber": "B26-0831"
+   },
+   {
+    "hearingTopicId": 4239,
+    "topic": "Advisory Neighborhood Commissions Payment Modernization Act of 2026",
+    "legislationNumber": "B26-0832"
+   },
+   {
+    "hearingTopicId": 4251,
+    "topic": "Affordable Housing Tax Assessment Alignment Act of 2026",
+    "legislationNumber": "B26-0820"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 37,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "6B40C2D9-F5E7-4A0B-B474-7C72A728BC7B",
+   "attachmentName": "10.26 Agenda V2.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2445,
+  "hearingDateTime": "2026-10-26T10:00:00",
+  "hearingTitle": "Committee of the Whole, Subcommittee on Local Business Development",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4241,
+    "topic": "Expanding Access to Public Restrooms Act of 2025",
+    "legislationNumber": "B26-0102"
+   },
+   {
+    "hearingTopicId": 4242,
+    "topic": "Business Improvement District Modernization Amendment Act of 2026",
+    "legislationNumber": "B26-0841"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 12,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "5903FC8D-067E-4710-BA27-851E14BC81B1",
+   "attachmentName": "2026-10-26 Subcommittee on LBD_AgendaAndWitnessList (1).docx",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2447,
+  "hearingDateTime": "2026-10-27T09:00:00",
+  "hearingTitle": "Judiciary and Public Safety",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4244,
+    "topic": "Domestic violence and sexual assault in the District of Columbia",
+    "legislationNumber": null
+   },
+   {
+    "hearingTopicId": 4245,
+    "topic": "Supporting Survivors of Domestic Violence and Abuse Amendment Act of 2026",
+    "legislationNumber": "B26-0835"
+   },
+   {
+    "hearingTopicId": 4246,
+    "topic": "Protecting Victims Amendment Act of 2026",
+    "legislationNumber": "B26-0671"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 30,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "F467CEED-3503-4E9F-B9D1-3D7CED6CFE51",
+   "attachmentName": "2026-10-27 Domestic Violence and Sexual Assault in the District of Co;umbia(1).docx",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2453,
+  "hearingDateTime": "2026-10-28T11:00:00",
+  "hearingTitle": "Executive Administration and Labor",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4261,
+    "topic": "Government Recruitment and Retention Act of 2025",
+    "legislationNumber": "B26-0110"
+   },
+   {
+    "hearingTopicId": 4262,
+    "topic": "Convention Center Dedicated Employee Amendment Act of 2026",
+    "legislationNumber": "B26-0639"
+   },
+   {
+    "hearingTopicId": 4263,
+    "topic": "Salary Adjustment Amendment Act of 2026",
+    "legislationNumber": "B26-0842"
+   },
+   {
+    "hearingTopicId": 4264,
+    "topic": "Events DC Excess Cash Calculation Clarification Amendment Act of 2026",
+    "legislationNumber": "B26-0843"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 120 (Track D)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 6,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "25380BBA-7E9A-4B8D-BA45-B58BDCA1C762",
+   "attachmentName": "Oct28_Witness List_Agenda DRAFT.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2449,
+  "hearingDateTime": "2026-10-28T13:00:00",
+  "hearingTitle": "Human Services",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4248,
+    "topic": "Poplar Point Economic Development Anchor Disposition Act of 2026",
+    "legislationNumber": "B26-0846"
+   },
+   {
+    "hearingTopicId": 4249,
+    "topic": "Poplar Point Acquisition and Disposition Approval Act of 2026",
+    "legislationNumber": "B26-0845"
+   },
+   {
+    "hearingTopicId": 4250,
+    "topic": "Reeves Center Surplus Declaration and Disposition Approval Act of 2026",
+    "legislationNumber": "B26-0834"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 56,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "1ABC6644-87AD-48D8-95BC-200B6A3DE82A",
+   "attachmentName": "2026-10-26 Reeves and Poplar Agenda and Witness List.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2430,
+  "hearingDateTime": "2026-10-29T10:00:00",
+  "hearingTitle": "Health",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4221,
+    "topic": "A Joint Public Oversight Roundtable on The DC Access System and Implementing SNAP and Medicaid Work Requirements ",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 12,
+  "jointHearingCommittees": "Joint with Human Services and Health",
+  "witnessListAttachment": {
+   "attachmentGuid": "56132864-8460-41CD-BF36-2F47182CED1B",
+   "attachmentName": "20261021 Witness List.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2455,
+  "hearingDateTime": "2026-10-29T10:00:00",
+  "hearingTitle": "Committee of the Whole",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4266,
+    "topic": "Budget Formulation, Execution, and Agency Overspending",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Roundtable",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "2AA5721B-700F-488E-9924-EA802A6AC0C2",
+   "attachmentName": "10.29.26 COW Budget Oversight Roundtable.WL.pdf",
+   "attachmentTypeCode": null
+  }
+ },
+ {
+  "hearingId": 2432,
+  "hearingDateTime": "2026-10-29T16:00:00",
+  "hearingTitle": "Human Services",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 4224,
+    "topic": "Board of Library Trustees Technical Amendment Act of 2026",
+    "legislationNumber": "B26-0816"
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Hearing",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 412 (Track B)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 2,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": {
+   "attachmentGuid": "738B7F62-8642-4492-A109-2D041F141427",
+   "attachmentName": "2026-10-28 B26-0816 Hearing Agenda + Witness List DRAFT.pdf",
+   "attachmentTypeCode": null
+  }
+ }
+]

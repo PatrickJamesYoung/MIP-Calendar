@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta content="IE=edge" http-equiv="X-UA-Compatible">
+	<meta content="width=device-width, initial-scale=1" name="viewport">
+
+	<!-- font for brand type -->
+	<link href="//fonts.googleapis.com/css?family=Lato:300" rel="stylesheet">
+	<!-- material design icons; fontawesome was being a pain -->
+	<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+
+	<title>EBBS: Today's Schedule</title>
+
+	
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" media="all" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.14.1/themes/smoothness/jquery-ui.min.css" 
+      integrity="sha512-hQrNVZL4jUAHcqbF25UiEFZ/NGCbhAWI9aVAUfI5H+sG17C1Lc4Tm4HpU5A69E1jquKr3f0LnxD3uzfoCj/koQ==" 
+      crossorigin="anonymous" 
+      referrerpolicy="no-referrer" />
+
+<link rel="stylesheet" media="all" href="https://cdn.datatables.net/1.10.15/css/jquery.dataTables.min.css">
+<link rel="stylesheet" media="all" href="https://storage.googleapis.com/ebbs-prod-2301/shared/css/main.css">
+
+
+
+	
+	
+
+	
+	<!-- Fav and touch icons -->
+	<link rel="apple-touch-icon" sizes="144x144" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-144.png">
+	<link rel="apple-touch-icon" sizes="114x114" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-114.png">
+	<link rel="apple-touch-icon" sizes="72x72" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-72.png">
+	<link rel="apple-touch-icon" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/touch-icon-57.png">
+	<link rel="shortcut icon" href="https://storage.googleapis.com/ebbs-prod-2301/shared/images/favicon.ico">
+
+	
+    
+
+
+	
+</head>
+
+<body role="document">
+	<div class="container-wrap" id="top">
+		<div class="navbar navbar-inverse navbar-fixed-top" role="banner">
+			
+
+			<nav class="navbar navbar-inverse bg-inverse navbar-toggleable-md fixed-top ">
+				<div class="container">
+					<a href="#content" class="sr-only sr-only-focusable skipLink">Skip to main content</a>
+					<button class="navbar-toggler navbar-toggler-right" type="button" data-toggle="collapse"
+						data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false"
+						aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+					<a class="navbar-brand" href="/events/">
+						<img src="https://storage.googleapis.com/ebbs-prod-2301/shared/images/eagle-white.png" alt="Senate Eagle"
+							class="float-left navbar-brand-img">
+						<span class="navbar-brand-type">
+							<small>Radio-TV Galleries</small><br>
+							<span class="hidden-sm-down">ELECTRONIC BULLETIN BOARD</span>
+							<span class="hidden-md-up">EBBS</span>
+						</span>
+					</a>
+					<div class="collapse navbar-collapse" id="navbarCollapse">
+						
+						<div class="navbar-nav mr-auto"></div>
+						<ul class="navbar-nav">
+							<li class="nav-item"><a href="/security/login/" class="nav-link">Sign-in</a></li>
+						</ul>
+						
+					</div>
+				</div>
+			</nav>
+		</div>
+		<div id="content" class="container">
+			<div class="pgContent" role="main">
+				
+				
+				<!--MESSAGE BLOCK-->
+				
+				<!--END MESSAGE BLOCK-->
+
+				
+	<div class="row">
+		<div class="col-lg-12 col-xl-8">
+			<div class="card todaysEvents">
+				<div class="card-header">
+					<h1 class="h4">
+						<span class="material-symbols-outlined" aria-hidden="true">calendar_month</span> Upcoming Schedule
+					</h1>
+				</div>
+				<div class="card-block">
+					
+						<div class="bg-default p-2 table-info">
+							<div class="row" onmouseover="" style="cursor:pointer;" onclick="loadevent(9937);">
+								<div class="col-sm-5 col-md-6">
+									<div class="row">
+										<div class="col-md-6">
+											<span class="material-symbols-outlined" aria-hidden="true">calendar_month</span><span class="sr-only">Date</span>
+											10/19/2026
+											<br/>
+											<span class="material-symbols-outlined">schedule</span><span class="sr-only">Time</span>
+											10:00 a.m.
+										</div>
+										<div class="col-md-6">
+											<span class="material-symbols-outlined">location_on</span><span class="sr-only">Location</span>
+											House Floor
+										</div>
+									</div>
+								</div>
+								<div class="col-sm-7 col-md-6">
+									<small class="text-muted">House Floor Schedule</small>
+									<br/>
+									The House will meet at 10:00 am in a pro forma session.
+								</div>
+							</div>
+						</div>
+					
+				</div>
+			</div>
+		</div>
+		<div class="col-lg-4 hidden-lg-down hidden-print">
+			<div class="card">
+				<div class="card-block table-info eventDetails">
+                    
+					<h2>
+						House Floor Schedule
+					</h2>
+					<div class="h5">
+						<span class="material-symbols-outlined">gavel</span> House
+					</div>
+					<hr/>
+					<div class="h3">
+						<span class="material-symbols-outlined">calendar_month</span><span class="sr-only">Date</span>
+						10/19
+						<span class="pull-right">
+							<span class="material-symbols-outlined">schedule</span><span class="sr-only">Time</span>
+							10:00 a.m.
+						</span>
+					</div>
+					<div class="h3">
+						<span class="material-symbols-outlined">location_on</span><span class="sr-only">Location</span>
+						House Floor
+					</div>
+					<hr/>
+					<p class="lead">The House will meet at 10:00 am in a pro forma session.</p>
+                    
+				</div>
+			</div>
+		</div>
+	</div>
+
+    <button type="button" role="button" class="btn btn-secondary mt-3 hidden-print" onclick="window.print();"><span class="material-symbols-outlined">print</span> Print Schedule</button>
+
+			</div>
+		</div>
+	</div>
+
+	<footer id="footer" class="text-muted p-4">
+		<div class="container clearfix">
+			<p>
+				<strong>Questions? <a href="https://go.senate.gov/3Z7O7" target="_blank">Contact us</a>.</strong><br />
+				U.S. Senate, Sergeant at Arms Office
+			</p>
+		</div>
+	</footer>
+
+	
+
+
+
+
+
+
+
+<!-- for popovers to work -->
+
+
+</body>
+
+</html>

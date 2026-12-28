@@ -1,0 +1,68 @@
+[
+ {
+  "hearingId": 3494,
+  "hearingDateTime": "2027-01-04T13:00:00",
+  "hearingTitle": "Legislative Meeting",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 5366,
+    "topic": "Organizational Meeting",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 3513,
+  "hearingDateTime": "2027-01-05T09:00:00",
+  "hearingTitle": "Legislative Meeting",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 5385,
+    "topic": "Breakfast Meeting",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Other",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ },
+ {
+  "hearingId": 3495,
+  "hearingDateTime": "2027-01-05T12:00:00",
+  "hearingTitle": "Legislative Meeting",
+  "address": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "topics": [
+   {
+    "hearingTopicId": 5367,
+    "topic": "Legislative Meeting",
+    "legislationNumber": null
+   }
+  ],
+  "legislationUrl": "https://lims.dccouncil.gov/Legislation/",
+  "hearingType": "Meeting",
+  "hearingTypeBGColor": "#caf0f8",
+  "hearingTypeBorderColor": "#5fa8d3",
+  "location": "Room 500 (Track A)",
+  "locationAddress": "1350 Pennsylvania Ave NW, Washington DC 20004",
+  "witnessesCount": 0,
+  "jointHearingCommittees": "",
+  "witnessListAttachment": null
+ }
+]
