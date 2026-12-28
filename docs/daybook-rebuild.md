@@ -186,10 +186,26 @@ removed LLM composer and are no longer read by the Daybook.
 - Tests: `pip install -r ingest/requirements.txt pytest && python3 -m pytest ingest/daybook`
   and `npm test`. No CI workflow runs these yet.
 
+## Email design
+
+`render.ts` outputs the MIP card layout: a light gray page, one white
+card per section with a chartreuse (`#C5E629`) rule under an uppercase
+Montserrat heading, a blue (`#1663a2`) time column, chamber pills on
+committee meetings (black House, blue Senate), and a black footer. There
+is no header block; Buttondown supplies its own.
+
+- Tables and inline styles only. Every colored cell sets both `bgcolor`
+  and `background-color`; no CSS backgrounds on `div`/`p`/`span`.
+- Montserrat is loaded from Google Fonts. Mail clients that block web
+  fonts show the headings in bold Arial instead.
+- The weekly edition groups each section's rows under a gray band per
+  day instead of repeating the date on every line.
+- The colors live in `BRAND` at the top of `render.ts`.
+- Not yet confirmed: how Buttondown wraps or rewrites this HTML in a
+  real send. Check the first live issue in Gmail and Apple Mail.
+
 ## What is NOT yet built
 
-- Email visual design. The renderer outputs plain, readable HTML; the
-  branded card layout is a separate change.
 - `/api/daybook/mirror` for a Notion post-send step.
 - A fix for the retry lock in `/api/daybook/send` (a failed send can
   leave the day's `daybook_sends` row in place and block a retry).

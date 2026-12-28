@@ -94,7 +94,11 @@ export function validateDraft(args: {
   // 6. Empty-but-nonzero sections should never render header-with-no-items.
   // The renderer is responsible for dropping empty sections; this catches
   // regressions where an empty section leaks through with a header.
-  const emptySectionLeak = /<h[1-3][^>]*>[^<]*<\/h[1-3]>\s*<\/(?:div|section)>/i.test(html);
+  // Two shapes: a heading closed straight into its wrapper, and (the card
+  // layout) a heading row followed by nothing but spacer rows.
+  const emptySectionLeak =
+    /<h[1-3][^>]*>[^<]*<\/h[1-3]>\s*<\/(?:div|section)>/i.test(html) ||
+    /<h[1-3][^>]*>[^<]*<\/h[1-3]>\s*<\/td>\s*<\/tr>\s*(?:<tr>\s*<td[^>]*>(?:&nbsp;|\s)*<\/td>\s*<\/tr>\s*)*<\/table>/i.test(html);
   checks.push({
     name: "no_empty_section_headers",
     ok: !emptySectionLeak,
