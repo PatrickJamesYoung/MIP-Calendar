@@ -138,8 +138,8 @@ export function renderEmailHtml(comp: DaybookComposition): string {
   )));
 
   parts.push(section("Congressional Committee Schedule", renderList(comp.congress, (it) =>
-    `${when(whenLabel(it.start, ed))}${linked(it.title, it.url)}` +
-    muted([`${chamberLabel(it.chamber)} ${it.committee}`, it.room].filter(Boolean).join(" · ")),
+    `${when(whenLabel(it.start, ed))}${linked(clip(it.title, CONGRESS_TITLE_LIMIT), it.url)}` +
+    muted([committeeLabel(it.chamber, it.committee), it.room].filter(Boolean).join(" · ")),
   )));
 
   parts.push(section("Supreme Court", renderList(comp.scotus, (it) =>
@@ -170,6 +170,32 @@ export function renderEmailHtml(comp: DaybookComposition): string {
 
 function chamberLabel(chamber: "house" | "senate" | "joint"): string {
   return { house: "House", senate: "Senate", joint: "Joint" }[chamber];
+}
+
+/**
+ * api.congress.gov committee names usually already start with the chamber
+ * ("Senate Judiciary"), so only add it when it is missing. "Committee" is
+ * the fetcher's placeholder for a meeting with no committee listed.
+ */
+function committeeLabel(chamber: "house" | "senate" | "joint", committee: string): string {
+  const label = chamberLabel(chamber);
+  const name = committee.trim();
+  if (!name || name === "Committee") return label;
+  return name.toLowerCase().startsWith(label.toLowerCase()) ? name : `${label} ${name}`;
+}
+
+/**
+ * Committee meeting titles can run to thousands of characters (a business
+ * meeting lists every bill and nominee). Show the opening and link to the
+ * full listing. This shortens the text of an item; it never removes one.
+ */
+const CONGRESS_TITLE_LIMIT = 280;
+
+function clip(text: string, limit: number): string {
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > limit * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.-]+$/, "")}…`;
 }
 
 function renderList<T>(items: T[], line: (it: T) => string): string {

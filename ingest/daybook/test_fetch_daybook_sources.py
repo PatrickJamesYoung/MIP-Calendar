@@ -851,3 +851,68 @@ def test_wh_items_carry_a_start_for_weekly_day_labels():
     items = _parse_wh_ics(ics, publication_date="2026-09-22", edition="daybook")
     assert items[0]["start"] == "2026-09-22T10:15:00-04:00"
     assert items[0]["time"] == "10:15 AM ET"
+
+
+# ----------------------------------------------------------------- Congress
+
+
+def _congress_get(meetings_by_chamber, total_by_chamber):
+    """Fake api.congress.gov: a list call per chamber, then detail calls."""
+
+    def get(url, params=None, **_kwargs):
+        resp = MagicMock()
+        resp.ok = True
+        resp.status_code = 200
+        for chamber, event_ids in meetings_by_chamber.items():
+            if url.endswith(f"/committee-meeting/120/{chamber}"):
+                resp.json.return_value = {
+                    "committeeMeetings": [
+                        {"eventId": e, "url": f"https://api.congress.gov/v3/committee-meeting/120/{chamber}/{e}?format=json"}
+                        for e in event_ids
+                    ],
+                    "pagination": {"count": total_by_chamber[chamber]},
+                }
+                return resp
+        event_id = url.split("/")[-1].split("?")[0]
+        resp.json.return_value = {
+            "committeeMeeting": {
+                "eventId": event_id,
+                "date": "2027-01-12T15:00:00Z",
+                "title": f"Hearing {event_id}",
+                "committees": [{"name": "Senate Judiciary"}],
+                "location": {"building": "Hart Senate Office Building", "room": "216"},
+            }
+        }
+        return resp
+
+    return get
+
+
+def test_congress_records_how_much_of_each_list_was_examined():
+    get = _congress_get({"house": ["h1", "h2"], "senate": ["s1"]}, {"house": 2, "senate": 1})
+    with patch.dict(os.environ, {"CONGRESS_API_KEY": "k"}), \
+            patch.object(fds, "PUBLICATION_DATE", "2027-01-12"), patch.object(fds, "EDITION", "daybook"), \
+            patch.object(fds.requests, "get", side_effect=get):
+        res = fds.fetch_congress()
+    assert res.ok is True
+    assert [it["title"] for it in res.payload["items"]] == ["Hearing h1", "Hearing h2", "Hearing s1"]
+    assert res.payload["items"][0]["start"] == "2027-01-12T10:00:00-05:00"
+    assert res.payload["scanned"] == {
+        "house": {"total": 2, "listed": 2, "examined": 2},
+        "senate": {"total": 1, "listed": 1, "examined": 1},
+    }
+    assert res.payload["capped"] is False
+
+
+def test_congress_flags_when_the_lookup_cap_left_meetings_unexamined():
+    many = [f"h{i}" for i in range(100)]
+    get = _congress_get({"house": many, "senate": []}, {"house": 137, "senate": 0})
+    with patch.dict(os.environ, {"CONGRESS_API_KEY": "k"}), \
+            patch.object(fds, "PUBLICATION_DATE", "2027-01-12"), patch.object(fds, "EDITION", "daybook"), \
+            patch.object(fds.requests, "get", side_effect=get):
+        res = fds.fetch_congress()
+    assert res.ok is True
+    assert len(res.payload["items"]) == fds.CONGRESS_DETAIL_CAP
+    assert res.payload["scanned"]["house"] == {"total": 137, "listed": 100, "examined": fds.CONGRESS_DETAIL_CAP}
+    assert res.payload["capped"] is True
+

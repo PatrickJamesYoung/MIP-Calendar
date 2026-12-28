@@ -12,13 +12,21 @@ import { z } from "zod";
 
 export type DaybookEdition = "daybook" | "weekly";
 
+/**
+ * A timestamp the renderer can actually format. An empty or unparseable
+ * value would otherwise print as raw text (or nothing) next to the item.
+ */
+const Timestamp = z.string().refine((v) => !Number.isNaN(Date.parse(v)), {
+  message: "not a parseable date/time",
+});
+
 /** A single item on the movement calendar. Sourced from mip-calendar ICS. */
 // Inner optional fields use .nullish() (accepts null AND undefined)
 // because the Python fetchers emit `null` for unknown values rather than
 // omitting keys, and a plain .optional() rejects null.
 export const CalendarItem = z.object({
   title: z.string().min(1),
-  start: z.string(),            // ISO 8601 in America/New_York
+  start: Timestamp,            // ISO 8601 in America/New_York
   end: z.string().nullish(),
   location: z.string().nullish(),
   url: z.string().url().nullish(),
@@ -31,7 +39,7 @@ export const CommitteeHearing = z.object({
   chamber: z.enum(["house", "senate", "joint"]),
   committee: z.string().min(1),
   title: z.string().min(1),
-  start: z.string(),
+  start: Timestamp,
   room: z.string().nullish(),
   url: z.string().url().nullish(),
 });
@@ -80,7 +88,7 @@ export type MayorItem = z.infer<typeof MayorItem>;
 /** A DC Council hearing, roundtable, or meeting. */
 export const CouncilItem = z.object({
   title: z.string().min(1),
-  start: z.string(),
+  start: Timestamp,
   detail: z.string().nullish(), // topics / bills on the agenda
   location: z.string().nullish(),
   url: z.string().url().nullish(),
@@ -90,7 +98,7 @@ export type CouncilItem = z.infer<typeof CouncilItem>;
 /** An AlertDC notice. Crime alerts are excluded upstream by the fetcher. */
 export const AlertDcItem = z.object({
   headline: z.string().min(1),
-  issued_at: z.string(),
+  issued_at: Timestamp,
   detail: z.string().nullish(),
   url: z.string().url().nullish(),
 });
