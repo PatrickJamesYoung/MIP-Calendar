@@ -215,13 +215,16 @@ describe("weather", () => {
     const html = renderEmailHtml(build("daybook").composition);
     expect(html.indexOf(">Weather</h2>")).toBeLessThan(html.indexOf(">Movement Calendar</h2>"));
     expect(html).toContain("<strong>LIGHT RAIN.</strong> Rain. Cloudy, with a high near 46.");
-    expect(html).toContain("High 46° · Low 37° · Wind NW ");
-    expect(html).toContain(" · Sunrise 7:26 AM · Sunset 4:53 PM");
+    expect(html).toContain("<strong>46° / 37°</strong>");
+    expect(html).toContain(">High / Low</div>");
+    expect(html).toMatch(/<strong>NW [^<]+<\/strong><div[^>]*>Wind<\/div>/);
+    expect(html).toMatch(/<strong>7:26 AM<\/strong><div[^>]*>Sunrise<\/div>/);
+    expect(html).toMatch(/<strong>4:53 PM<\/strong><div[^>]*>Sunset<\/div>/);
     expect(html).not.toContain("87%");
     expect(html).toContain("<strong>Flood Watch</strong> until 7:00 PM");
     expect(html).toContain("<strong>Wind Advisory</strong> until 6:00 PM");
-    expect(html).toContain("<strong>Tonight</strong>");
-    expect(html).toContain("<strong>Tuesday</strong>");
+    expect(html).toContain(">Tonight</div>");
+    expect(html).toContain(">Tuesday</div>");
     expect(html).toContain("47° / 34°");
     expect(html).toContain("National Weather Service</a>");
   });
@@ -275,9 +278,11 @@ describe("weather", () => {
       build("daybook", MONDAY, { weather: { ok: true, payload: { items: [night] } } }).composition,
     );
     expect(html).toContain("<strong>MOSTLY CLEAR.</strong>");
-    expect(html).toContain(`<p style="margin:0 0 10px;font-size:14px;color:#666">Low 37°`);
-    expect(html).not.toContain("High 46");
-    expect(html).not.toContain("<table");
+    expect(html).toMatch(/<strong>37°<\/strong><div[^>]*>Low<\/div>/);
+    expect(html).not.toContain("46°");
+    expect(html).not.toContain(">High");
+    // No outlook cards when the forecast has no outlook.
+    expect(html).not.toContain(">Tuesday</div>");
   });
 });
 
@@ -362,14 +367,72 @@ describe("rendered email", () => {
     expect(second, "expected a second argument on some day in the sample").toBeTruthy();
   });
 
-  it("labels the day on every line of the weekly edition", () => {
+  it("groups every line of the weekly edition under its day", () => {
     const weekly = buildComposition({ publication_date: "2026-11-29", edition: "weekly", sources: sources() });
     const out = renderEmailHtml(weekly.composition);
-    expect(out).toContain("<strong>Mon, Nov 30</strong>");          // Supreme Court (date only)
-    expect(out).toContain("<strong>Tue, Dec 1 · 9:00 AM</strong>"); // DC Council
-    expect(out).toContain("<strong>Thu, Dec 10 · 11:00 AM</strong>"); // Mayor
-    expect(out).toContain("<strong>Mon, Dec 28 · 11:00 AM ET</strong>"); // White House
-    expect(out).toContain("<strong>Thu, Dec 31 · 3:00 PM</strong>"); // press gallery
+    /** The time column of the first row under a day band, within one section. */
+    const firstTimeUnder = (sectionName: string, day: string) => {
+      const start = out.indexOf(`>${sectionName}</h2>`);
+      const card = out.slice(start, out.indexOf("<h2", start + 1) === -1 ? undefined : out.indexOf("<h2", start + 1));
+      const band = card.indexOf(`>${day}</td></tr>`);
+      if (band === -1) return null;
+      const m = /^<tr><td width="110"[^>]*>([^<]*)/.exec(card.slice(band + day.length + 11));
+      return m ? m[1] : "";
+    };
+    expect(firstTimeUnder("Supreme Court", "Monday, November 30")).toBe(""); // date only, no time column
+    expect(firstTimeUnder("DC Council", "Tuesday, December 1")).toBe("9:00 AM");
+    expect(firstTimeUnder("Mayor&#39;s Office", "Thursday, December 10")).toBe("11:00 AM");
+    expect(firstTimeUnder("Trump&#39;s Schedule", "Monday, December 28")).toBe("11:00 AM ET");
+    expect(firstTimeUnder("Congressional Press Pool", "Thursday, December 31")).toBe("3:00 PM");
+  });
+
+  it("does not put an undated weekly item under another day's band", () => {
+    const weekly = buildComposition({ publication_date: "2026-11-29", edition: "weekly", sources: sources() });
+    const comp = { ...weekly.composition, mayor: [...weekly.composition.mayor, { title: "Undated appearance", start: null, time: null }] };
+    const out = renderEmailHtml(comp as typeof weekly.composition);
+    expect(out.indexOf(">Date not listed</td>")).toBeGreaterThan(-1);
+    expect(out.indexOf(">Date not listed</td>")).toBeLessThan(out.indexOf("Undated appearance"));
+  });
+
+  it("uses the card layout with the brand colors and no header block", () => {
+    expect(html).toContain('bgcolor="#f7f7f7"');
+    expect(html).toContain("border-bottom:3px solid #C5E629");
+    expect(html).toContain("font-family:'Montserrat',Arial,Helvetica,sans-serif");
+    expect(html).toContain('bgcolor="#0E0E0E"');
+    expect(html).toContain(">DC Daybook</div>");
+    // Buttondown supplies the header, so the first thing in the body is a section card.
+    expect(html.indexOf("<h2")).toBeLessThan(html.indexOf("DC Daybook</div>"));
+    expect(html).not.toContain("<h1");
+    // Email clients drop CSS backgrounds on block elements; colors live on table cells.
+    expect(html).not.toMatch(/<(?:div|p|section)[^>]*background/);
+    for (const cell of html.match(/<td[^>]*background-color:[^>]*>/g) ?? []) {
+      expect(cell).toContain("bgcolor=");
+    }
+  });
+
+  it("marks each committee meeting with its chamber", () => {
+    expect(html).toMatch(/background-color:#1663a2;[^>]*>Senate<\/span>/);
+    expect(html).toMatch(/background-color:#0E0E0E;[^>]*>House<\/span>/);
+  });
+
+  it("catches a card heading with nothing under it", () => {
+    const check = (h: string) =>
+      validateDraft({
+        composition: built.composition,
+        html: h,
+        subject: built.composition.subject,
+        archiveUrlResolves: true,
+        movementCalendarSourceCount: SAMPLE.mip_calendar.items.length,
+        sections: built.sections,
+      }).checks.find((c) => c.name === "no_empty_section_headers")?.ok;
+    expect(check(html)).toBe(true);
+    // Strip the DC Council card down to its heading and spacer rows.
+    const hollow = html.replace(
+      /(>DC Council<\/h2><\/td><\/tr>)[\s\S]*?(<tr><td bgcolor="#ffffff" style="background-color:#ffffff;height:8px)/,
+      "$1$2",
+    );
+    expect(hollow).not.toBe(html);
+    expect(check(hollow)).toBe(false);
   });
 
   it("leaves no heading without content", () => {

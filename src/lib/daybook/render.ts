@@ -5,6 +5,13 @@
  * email-safe HTML. Empty sections are dropped (Patrick's preference:
  * omit non-substantive sections rather than showing "N/A").
  *
+ * Layout: the MIP card design. A light gray page, one white card per
+ * section with a chartreuse rule under an uppercase Montserrat heading,
+ * a blue time column, and a black footer. There is no header block;
+ * Buttondown supplies the publication header. Email clients are strict,
+ * so this is tables with inline styles only, and every colored cell
+ * sets both `bgcolor` and `background-color`.
+ *
  * For the Notion mirror, use renderForNotion() which skips weather
  * and produces a compact structure suitable for a Notion block payload.
  */
@@ -23,16 +30,63 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
 export const MOVEMENT_CALENDAR_URL = "https://calendar.movementinfrastructureproject.org";
 export const WH_POOL_REPORT_URL = "https://www.forth.news/whpool/Cbva3YjK27VrM6642eary";
 
-const LINK_STYLE = "color:#1663a2";
-const MUTED_STYLE = "color:#666";
+/** Brand colors. Meta text is #666666 rather than #888888 so small gray text stays readable on white. */
+export const BRAND = {
+  page: "#f7f7f7",
+  card: "#ffffff",
+  accent: "#C5E629",
+  blue: "#1663a2",
+  ink: "#111111",
+  sub: "#555555",
+  meta: "#666666",
+  band: "#f4f4f4",
+  rule: "#eeeeee",
+  footer: "#0E0E0E",
+  footerMeta: "#888888",
+  alert: "#c62828",
+  alertBg: "#fdecea",
+} as const;
 
+const BODY_FONT = "Arial,Helvetica,sans-serif";
+// Montserrat loads where the mail client allows web fonts; elsewhere the
+// heading falls back to bold Arial.
+const HEAD_FONT = "'Montserrat',Arial,Helvetica,sans-serif";
+const FONT_LINK =
+  '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">';
+
+const LINK_STYLE = `color:${BRAND.blue}`;
+const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
+const CARD_BG = `bgcolor="${BRAND.card}"`;
+const cardCell = (style: string) => `${CARD_BG} style="background-color:${BRAND.card};${style}"`;
+
+/** Small uppercase Montserrat label (day bands, outlook cards, footer). */
+const labelStyle = (size: number, color: string) =>
+  `font-family:${HEAD_FONT};font-weight:900;font-size:${size}px;line-height:1.3;letter-spacing:0.06em;text-transform:uppercase;color:${color}`;
+
+/**
+ * One section card. `body` is one or more complete <tr> rows. Returns ""
+ * when there is no body, so an empty section never shows a bare heading.
+ */
 function section(title: string, body: string, subheading = ""): string {
   if (!body.trim()) return "";
   const sub = subheading
-    ? `<p style="margin:0 0 8px;font-size:13px;${MUTED_STYLE}">${subheading}</p>`
+    ? `<tr><td ${cardCell(`padding:10px 20px 2px;font-family:${BODY_FONT};font-size:12px;line-height:1.45;color:${BRAND.sub}`)}>${subheading}</td></tr>`
     : "";
-  return `<section style="margin:24px 0"><h2 style="font-size:18px;margin:0 0 8px">${esc(title)}</h2>${sub}${body}</section>`;
+  return (
+    `<table ${TABLE}>` +
+    `<tr><td ${cardCell(`border-bottom:3px solid ${BRAND.accent};padding:14px 20px 11px`)}>` +
+    `<h2 style="margin:0;${labelStyle(14, BRAND.ink)};letter-spacing:0.08em">${esc(title)}</h2></td></tr>` +
+    sub +
+    body +
+    `<tr><td ${cardCell("height:8px;font-size:0;line-height:0")}>&nbsp;</td></tr>` +
+    `<tr><td height="12" style="height:12px;font-size:0;line-height:0">&nbsp;</td></tr>` +
+    `</table>`
+  );
 }
+
+/** A full-width block of text inside a card. */
+const textRow = (html: string) =>
+  `<tr><td ${cardCell(`padding:12px 20px 6px;font-family:${BODY_FONT};font-size:14px;line-height:1.5;color:${BRAND.ink}`)}>${html}</td></tr>`;
 
 /** True when an ET ISO timestamp is exactly midnight (an all-day entry). */
 function isMidnight(iso: string): boolean {
@@ -70,44 +124,119 @@ function dayLabel(iso: string): string {
   });
 }
 
-/**
- * When an item happens, as shown at the start of its line.
- * Daily edition: "5:00 PM" (or "All day"). Weekly: "Mon, Dec 28 · 5:00 PM".
- */
-function whenLabel(iso: string | null | undefined, edition: DaybookEdition): string {
+/** Time-of-day label for the time column: "5:00 PM", or "All day". */
+function timeLabel(iso: string | null | undefined): string {
   if (!iso) return "";
-  const allDay = isMidnight(iso);
+  return isMidnight(iso) ? "All day" : clock(iso);
+}
+
+/** "Monday, January 4" for an ET calendar date ("2027-01-04"). */
+function dayHeading(isoDate: string): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return d.toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "America/New_York",
+  });
+}
+
+/** The ET calendar date of a timestamp or bare date; "" if unreadable. */
+function dayOf(value: string | null | undefined): string {
+  if (!value) return "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : etDate(value);
+}
+
+type Pill = { label: string; color: string };
+
+/** One line in a section, before layout. All text is unescaped here. */
+type Row = {
+  /** ET date the item falls on; used for the weekly edition's day bands. */
+  day: string;
+  /** Text for the time column. Empty for every row drops the column. */
+  time: string;
+  /** Small second line under the time (e.g. the date of an older alert). */
+  timeNote?: string;
+  pill?: Pill;
+  title: string;
+  url?: string | null;
+  /** Gray lines under the title. Empty entries are skipped. */
+  meta?: (string | null | undefined)[];
+};
+
+function rowHtml(row: Row, showTime: boolean): string {
+  const title = row.url
+    ? `<a href="${esc(row.url)}" style="${LINK_STYLE};text-decoration:none;font-weight:bold">${esc(row.title)}</a>`
+    : `<strong>${esc(row.title)}</strong>`;
+  const pill = row.pill
+    ? `<span style="display:inline-block;background-color:${row.pill.color};color:#ffffff;font-family:${BODY_FONT};font-size:10px;font-weight:bold;letter-spacing:0.04em;text-transform:uppercase;padding:2px 7px;border-radius:3px">${esc(row.pill.label)}</span> `
+    : "";
+  const meta = (row.meta ?? [])
+    .filter((m): m is string => Boolean(m))
+    .map((m) => `<div style="font-size:12px;line-height:1.45;color:${BRAND.meta};margin-top:2px">${esc(m)}</div>`)
+    .join("");
+  const content =
+    `<td valign="top" style="padding:7px 0;font-family:${BODY_FONT};font-size:14px;line-height:1.4;color:${BRAND.ink}">` +
+    `${pill}${title}${meta}</td>`;
+  if (!showTime) return `<tr>${content}</tr>`;
+  const note = row.timeNote
+    ? `<div style="font-size:11px;font-weight:normal;color:${BRAND.meta};margin-top:2px">${esc(row.timeNote)}</div>`
+    : "";
+  return (
+    `<tr><td width="110" valign="top" style="width:110px;padding:7px 12px 7px 0;font-family:${BODY_FONT};font-size:14px;line-height:1.4;font-weight:bold;color:${BRAND.blue}">` +
+    `${esc(row.time)}${note}</td>${content}</tr>`
+  );
+}
+
+/**
+ * Lay out a section's rows. The daily edition is a flat list. The weekly
+ * edition groups rows under a gray band for each day, in the order the
+ * days first appear, so no line needs its own date.
+ */
+function renderRows(rows: Row[], edition: DaybookEdition): string {
+  if (rows.length === 0) return "";
+  const showTime = rows.some((r) => r.time);
+  const span = showTime ? ' colspan="2"' : "";
+  const lines: string[] = [];
   if (edition === "weekly") {
-    return allDay ? dayLabel(iso) : `${dayLabel(iso)} · ${clock(iso)}`;
+    const days: string[] = [];
+    for (const r of rows) if (!days.includes(r.day)) days.push(r.day);
+    for (const day of days) {
+      // An item with no date gets its own band once other days are shown,
+      // so it cannot read as part of the day above it.
+      const band = day ? dayHeading(day) : days.length > 1 ? "Date not listed" : "";
+      if (band) {
+        lines.push(
+          `<tr><td${span} bgcolor="${BRAND.band}" style="background-color:${BRAND.band};padding:6px 10px;${labelStyle(11, "#333333")}">` +
+          `${esc(band)}</td></tr>`,
+        );
+      }
+      for (const r of rows) if (r.day === day) lines.push(rowHtml(r, showTime));
+    }
+  } else {
+    for (const r of rows) lines.push(rowHtml(r, showTime));
   }
-  return allDay ? "All day" : clock(iso);
+  return `<tr><td ${cardCell("padding:6px 20px 2px")}><table ${TABLE}>${lines.join("")}</table></td></tr>`;
 }
 
-/** Prefix a free-form display time with the day, for the weekly edition. */
-function displayTime(
-  time: string | null | undefined,
-  start: string | null | undefined,
-  edition: DaybookEdition,
-): string {
-  const t = time ?? "";
-  if (edition === "weekly" && start) return t ? `${dayLabel(start)} · ${t}` : dayLabel(start);
-  return t || whenLabel(start, edition);
-}
-
-function linked(text: string, url: string | null | undefined): string {
-  return url ? `<a href="${esc(url)}" style="${LINK_STYLE}">${esc(text)}</a>` : esc(text);
-}
-
-const when = (label: string) => (label ? `<strong>${esc(label)}</strong> — ` : "");
-const muted = (text: string | null | undefined) =>
-  text ? `<br><span style="${MUTED_STYLE}">${esc(text)}</span>` : "";
+const CHAMBER_PILL: Record<"house" | "senate" | "joint", string> = {
+  house: BRAND.footer,
+  senate: BRAND.blue,
+  joint: BRAND.sub,
+};
 
 export function renderEmailHtml(comp: DaybookComposition): string {
   const ed = comp.edition;
   const parts: string[] = [];
+  /** A free-form display time if the source gave one, else the clock time. */
+  const shownTime = (time: string | null | undefined, start: string | null | undefined) =>
+    time || timeLabel(start);
 
   if (comp.intro) {
-    parts.push(`<p style="margin:0 0 16px">${esc(comp.intro)}</p>`);
+    parts.push(
+      `<table ${TABLE}><tr><td style="padding:0 20px 12px;font-family:${BODY_FONT};font-size:14px;line-height:1.5;color:${BRAND.ink}">${esc(comp.intro)}</td></tr></table>`,
+    );
   }
 
   // Weather leads the daily edition. Never rendered for Notion.
@@ -123,60 +252,110 @@ export function renderEmailHtml(comp: DaybookComposition): string {
 
   parts.push(section(
     "Movement Calendar",
-    renderList(comp.movement_calendar, (it) =>
-      `${when(whenLabel(it.start, ed))}${linked(it.title, it.url)}` +
+    renderRows(comp.movement_calendar.map((it): Row => ({
+      day: dayOf(it.start),
+      time: timeLabel(it.start),
+      title: it.title,
+      url: it.url,
       // The calendar feed's organizer field can carry a bare email address
       // (ICS "mailto:"). Never print someone's address in the newsletter.
-      muted([it.location, it.organizer?.includes("@") ? null : it.organizer].filter(Boolean).join(" · ")),
-    ),
+      meta: [[it.location, it.organizer?.includes("@") ? null : it.organizer].filter(Boolean).join(" · ")],
+    })), ed),
     `From the Movement Infrastructure Project's Movement Calendar. ` +
       `<a href="${MOVEMENT_CALENDAR_URL}" style="${LINK_STYLE}">Click here</a> ` +
       `to see what's happening in our movement or to submit your event!`,
   ));
 
-  parts.push(section("AlertDC", renderList(comp.alert_dc, (it) =>
-    `${when(ed === "weekly" ? whenLabel(it.issued_at, ed) : `Issued ${dayLabel(it.issued_at)}, ${clock(it.issued_at)}`)}` +
-    `${linked(it.headline, it.url)}${muted(it.detail)}`,
-  )));
+  parts.push(section(
+    "AlertDC",
+    renderRows(comp.alert_dc.map((it): Row => {
+      const day = dayOf(it.issued_at);
+      return {
+        day,
+        time: clock(it.issued_at),
+        // The daily edition also carries the previous day's alerts; say so.
+        timeNote: ed === "daybook" && day !== comp.publication_date ? dayLabel(it.issued_at) : undefined,
+        title: it.headline,
+        url: it.url,
+        meta: [it.detail],
+      };
+    }), ed),
+    "Official District alerts, by time issued. Crime alerts are not included.",
+  ));
 
   if (comp.congress_note) {
-    parts.push(section("Congress", `<p style="margin:0">${esc(comp.congress_note)}</p>`));
+    parts.push(section("Congress", textRow(esc(comp.congress_note))));
   }
 
-  parts.push(section("Congressional Press Pool", renderList(comp.press_gallery, (it) =>
-    `${when(displayTime(it.time, it.start, ed))}${linked(it.description, it.url)}` +
-    muted([it.location, it.category].filter(Boolean).join(" · ")),
-  )));
+  parts.push(section("Congressional Press Pool", renderRows(comp.press_gallery.map((it): Row => ({
+    day: dayOf(it.start),
+    time: shownTime(it.time, it.start),
+    title: it.description,
+    url: it.url,
+    meta: [[it.location, it.category].filter(Boolean).join(" · ")],
+  })), ed)));
 
-  parts.push(section("Congressional Committee Schedule", renderList(comp.congress, (it) =>
-    `${when(whenLabel(it.start, ed))}${linked(clip(it.title, CONGRESS_TITLE_LIMIT), it.url)}` +
-    muted([committeeLabel(it.chamber, it.committee), it.room].filter(Boolean).join(" · ")),
-  )));
+  parts.push(section("Congressional Committee Schedule", renderRows(comp.congress.map((it): Row => ({
+    day: dayOf(it.start),
+    time: timeLabel(it.start),
+    pill: { label: chamberLabel(it.chamber), color: CHAMBER_PILL[it.chamber] },
+    title: clip(it.title, CONGRESS_TITLE_LIMIT),
+    url: it.url,
+    meta: [[committeeLabel(it.chamber, it.committee), it.room].filter(Boolean).join(" · ")],
+  })), ed)));
 
-  parts.push(section("Supreme Court", renderList(comp.scotus, (it) =>
-    `${when(ed === "weekly" && it.date ? dayLabel(it.date) : "")}${linked(it.title, it.url)}${muted(it.summary)}`,
-  )));
+  parts.push(section("Supreme Court", renderRows(comp.scotus.map((it): Row => ({
+    day: dayOf(it.date),
+    time: "",
+    title: it.title,
+    url: it.url,
+    meta: [it.summary],
+  })), ed)));
 
   parts.push(section(
     "Trump's Schedule",
-    renderList(comp.white_house, (it) =>
-      `${when(displayTime(it.time, it.start, ed))}${esc(it.description)}${muted(it.pool_status)}`,
-    ),
+    renderRows(comp.white_house.map((it): Row => ({
+      day: dayOf(it.start),
+      time: shownTime(it.time, it.start),
+      title: it.description,
+      meta: [it.pool_status],
+    })), ed),
     `Check out the <a href="${WH_POOL_REPORT_URL}" style="${LINK_STYLE}">White House Press Pool Report</a> ` +
       `for live updates on what Trump's up to`,
   ));
 
-  parts.push(section("Mayor's Office", renderList(comp.mayor, (it) =>
-    `${when(displayTime(it.time, it.start, ed))}${linked(it.title, it.url)}` +
-    muted([it.location, it.press].filter(Boolean).join(" · ")),
-  )));
+  parts.push(section("Mayor's Office", renderRows(comp.mayor.map((it): Row => ({
+    day: dayOf(it.start),
+    time: shownTime(it.time, it.start),
+    title: it.title,
+    url: it.url,
+    meta: [[it.location, it.press].filter(Boolean).join(" · ")],
+  })), ed)));
 
-  parts.push(section("DC Council", renderList(comp.dc_council, (it) =>
-    `${when(whenLabel(it.start, ed))}${linked(it.title, it.url)}` +
-    muted(it.location) + muted(it.detail),
-  )));
+  parts.push(section("DC Council", renderRows(comp.dc_council.map((it): Row => ({
+    day: dayOf(it.start),
+    time: timeLabel(it.start),
+    title: it.title,
+    url: it.url,
+    meta: [it.location, it.detail],
+  })), ed)));
 
-  return `<!doctype html><html><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:640px;margin:0 auto;padding:24px;color:#111">${parts.filter(Boolean).join("")}</body></html>`;
+  const footer =
+    `<table ${TABLE}><tr><td bgcolor="${BRAND.footer}" style="background-color:${BRAND.footer};padding:18px 20px">` +
+    `<div style="${labelStyle(13, BRAND.accent)};letter-spacing:0.08em">${ed === "weekly" ? "DC Weekly Planner" : "DC Daybook"}</div>` +
+    `<div style="font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:${BRAND.footerMeta};margin-top:4px">Movement Infrastructure Project</div>` +
+    `</td></tr></table>`;
+
+  return (
+    `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width, initial-scale=1">${FONT_LINK}</head>` +
+    `<body style="margin:0;padding:0;background-color:${BRAND.page}">` +
+    `<table ${TABLE} bgcolor="${BRAND.page}" style="background-color:${BRAND.page}"><tr><td align="center" style="padding:20px 10px">` +
+    `<table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px"><tr><td align="left">` +
+    parts.filter(Boolean).join("") +
+    footer +
+    `</td></tr></table></td></tr></table></body></html>`
+  );
 }
 
 function chamberLabel(chamber: "house" | "senate" | "joint"): string {
@@ -211,14 +390,6 @@ function clip(text: string, limit: number): string {
 
 const temp = (n: number) => `${n}°`;
 
-/** "High 46° · Low 37°", or whichever half is known. */
-function highLow(high: number | null | undefined, low: number | null | undefined): string {
-  return [
-    typeof high === "number" ? `High ${temp(high)}` : "",
-    typeof low === "number" ? `Low ${temp(low)}` : "",
-  ].filter(Boolean).join(" · ");
-}
-
 /** Icon for an NWS short forecast. Most specific match first. */
 const WEATHER_ICONS: [RegExp, string][] = [
   [/thunder|t-storm/i, "\u26C8\uFE0F"],
@@ -243,66 +414,71 @@ export function weatherIcon(summary: string, night = false): string {
 }
 
 /**
- * The weather block: forecast lead, a line of conditions, any active NWS
- * alert, then the outlook cards. Everything comes straight from the
+ * The weather card body: active NWS alerts, the forecast lead, a strip of
+ * conditions, then the outlook cards. Everything comes straight from the
  * forecast; nothing is written or summarized here.
  */
 function renderWeather(w: WeatherForecast): string {
   const out: string[] = [];
 
-  for (const a of w.alerts) {
-    const until = a.ends
-      ? ` until ${w.date === etDate(a.ends) ? clock(a.ends) : `${dayLabel(a.ends)}, ${clock(a.ends)}`}`
-      : "";
-    out.push(
-      `<p style="margin:0 0 8px;padding:8px 12px;border-left:4px solid #c62828;background:#fdecea">` +
-        `<strong>${esc(a.event)}</strong>${esc(until)}</p>`,
-    );
+  if (w.alerts.length > 0) {
+    const banners = w.alerts.map((a) => {
+      const until = a.ends
+        ? ` until ${w.date === etDate(a.ends) ? clock(a.ends) : `${dayLabel(a.ends)}, ${clock(a.ends)}`}`
+        : "";
+      return (
+        `<tr><td bgcolor="${BRAND.alertBg}" style="background-color:${BRAND.alertBg};border-left:4px solid ${BRAND.alert};padding:8px 12px;font-family:${BODY_FONT};font-size:14px;line-height:1.4;color:${BRAND.ink}">` +
+        `<strong>${esc(a.event)}</strong>${esc(until)}</td></tr>` +
+        `<tr><td height="6" style="height:6px;font-size:0;line-height:0">&nbsp;</td></tr>`
+      );
+    }).join("");
+    out.push(`<tr><td ${cardCell("padding:12px 20px 0")}><table ${TABLE}>${banners}</table></td></tr>`);
   }
 
   const lead = w.headline.replace(/[.\s]+$/, "").toUpperCase();
-  out.push(
-    `<p style="margin:0 0 6px"><strong>${esc(lead)}.</strong>${w.detail ? ` ${esc(w.detail)}` : ""}</p>`,
-  );
+  out.push(textRow(`<strong>${esc(lead)}.</strong>${w.detail ? ` ${esc(w.detail)}` : ""}`));
 
-  const conditions = [
-    highLow(w.high_f, w.low_f),
-    w.wind ? `Wind ${w.wind}` : "",
-    // precip_pct is not printed: the NWS sentence above already states the
-    // chance, rounded differently (e.g. 90% in the text, 87 in the data).
-    w.sunrise ? `Sunrise ${w.sunrise}` : "",
-    w.sunset ? `Sunset ${w.sunset}` : "",
-  ].filter(Boolean);
-  if (conditions.length > 0) {
-    out.push(`<p style="margin:0 0 10px;font-size:14px;${MUTED_STYLE}">${esc(conditions.join(" · "))}</p>`);
+  // precip_pct is not shown: the NWS sentence above already states the
+  // chance, rounded differently (e.g. 90% in the text, 87 in the data).
+  const hasHigh = typeof w.high_f === "number";
+  const hasLow = typeof w.low_f === "number";
+  const stats: [string, string][] = [];
+  if (hasHigh && hasLow) stats.push([`${temp(w.high_f as number)} / ${temp(w.low_f as number)}`, "High / Low"]);
+  else if (hasHigh) stats.push([temp(w.high_f as number), "High"]);
+  else if (hasLow) stats.push([temp(w.low_f as number), "Low"]);
+  if (w.wind) stats.push([w.wind, "Wind"]);
+  if (w.sunrise) stats.push([w.sunrise, "Sunrise"]);
+  if (w.sunset) stats.push([w.sunset, "Sunset"]);
+  if (stats.length > 0) {
+    const cells = stats.map(([value, label], i) =>
+      `<td align="center" valign="top" ${cardCell(`padding:8px 6px;font-family:${BODY_FONT};font-size:13px;line-height:1.35;color:${BRAND.ink}${i > 0 ? `;border-left:1px solid ${BRAND.rule}` : ""}`)}>` +
+      `<strong>${esc(value)}</strong><div style="font-size:11px;color:${BRAND.meta}">${esc(label)}</div></td>`,
+    ).join("");
+    out.push(
+      `<tr><td ${cardCell("padding:4px 20px 6px")}><table ${TABLE} style="border-top:1px solid ${BRAND.rule};border-bottom:1px solid ${BRAND.rule}"><tr>${cells}</tr></table></td></tr>`,
+    );
   }
 
   if (w.outlook.length > 0) {
     const width = Math.floor(100 / w.outlook.length);
-    const cells = w.outlook.map((o) => {
+    const cells = w.outlook.map((o, i) => {
       const night = typeof o.high_f !== "number";
       const icon = weatherIcon(o.summary, night);
       const temps = night
         ? (typeof o.low_f === "number" ? `Low ${temp(o.low_f)}` : "")
         : `${temp(o.high_f as number)}${typeof o.low_f === "number" ? ` / ${temp(o.low_f)}` : ""}`;
       return (
-        `<td width="${width}%" valign="top" bgcolor="#f4f4f4" style="background:#f4f4f4;padding:10px;font-size:14px">` +
-        `<strong>${esc(o.label)}</strong><br>` +
-        `${icon ? `${icon} ` : ""}${esc(temps)}` +
-        `<br><span style="${MUTED_STYLE}">${esc(o.summary)}</span></td>`
+        (i > 0 ? `<td width="6" style="width:6px;font-size:0;line-height:0">&nbsp;</td>` : "") +
+        `<td width="${width}%" align="center" valign="top" bgcolor="${BRAND.page}" style="background-color:${BRAND.page};padding:12px 8px;font-family:${BODY_FONT};font-size:13px;line-height:1.4;color:${BRAND.ink}">` +
+        `<div style="${labelStyle(11, BRAND.sub)}">${esc(o.label)}</div>` +
+        (icon ? `<div style="font-size:22px;line-height:1.3;margin-top:4px">${icon}</div>` : "") +
+        `<div style="font-weight:bold;margin-top:2px">${esc(temps)}</div>` +
+        `<div style="font-size:12px;color:${BRAND.meta};margin-top:2px">${esc(o.summary)}</div></td>`
       );
     }).join("");
-    out.push(
-      `<table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0" style="border-collapse:separate"><tr>${cells}</tr></table>`,
-    );
+    out.push(`<tr><td ${cardCell("padding:8px 20px 8px")}><table ${TABLE}><tr>${cells}</tr></table></td></tr>`);
   }
   return out.join("");
-}
-
-function renderList<T>(items: T[], line: (it: T) => string): string {
-  if (items.length === 0) return "";
-  const lis = items.map((it) => `<li style="margin:8px 0">${line(it)}</li>`).join("");
-  return `<ul style="padding-left:20px;margin:0">${lis}</ul>`;
 }
 
 /**
