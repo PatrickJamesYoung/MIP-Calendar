@@ -42,7 +42,7 @@ UID:sample-1@mip
 DTSTART:20261228T220000Z
 DTEND:20261228T233000Z
 SUMMARY:Tenant Union Organizing Meeting
-LOCATION:Petworth Library, 4200 Kansas Ave NW
+LOCATION:Petworth Library &#43\\; Online
 URL:https://calendar.movementinfrastructureproject.org/events/sample-1
 ORGANIZER;CN=DC Tenants Union:mailto:info@example.org
 END:VEVENT

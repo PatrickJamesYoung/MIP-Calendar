@@ -141,6 +141,21 @@ def test_mailto_prefix_stripped_from_organizer():
     assert items[0]["organizer"] == "x@example.org"
 
 
+def test_html_entities_in_calendar_text_are_decoded():
+    # Seen in the live feed on 2026-12-28: "Gigi&#39;s Coffee Roasters" and
+    # "Cleveland Park Library &#43; Online".
+    ics = _ics(
+        _vevent(
+            DTSTART="20260922T210000Z",
+            SUMMARY="Know Your Rights &amp\\; Zine Night",
+            LOCATION="Gigi&#39\\;s Coffee Roasters",
+        )
+    )
+    items = _parse_ics(ics, publication_date="2026-09-22", edition="daybook")
+    assert items[0]["title"] == "Know Your Rights & Zine Night"
+    assert items[0]["location"] == "Gigi's Coffee Roasters"
+
+
 def test_non_http_urls_are_dropped():
     ics = _ics(
         _vevent(

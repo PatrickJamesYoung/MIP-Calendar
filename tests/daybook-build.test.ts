@@ -222,6 +222,11 @@ describe("rendered email", () => {
     expect(html).not.toContain("<bring signs>");
   });
 
+  it("shows decoded text, not raw HTML entities from the calendar feed", () => {
+    expect(html).toContain("Petworth Library + Online");
+    expect(html).not.toContain("&amp;#");
+  });
+
   it("does not print an organizer's email address", () => {
     expect(SAMPLE.mip_calendar.items.some((i) => String(i.organizer ?? "").includes("@"))).toBe(true);
     expect(html).not.toContain("info@example.org");

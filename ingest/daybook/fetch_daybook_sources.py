@@ -28,6 +28,7 @@ Non-goals: composition, rendering, sending. Those are TS server routes.
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -196,7 +197,10 @@ def _parse_ics(text: str, *, publication_date: str, edition: str) -> list[dict]:
             continue
         dtend = _to_aware_utc(component.get("DTEND").dt if component.get("DTEND") else None)
 
-        title = str(component.get("SUMMARY") or "").strip()
+        # Some events reach the calendar with HTML entities left in their
+        # text ("Gigi&#39;s Coffee"). Decode them here so the email shows
+        # "Gigi's Coffee" instead of the raw entity.
+        title = html.unescape(str(component.get("SUMMARY") or "")).strip()
         if not title:
             continue
 
@@ -209,7 +213,7 @@ def _parse_ics(text: str, *, publication_date: str, edition: str) -> list[dict]:
 
         loc = component.get("LOCATION")
         if loc:
-            loc_str = str(loc).strip()
+            loc_str = html.unescape(str(loc)).strip()
             if loc_str:
                 item["location"] = loc_str
 
@@ -221,7 +225,7 @@ def _parse_ics(text: str, *, publication_date: str, edition: str) -> list[dict]:
 
         organizer = component.get("ORGANIZER")
         if organizer:
-            org_str = str(organizer).replace("MAILTO:", "").replace("mailto:", "").strip()
+            org_str = html.unescape(str(organizer)).replace("MAILTO:", "").replace("mailto:", "").strip()
             if org_str:
                 item["organizer"] = org_str
 
