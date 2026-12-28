@@ -46,19 +46,27 @@
     "items": [
       {
         "chamber": "senate",
-        "committee": "Committee on the Judiciary",
-        "room": "226 Dirksen Senate Office Building",
-        "start": "2026-12-08T10:00:00-05:00",
-        "title": "Hearings to examine pending nominations",
-        "url": "https://www.congress.gov/committee-meeting/119/senate/337001"
+        "committee": "Senate Health, Education, Labor, and Pensions",
+        "room": "Dirksen Senate Office Building 430",
+        "start": "2026-09-30T09:45:00-04:00",
+        "title": "Business meeting to consider the nominations of Nicole Saphier, of New Jersey, to be Medical Director in the Regular Corps of the Public Health Service, subject to qualifications therefor as provided by law and regulations, and to be Surgeon General of the Public Health Service, Timothy Westlake, of Wisconsin, to be Assistant Secretary for Mental Health and Substance Use, and Mary Lazare, of Florida, to be Assistant Secretary for Aging, all of the Department of Health and Human Services, and Loren E. Sweatt, of Virginia, and Douglas Ralph, of Kentucky, both to be a Member of the National Mediation Board.",
+        "url": "https://www.congress.gov/committee-meeting/119/senate/338770"
+      },
+      {
+        "chamber": "senate",
+        "committee": "Senate Judiciary",
+        "room": "Hart Senate Office Building 216",
+        "start": "2026-09-30T10:15:00-04:00",
+        "title": "Hearings to examine pending nominations.",
+        "url": "https://www.congress.gov/committee-meeting/119/senate/338781"
       },
       {
         "chamber": "house",
-        "committee": "Committee on Rules",
+        "committee": "House Ways and Means",
         "room": null,
-        "start": "2026-12-08T16:00:00-05:00",
-        "title": "Meeting to consider H.R. 1",
-        "url": null
+        "start": "2026-10-06T09:00:00-04:00",
+        "title": "The One, Big, Beautiful Bill Delivering for Small Business, Manufacturing, and Working Families",
+        "url": "https://www.congress.gov/committee-meeting/119/house/119575"
       }
     ]
   },

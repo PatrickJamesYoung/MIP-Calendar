@@ -87,6 +87,13 @@ Known limits of the sources:
 - Mayor: if the day's release is not posted by the time the run starts,
   the section is left out. "Watch Live" lines appear in the location.
 - AlertDC: at most 12 alerts; detail text cut at 320 characters.
+- Congressional committees: titles longer than 280 characters are
+  shortened in the email and link to the full listing. The fetcher looks
+  up at most 40 meetings per chamber from a list filtered by update date,
+  so a busy week could be under-reported; the stored payload now records
+  `scanned` (total, listed, examined per chamber) and `capped` so this
+  can be checked in `daybook_sources`. Not yet checked on an in-session
+  week.
 - Weather: no fetcher exists. The schema and renderer keep an optional
   email-only weather field, which is always empty today.
 

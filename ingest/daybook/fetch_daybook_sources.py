@@ -353,6 +353,9 @@ def fetch_forth_wh_pool() -> FetchResult:
         )
 
 
+CONGRESS_DETAIL_CAP = 40
+
+
 def fetch_congress() -> FetchResult:
     """Committee hearings for the target day from api.congress.gov.
 
@@ -389,6 +392,11 @@ def fetch_congress() -> FetchResult:
     update_to = (win_end_utc + timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     items: list[dict] = []
+    # How much of each chamber's list was actually looked at. The list is
+    # capped (100 per page, 40 detail lookups), so on a busy week some
+    # meetings may never be examined. Recording the numbers makes that
+    # visible in daybook_sources instead of silently under-reporting.
+    scanned: dict[str, dict] = {}
     for chamber in ("house", "senate"):
         list_url = f"https://api.congress.gov/v3/committee-meeting/{congress_num}/{chamber}"
         list_params = {
@@ -405,12 +413,19 @@ def fetch_congress() -> FetchResult:
                 http_status=r.status_code,
                 error=f"http_{r.status_code}_on_{chamber}_list",
             )
-        meetings = r.json().get("committeeMeetings", []) or []
+        listing = r.json() or {}
+        meetings = listing.get("committeeMeetings", []) or []
+        total = (listing.get("pagination") or {}).get("count")
+        scanned[chamber] = {
+            "total": total if isinstance(total, int) else None,
+            "listed": len(meetings),
+            "examined": min(len(meetings), CONGRESS_DETAIL_CAP),
+        }
 
         # Detail fetches: cap at 40 per chamber to keep runtime bounded.
         # For the weekly edition with a busy Congress in session we might
         # need more; observed max in recent weeks is ~30/chamber.
-        for meeting in meetings[:40]:
+        for meeting in meetings[:CONGRESS_DETAIL_CAP]:
             detail_url = meeting.get("url")
             if not detail_url:
                 continue
@@ -474,7 +489,12 @@ def fetch_congress() -> FetchResult:
             })
 
     items.sort(key=lambda it: it.get("start") or "")
-    return FetchResult(ok=True, http_status=200, payload={"items": items})
+    capped = any(
+        c["examined"] < (c["total"] if c["total"] is not None else c["listed"]) for c in scanned.values()
+    )
+    return FetchResult(
+        ok=True, http_status=200, payload={"items": items, "scanned": scanned, "capped": capped}
+    )
 
 
 # ------------------------------------------------------- shared text helpers
