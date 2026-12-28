@@ -1315,9 +1315,257 @@ def fetch_dc_council() -> FetchResult:
     return FetchResult(ok=True, http_status=status, payload=payload)
 
 
+# ------------------------------------------------------------------ Weather
+#
+# National Weather Service forecast for downtown DC (free, no key). Daily
+# edition only. The section leads with the forecast for the publication
+# day, then a short outlook (tonight and the next two days), plus any
+# active NWS alert for the District.
+
+NWS_UA = "DCDaybook/1.0 (movementinfrastructureproject.org)"
+NWS_LAT, NWS_LON = 38.9072, -77.0369
+NWS_POINTS_URL = f"https://api.weather.gov/points/{NWS_LAT},{NWS_LON}"
+# Used only if the points lookup fails. This is the grid cell the points
+# lookup returned on 2026-12-28.
+NWS_FORECAST_FALLBACK_URL = "https://api.weather.gov/gridpoints/LWX/96,72/forecast"
+NWS_ALERTS_URL = "https://api.weather.gov/alerts/active?zone=DCZ001"
+NWS_FORECAST_PAGE = f"https://forecast.weather.gov/MapClick.php?lat={NWS_LAT}&lon={NWS_LON}"
+WEATHER_OUTLOOK_DAYS = 2
+# A forecast last updated longer ago than this is treated as a failure
+# rather than printed. NWS normally reissues every few hours.
+WEATHER_MAX_AGE_HOURS = 30
+_ALERT_SEVERITY_RANK = {"Extreme": 0, "Severe": 1, "Moderate": 2, "Minor": 3}
+
+
+def _clock_label(dt: datetime) -> str:
+    return dt.astimezone(ET).strftime("%-I:%M %p")
+
+
+def _sun_times(day: date) -> tuple[str | None, str | None]:
+    """Sunrise and sunset in DC, computed locally. (None, None) if unavailable."""
+    try:
+        from astral import Observer
+        from astral.sun import sun
+
+        s = sun(Observer(latitude=NWS_LAT, longitude=NWS_LON), date=day, tzinfo=ET)
+        return _clock_label(s["sunrise"]), _clock_label(s["sunset"])
+    except Exception as e:  # noqa: BLE001 - sun times are a nicety, never fatal
+        print(f"[weather] sun times unavailable: {e}", file=sys.stderr)
+        return None, None
+
+
+def _weather_periods(forecast: Any) -> list[dict[str, Any]]:
+    """Normalize the NWS forecast periods, or raise if the shape is wrong."""
+    raw = ((forecast or {}).get("properties") or {}).get("periods") if isinstance(forecast, dict) else None
+    if not isinstance(raw, list) or not raw:
+        raise ValueError("weather_no_forecast_periods")
+    out: list[dict[str, Any]] = []
+    for p in raw:
+        if not isinstance(p, dict):
+            raise ValueError("weather_bad_period")
+        try:
+            start = datetime.fromisoformat(str(p.get("startTime"))).astimezone(ET)
+        except ValueError:
+            raise ValueError("weather_bad_period_start") from None
+        temp = p.get("temperature")
+        if isinstance(temp, dict):  # newer API shape: {"unitCode": ..., "value": n}
+            temp = temp.get("value")
+        if not isinstance(temp, (int, float)) or isinstance(temp, bool):
+            raise ValueError("weather_bad_temperature")
+        if str(p.get("temperatureUnit") or "F").upper() != "F":
+            raise ValueError("weather_unexpected_temperature_unit")
+        name = _clean(p.get("name"))
+        short = _clean(p.get("shortForecast"))
+        if not name or not short:
+            raise ValueError("weather_period_missing_text")
+        pop = (p.get("probabilityOfPrecipitation") or {}).get("value")
+        wind = " ".join(x for x in (_clean(p.get("windDirection")), _clean(p.get("windSpeed"))) if x)
+        out.append({
+            "name": name,
+            "start": start,
+            "is_day": bool(p.get("isDaytime")),
+            "temp": int(round(temp)),
+            "short": short,
+            "detail": _clean(p.get("detailedForecast")) or None,
+            "wind": wind or None,
+            "pop": int(round(pop)) if isinstance(pop, (int, float)) and not isinstance(pop, bool) else None,
+        })
+    return out
+
+
+def _weather_alerts(alerts: Any, *, now: datetime) -> list[dict[str, Any]]:
+    """Active NWS alerts for DC: one entry per alert type, most severe first."""
+    features = alerts.get("features") if isinstance(alerts, dict) else None
+    if not isinstance(features, list):
+        raise ValueError("weather_alerts_unrecognized")
+    by_event: dict[str, dict[str, Any]] = {}
+    for f in features:
+        pr = (f or {}).get("properties") if isinstance(f, dict) else None
+        if not isinstance(pr, dict):
+            continue
+        event = _clean(pr.get("event"))
+        if not event or pr.get("status") != "Actual" or pr.get("messageType") == "Cancel":
+            continue
+        ends: datetime | None = None
+        for key in ("ends", "expires"):
+            try:
+                ends = datetime.fromisoformat(str(pr.get(key))).astimezone(ET)
+                break
+            except ValueError:
+                continue
+        if ends is not None and ends <= now:
+            continue
+        entry = {
+            "event": event,
+            "ends": ends.isoformat() if ends else None,
+            "severity": _clean(pr.get("severity")) or None,
+        }
+        prev = by_event.get(event)
+        if prev is None or (entry["ends"] or "") > (prev["ends"] or ""):
+            by_event[event] = entry
+    return sorted(
+        by_event.values(),
+        key=lambda a: (_ALERT_SEVERITY_RANK.get(a["severity"] or "", 9), a["event"]),
+    )
+
+
+def _parse_weather(
+    forecast: Any,
+    alerts: Any,
+    *,
+    publication_date: str,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Build the weather payload for one publication day.
+
+    `alerts` may be None when the alerts request failed; the forecast is
+    still reported, without a banner.
+    """
+    now = (now or datetime.now(timezone.utc)).astimezone(ET)
+    pub = date.fromisoformat(publication_date)
+    periods = _weather_periods(forecast)
+    is_today = now.date() == pub
+
+    updated: datetime | None = None
+    try:
+        updated = datetime.fromisoformat(str(forecast["properties"].get("updateTime")))
+    except (ValueError, TypeError):
+        updated = None
+    if is_today and updated is not None and now - updated > timedelta(hours=WEATHER_MAX_AGE_HOURS):
+        raise ValueError("weather_forecast_stale")
+
+    def day_period(d: date) -> dict[str, Any] | None:
+        return next((p for p in periods if p["is_day"] and p["start"].date() == d), None)
+
+    def night_period(d: date) -> dict[str, Any] | None:
+        # The evening period starts at 6 PM. An "Overnight" period that
+        # starts after midnight belongs to the night before, so skip it.
+        return next(
+            (p for p in periods if not p["is_day"] and p["start"].date() == d and p["start"].hour >= 12),
+            None,
+        )
+
+    day, night = day_period(pub), night_period(pub)
+    lead = day or night
+    base = {"periods_seen": len(periods), "updated_at": updated.isoformat() if updated else None}
+    if lead is None:
+        # Publication date is outside the forecast (a test for another day).
+        return {"items": [], "reason": "no_forecast_for_date", **base}
+
+    outlook: list[dict[str, Any]] = []
+    if day and night:
+        outlook.append({"label": night["name"], "high_f": None, "low_f": night["temp"], "summary": night["short"]})
+    for offset in range(1, WEATHER_OUTLOOK_DAYS + 1):
+        d = pub + timedelta(days=offset)
+        dp, np_ = day_period(d), night_period(d)
+        if dp is None:
+            continue
+        outlook.append({
+            "label": dp["name"],
+            "high_f": dp["temp"],
+            "low_f": np_["temp"] if np_ else None,
+            "summary": dp["short"],
+        })
+
+    alert_items: list[dict[str, Any]] = []
+    alerts_checked = False
+    if is_today and alerts is not None:
+        alert_items = _weather_alerts(alerts, now=now)
+        alerts_checked = True
+
+    sunrise, sunset = _sun_times(pub)
+    item = {
+        "date": pub.isoformat(),
+        "period": lead["name"],
+        "headline": lead["short"],
+        "detail": lead["detail"],
+        "high_f": day["temp"] if day else None,
+        "low_f": night["temp"] if night else None,
+        "wind": lead["wind"],
+        "precip_pct": lead["pop"],
+        "sunrise": sunrise,
+        "sunset": sunset,
+        "outlook": outlook,
+        "alerts": alert_items,
+        "url": NWS_FORECAST_PAGE,
+    }
+    return {"items": [item], "alerts_checked": alerts_checked, **base}
+
+
+def fetch_weather() -> FetchResult:
+    """NWS forecast and active alerts for DC. Daily edition only."""
+    if EDITION != "daybook":
+        return FetchResult(ok=True, payload={"items": [], "reason": "daily_edition_only"})
+    headers = {"User-Agent": NWS_UA, "Accept": "application/geo+json"}
+
+    forecast_url = NWS_FORECAST_FALLBACK_URL
+    try:
+        pr = requests.get(NWS_POINTS_URL, headers=headers, timeout=TIMEOUT)
+        candidate = pr.json()["properties"]["forecast"] if pr.ok else None
+        if isinstance(candidate, str) and candidate.startswith("https://api.weather.gov/gridpoints/"):
+            forecast_url = candidate
+    except Exception as e:  # noqa: BLE001 - fall back to the known grid cell
+        print(f"[weather] points lookup failed, using fallback grid: {e}", file=sys.stderr)
+
+    r = requests.get(forecast_url, headers=headers, timeout=TIMEOUT)
+    if not r.ok:
+        return FetchResult(ok=False, http_status=r.status_code, error=f"http_{r.status_code}")
+    try:
+        forecast = r.json()
+    except ValueError:
+        return FetchResult(ok=False, http_status=r.status_code, error="invalid_json")
+
+    alerts: Any = None
+    alerts_error: str | None = None
+    try:
+        ar = requests.get(NWS_ALERTS_URL, headers=headers, timeout=TIMEOUT)
+        if ar.ok:
+            alerts = ar.json()
+        else:
+            alerts_error = f"http_{ar.status_code}"
+    except Exception as e:  # noqa: BLE001 - forecast is still worth reporting
+        alerts_error = f"exception:{e}"
+
+    try:
+        payload = _parse_weather(forecast, alerts, publication_date=PUBLICATION_DATE)
+    except ValueError as e:
+        if str(e) == "weather_alerts_unrecognized":
+            alerts_error = str(e)
+            try:
+                payload = _parse_weather(forecast, None, publication_date=PUBLICATION_DATE)
+            except ValueError as e2:
+                return FetchResult(ok=False, http_status=r.status_code, error=str(e2))
+        else:
+            return FetchResult(ok=False, http_status=r.status_code, error=str(e))
+    if alerts_error:
+        payload["alerts_error"] = alerts_error
+    return FetchResult(ok=True, http_status=r.status_code, payload=payload)
+
+
 # ---------------------------------------------------------------- main
 
 FETCHERS: dict[str, Callable[[], FetchResult]] = {
+    "weather": fetch_weather,
     "mip_calendar": fetch_mip_calendar,
     "forth": fetch_forth_wh_pool,
     "congress": fetch_congress,

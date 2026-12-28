@@ -842,7 +842,7 @@ def test_fetch_dc_council_reports_http_error_and_invalid_json(monkeypatch):
 
 def test_every_new_source_is_registered():
     assert list(fds.FETCHERS) == [
-        "mip_calendar", "forth", "congress", "ebbs", "alert_dc", "scotus", "mayor", "dc_council",
+        "weather", "mip_calendar", "forth", "congress", "ebbs", "alert_dc", "scotus", "mayor", "dc_council",
     ]
 
 
@@ -916,3 +916,161 @@ def test_congress_flags_when_the_lookup_cap_left_meetings_unexamined():
     assert res.payload["scanned"]["house"] == {"total": 137, "listed": 100, "examined": fds.CONGRESS_DETAIL_CAP}
     assert res.payload["capped"] is True
 
+
+
+# ------------------------------------------------------------------ Weather
+
+from datetime import datetime  # noqa: E402
+
+_NWS_NOW = datetime.fromisoformat("2026-12-28T16:50:00-05:00")
+
+
+def _nws_forecast():
+    return json.loads(_fixture("nws_forecast_2026-12-28_afternoon.json"))
+
+
+def _nws_alerts():
+    return json.loads(_fixture("nws_alerts_2026-12-28.json"))
+
+
+def _period(name, start, *, day, temp, short="Sunny"):
+    return {
+        "name": name, "startTime": start, "isDaytime": day, "temperature": temp,
+        "temperatureUnit": "F", "shortForecast": short, "detailedForecast": f"{short}.",
+        "windSpeed": "5 mph", "windDirection": "N", "probabilityOfPrecipitation": {"value": None},
+    }
+
+
+def test_weather_leads_with_the_publication_day_and_adds_an_outlook():
+    out = fds._parse_weather(_nws_forecast(), _nws_alerts(), publication_date="2026-12-28", now=_NWS_NOW)
+    assert len(out["items"]) == 1
+    w = out["items"][0]
+    assert w["date"] == "2026-12-28" and w["period"] == "This Afternoon"
+    assert w["headline"] == "Light Rain"
+    assert (w["high_f"], w["low_f"]) == (46, 37)
+    assert w["precip_pct"] == 87 and w["wind"].startswith("NW ")
+    assert [(o["label"], o["high_f"], o["low_f"]) for o in w["outlook"]] == [
+        ("Tonight", None, 37), ("Tuesday", 47, 34), ("Wednesday", 45, 31),
+    ]
+    assert w["url"].startswith("https://forecast.weather.gov/")
+
+
+def test_weather_sun_times_are_for_dc_on_the_publication_date():
+    w = fds._parse_weather(_nws_forecast(), None, publication_date="2026-12-28", now=_NWS_NOW)["items"][0]
+    assert (w["sunrise"], w["sunset"]) == ("7:26 AM", "4:53 PM")
+
+
+def test_weather_alerts_are_listed_once_each_most_severe_first():
+    w = fds._parse_weather(_nws_forecast(), _nws_alerts(), publication_date="2026-12-28", now=_NWS_NOW)["items"][0]
+    assert [(a["event"], a["severity"]) for a in w["alerts"]] == [
+        ("Flood Watch", "Severe"), ("Wind Advisory", "Moderate"),
+    ]
+    assert w["alerts"][0]["ends"] == "2026-12-28T19:00:00-05:00"
+
+
+def test_weather_drops_alerts_that_have_already_ended():
+    late = datetime.fromisoformat("2026-12-28T18:30:00-05:00")
+    w = fds._parse_weather(_nws_forecast(), _nws_alerts(), publication_date="2026-12-28", now=late)["items"][0]
+    assert [a["event"] for a in w["alerts"]] == ["Flood Watch"]
+
+
+def test_weather_alerts_are_only_attached_to_todays_forecast():
+    out = fds._parse_weather(_nws_forecast(), _nws_alerts(), publication_date="2026-12-29", now=_NWS_NOW)
+    w = out["items"][0]
+    assert w["period"] == "Tuesday" and (w["high_f"], w["low_f"]) == (47, 34)
+    assert w["alerts"] == [] and out["alerts_checked"] is False
+    assert [o["label"] for o in w["outlook"]] == ["Tuesday Night", "Wednesday", "Thursday"]
+
+
+def test_weather_still_reports_the_forecast_when_alerts_are_unavailable():
+    out = fds._parse_weather(_nws_forecast(), None, publication_date="2026-12-28", now=_NWS_NOW)
+    assert out["items"][0]["alerts"] == [] and out["alerts_checked"] is False
+
+
+def test_weather_early_morning_overnight_period_is_not_mistaken_for_tonight():
+    forecast = {"properties": {"updateTime": "2026-12-29T09:00:00+00:00", "periods": [
+        _period("Overnight", "2026-12-29T04:00:00-05:00", day=False, temp=33, short="Cloudy"),
+        _period("Tuesday", "2026-12-29T06:00:00-05:00", day=True, temp=47, short="Mostly Sunny"),
+        _period("Tuesday Night", "2026-12-29T18:00:00-05:00", day=False, temp=34, short="Rain Likely"),
+        _period("Wednesday", "2026-12-30T06:00:00-05:00", day=True, temp=45),
+    ]}}
+    now = datetime.fromisoformat("2026-12-29T04:30:00-05:00")
+    w = fds._parse_weather(forecast, None, publication_date="2026-12-29", now=now)["items"][0]
+    assert w["period"] == "Tuesday" and w["headline"] == "Mostly Sunny"
+    assert (w["high_f"], w["low_f"]) == (47, 34)
+    assert w["outlook"][0] == {"label": "Tuesday Night", "high_f": None, "low_f": 34, "summary": "Rain Likely"}
+
+
+def test_weather_after_dark_leads_with_tonight():
+    forecast = _nws_forecast()
+    forecast["properties"]["periods"] = forecast["properties"]["periods"][1:]
+    w = fds._parse_weather(forecast, None, publication_date="2026-12-28", now=_NWS_NOW)["items"][0]
+    assert w["period"] == "Tonight" and w["high_f"] is None and w["low_f"] == 37
+    assert [o["label"] for o in w["outlook"]] == ["Tuesday", "Wednesday"]
+
+
+def test_weather_date_outside_the_forecast_is_empty_not_an_error():
+    out = fds._parse_weather(_nws_forecast(), None, publication_date="2027-01-10", now=_NWS_NOW)
+    assert out["items"] == [] and out["reason"] == "no_forecast_for_date"
+
+
+def test_weather_stale_forecast_is_an_error():
+    # The saved forecast was last updated 2026-12-28 15:53 ET.
+    next_night = datetime.fromisoformat("2026-12-29T23:30:00-05:00")
+    with pytest.raises(ValueError, match="weather_forecast_stale"):
+        fds._parse_weather(_nws_forecast(), None, publication_date="2026-12-29", now=next_night)
+
+
+@pytest.mark.parametrize("forecast, error", [
+    ({"properties": {"periods": []}}, "weather_no_forecast_periods"),
+    ({"title": "Unexpected Problem", "status": 503}, "weather_no_forecast_periods"),
+    ({"properties": {"periods": [{"name": "Today", "startTime": "nope"}]}}, "weather_bad_period_start"),
+    ({"properties": {"periods": [
+        {"name": "Today", "startTime": "2026-12-28T06:00:00-05:00", "temperature": None}]}},
+     "weather_bad_temperature"),
+    ({"properties": {"periods": [
+        {"name": "Today", "startTime": "2026-12-28T06:00:00-05:00", "temperature": 8,
+         "temperatureUnit": "C", "shortForecast": "Sunny"}]}},
+     "weather_unexpected_temperature_unit"),
+])
+def test_weather_unrecognized_forecast_is_an_error(forecast, error):
+    with pytest.raises(ValueError, match=error):
+        fds._parse_weather(forecast, None, publication_date="2026-12-28", now=_NWS_NOW)
+
+
+def test_fetch_weather_is_skipped_for_the_weekly_edition(monkeypatch):
+    monkeypatch.setattr(fds, "EDITION", "weekly")
+    with patch.object(fds.requests, "get") as get:
+        res = fds.fetch_weather()
+    assert res.ok is True and res.payload == {"items": [], "reason": "daily_edition_only"}
+    get.assert_not_called()
+
+
+def test_fetch_weather_reports_forecast_http_error(monkeypatch):
+    monkeypatch.setattr(fds, "EDITION", "daybook")
+    with patch.object(fds.requests, "get", return_value=_response(status_code=503)):
+        res = fds.fetch_weather()
+    assert res.ok is False and res.error == "http_503"
+
+
+def test_fetch_weather_uses_fallback_grid_and_survives_an_alerts_outage(monkeypatch):
+    monkeypatch.setattr(fds, "EDITION", "daybook")
+    monkeypatch.setattr(fds, "PUBLICATION_DATE", "2026-12-29")
+    calls = []
+
+    def fake_get(url, **kwargs):
+        calls.append(url)
+        if url == fds.NWS_POINTS_URL:
+            return _response(status_code=500)
+        if url == fds.NWS_FORECAST_FALLBACK_URL:
+            forecast = _nws_forecast()
+            # Keep the staleness guard out of this test whatever day it runs.
+            forecast["properties"]["updateTime"] = "2099-01-01T00:00:00+00:00"
+            return _response(json_data=forecast)
+        return _response(status_code=503)
+
+    with patch.object(fds.requests, "get", side_effect=fake_get):
+        res = fds.fetch_weather()
+    assert calls == [fds.NWS_POINTS_URL, fds.NWS_FORECAST_FALLBACK_URL, fds.NWS_ALERTS_URL]
+    assert res.ok is True and res.payload["alerts_error"] == "http_503"
+    assert res.payload["items"][0]["headline"] == "Mostly Sunny"

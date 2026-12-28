@@ -19,6 +19,8 @@
  *     omitted rather than rendered with a gap. The count report records
  *     it, and for the movement calendar (the one hard-required section)
  *     the count check in validation.ts blocks the send.
+ *   - Weather is daily-edition only, and is left out if the forecast is
+ *     not for the publication date.
  *   - On Fridays the daily edition skips the congressional press gallery
  *     and committee schedule and shows a one-line note instead.
  */
@@ -33,12 +35,14 @@ import {
   MayorItem,
   PressGalleryItem,
   ScotusItem,
+  WeatherForecast,
   WhiteHouseItem,
   type DaybookEdition,
   type SourceKey,
 } from "./types";
 
 export type SectionKey =
+  | "weather"
   | "movement_calendar"
   | "alert_dc"
   | "press_gallery"
@@ -140,6 +144,15 @@ function scotusSummary(raw: Raw): string {
 const MAPPERS: {
   [K in SectionKey]: { source: SourceKey; schema: z.ZodType; map: (raw: Raw) => unknown };
 } = {
+  weather: {
+    source: "weather",
+    schema: WeatherForecast,
+    map: (r) => ({
+      date: r.date, period: r.period, headline: r.headline, detail: r.detail,
+      high_f: r.high_f, low_f: r.low_f, wind: r.wind, precip_pct: r.precip_pct,
+      sunrise: r.sunrise, sunset: r.sunset, outlook: r.outlook, alerts: r.alerts, url: r.url,
+    }),
+  },
   movement_calendar: {
     source: "mip_calendar",
     schema: CalendarItem,
@@ -192,6 +205,7 @@ const MAPPERS: {
 
 /** Section order used for the count report (matches the email's order). */
 export const SECTION_ORDER: SectionKey[] = [
+  "weather",
   "movement_calendar",
   "alert_dc",
   "press_gallery",
@@ -267,6 +281,27 @@ export function buildComposition(input: BuildInput): BuildOutput {
       sections.push({ ...count, status: "friday_rule", composed: 0 });
       continue;
     }
+    if (section === "weather") {
+      if (input.edition !== "daybook") {
+        built[section] = [];
+        sections.push({ ...count, status: "empty", source: 0, composed: 0, detail: "daily edition only" });
+        continue;
+      }
+      // Yesterday's forecast under today's date is worse than no forecast.
+      const wrongDay = (items as WeatherForecast[]).filter((w) => w.date !== input.publication_date);
+      if (wrongDay.length > 0 || items.length > 1) {
+        built[section] = [];
+        sections.push({
+          ...count,
+          status: "bad_items",
+          composed: 0,
+          detail: items.length > 1
+            ? `expected one forecast, got ${items.length}`
+            : `forecast is for ${wrongDay[0].date}, not ${input.publication_date}`,
+        });
+        continue;
+      }
+    }
     built[section] = items;
     sections.push(count);
   }
@@ -278,6 +313,7 @@ export function buildComposition(input: BuildInput): BuildOutput {
     publication_date: input.publication_date,
     subject: buildSubject(input.publication_date, input.edition),
     intro: null,
+    weather: built.weather,
     movement_calendar: built.movement_calendar,
     white_house: built.white_house,
     congress: built.congress,

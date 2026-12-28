@@ -9,7 +9,7 @@
  * and produces a compact structure suitable for a Notion block payload.
  */
 
-import type { DaybookComposition, DaybookEdition } from "./types";
+import type { DaybookComposition, DaybookEdition, WeatherForecast } from "./types";
 
 const ESC: Record<string, string> = {
   "&": "&amp;",
@@ -47,6 +47,13 @@ function clock(iso: string): string {
     minute: "2-digit",
     timeZone: "America/New_York",
   });
+}
+
+/** The ET calendar date ("2026-12-28") of an ISO timestamp. */
+function etDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 }
 
 /** "Mon, Dec 28" for an ISO timestamp or ISO date, in ET. */
@@ -103,11 +110,15 @@ export function renderEmailHtml(comp: DaybookComposition): string {
     parts.push(`<p style="margin:0 0 16px">${esc(comp.intro)}</p>`);
   }
 
-  // Weather is email-only. Never rendered for Notion.
-  if (ed === "daybook" && comp.weather_email_only) {
-    const w = comp.weather_email_only;
-    const range = w.high_f && w.low_f ? ` — ${w.low_f}° / ${w.high_f}°` : "";
-    parts.push(section("Weather", `<p style="margin:0">${esc(w.summary)}${esc(range)}</p>`));
+  // Weather leads the daily edition. Never rendered for Notion.
+  if (ed === "daybook" && comp.weather.length > 0) {
+    parts.push(section(
+      "Weather",
+      renderWeather(comp.weather[0]),
+      comp.weather[0].url
+        ? `Forecast from the <a href="${esc(comp.weather[0].url)}" style="${LINK_STYLE}">National Weather Service</a>.`
+        : "Forecast from the National Weather Service.",
+    ));
   }
 
   parts.push(section(
@@ -196,6 +207,96 @@ function clip(text: string, limit: number): string {
   const cut = text.slice(0, limit);
   const lastSpace = cut.lastIndexOf(" ");
   return `${(lastSpace > limit * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.-]+$/, "")}…`;
+}
+
+const temp = (n: number) => `${n}°`;
+
+/** "High 46° · Low 37°", or whichever half is known. */
+function highLow(high: number | null | undefined, low: number | null | undefined): string {
+  return [
+    typeof high === "number" ? `High ${temp(high)}` : "",
+    typeof low === "number" ? `Low ${temp(low)}` : "",
+  ].filter(Boolean).join(" · ");
+}
+
+/** Icon for an NWS short forecast. Most specific match first. */
+const WEATHER_ICONS: [RegExp, string][] = [
+  [/thunder|t-storm/i, "\u26C8\uFE0F"],
+  [/snow|sleet|flurr|wintry|\bice\b|freezing/i, "\uD83C\uDF28\uFE0F"],
+  [/rain|shower|drizzle/i, "\uD83C\uDF27\uFE0F"],
+  [/fog|haze|smoke/i, "\uD83C\uDF2B\uFE0F"],
+  [/mostly (sunny|clear)/i, "\uD83C\uDF24\uFE0F"],
+  [/partly (sunny|cloudy)/i, "\u26C5"],
+  [/cloud|overcast/i, "\u2601\uFE0F"],
+  [/wind|breez|blust/i, "\uD83D\uDCA8"],
+  [/sunny|clear|fair/i, "\u2600\uFE0F"],
+];
+const SUN_ICONS = new Set(["\u2600\uFE0F", "\uD83C\uDF24\uFE0F", "\u26C5"]);
+export function weatherIcon(summary: string, night = false): string {
+  for (const [pattern, icon] of WEATHER_ICONS) {
+    if (pattern.test(summary)) {
+      // A clear or partly clear night gets a moon rather than a sun.
+      return night && SUN_ICONS.has(icon) ? "\uD83C\uDF19" : icon;
+    }
+  }
+  return "";
+}
+
+/**
+ * The weather block: forecast lead, a line of conditions, any active NWS
+ * alert, then the outlook cards. Everything comes straight from the
+ * forecast; nothing is written or summarized here.
+ */
+function renderWeather(w: WeatherForecast): string {
+  const out: string[] = [];
+
+  for (const a of w.alerts) {
+    const until = a.ends
+      ? ` until ${w.date === etDate(a.ends) ? clock(a.ends) : `${dayLabel(a.ends)}, ${clock(a.ends)}`}`
+      : "";
+    out.push(
+      `<p style="margin:0 0 8px;padding:8px 12px;border-left:4px solid #c62828;background:#fdecea">` +
+        `<strong>${esc(a.event)}</strong>${esc(until)}</p>`,
+    );
+  }
+
+  const lead = w.headline.replace(/[.\s]+$/, "").toUpperCase();
+  out.push(
+    `<p style="margin:0 0 6px"><strong>${esc(lead)}.</strong>${w.detail ? ` ${esc(w.detail)}` : ""}</p>`,
+  );
+
+  const conditions = [
+    highLow(w.high_f, w.low_f),
+    w.wind ? `Wind ${w.wind}` : "",
+    // precip_pct is not printed: the NWS sentence above already states the
+    // chance, rounded differently (e.g. 90% in the text, 87 in the data).
+    w.sunrise ? `Sunrise ${w.sunrise}` : "",
+    w.sunset ? `Sunset ${w.sunset}` : "",
+  ].filter(Boolean);
+  if (conditions.length > 0) {
+    out.push(`<p style="margin:0 0 10px;font-size:14px;${MUTED_STYLE}">${esc(conditions.join(" · "))}</p>`);
+  }
+
+  if (w.outlook.length > 0) {
+    const width = Math.floor(100 / w.outlook.length);
+    const cells = w.outlook.map((o) => {
+      const night = typeof o.high_f !== "number";
+      const icon = weatherIcon(o.summary, night);
+      const temps = night
+        ? (typeof o.low_f === "number" ? `Low ${temp(o.low_f)}` : "")
+        : `${temp(o.high_f as number)}${typeof o.low_f === "number" ? ` / ${temp(o.low_f)}` : ""}`;
+      return (
+        `<td width="${width}%" valign="top" bgcolor="#f4f4f4" style="background:#f4f4f4;padding:10px;font-size:14px">` +
+        `<strong>${esc(o.label)}</strong><br>` +
+        `${icon ? `${icon} ` : ""}${esc(temps)}` +
+        `<br><span style="${MUTED_STYLE}">${esc(o.summary)}</span></td>`
+      );
+    }).join("");
+    out.push(
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="6" border="0" style="border-collapse:separate"><tr>${cells}</tr></table>`,
+    );
+  }
+  return out.join("");
 }
 
 function renderList<T>(items: T[], line: (it: T) => string): string {

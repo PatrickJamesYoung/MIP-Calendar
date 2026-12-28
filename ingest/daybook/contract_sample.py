@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import fetch_daybook_sources as fds
@@ -83,6 +83,14 @@ def build_sample() -> dict:
         session_begins=date(2026, 11, 30),
     )
     return {
+        # Real NWS responses saved the afternoon of 2026-12-28, with two
+        # alerts active. `now` is pinned so the output does not drift.
+        "weather": fds._parse_weather(
+            json.loads(_text("nws_forecast_2026-12-28_afternoon.json")),
+            json.loads(_text("nws_alerts_2026-12-28.json")),
+            publication_date="2026-12-28",
+            now=datetime.fromisoformat("2026-12-28T16:50:00-05:00"),
+        ),
         "mip_calendar": {
             "items": fds._parse_ics(_MOVEMENT_ICS, publication_date="2026-12-28", edition="daybook"),
         },

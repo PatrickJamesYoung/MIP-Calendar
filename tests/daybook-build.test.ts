@@ -206,12 +206,88 @@ describe("Friday rule", () => {
   });
 });
 
+describe("weather", () => {
+  const forecast = SAMPLE.weather.items[0];
+  const build = (edition: "daybook" | "weekly", date = MONDAY, over = {}) =>
+    buildComposition({ publication_date: date, edition, sources: sources(over) });
+
+  it("leads the daily email with the forecast, conditions, alerts, and outlook", () => {
+    const html = renderEmailHtml(build("daybook").composition);
+    expect(html.indexOf(">Weather</h2>")).toBeLessThan(html.indexOf(">Movement Calendar</h2>"));
+    expect(html).toContain("<strong>LIGHT RAIN.</strong> Rain. Cloudy, with a high near 46.");
+    expect(html).toContain("High 46° · Low 37° · Wind NW ");
+    expect(html).toContain(" · Sunrise 7:26 AM · Sunset 4:53 PM");
+    expect(html).not.toContain("87%");
+    expect(html).toContain("<strong>Flood Watch</strong> until 7:00 PM");
+    expect(html).toContain("<strong>Wind Advisory</strong> until 6:00 PM");
+    expect(html).toContain("<strong>Tonight</strong>");
+    expect(html).toContain("<strong>Tuesday</strong>");
+    expect(html).toContain("47° / 34°");
+    expect(html).toContain("National Weather Service</a>");
+  });
+
+  it("is left out of the weekly planner", () => {
+    const built = build("weekly");
+    expect(built.composition.weather).toEqual([]);
+    expect(built.sections.find((s) => s.section === "weather")).toMatchObject({
+      status: "empty", composed: 0, detail: "daily edition only",
+    });
+    expect(renderEmailHtml(built.composition)).not.toContain(">Weather</h2>");
+  });
+
+  it("is left out when the forecast is for a different day", () => {
+    const built = build("daybook", "2026-12-29");
+    expect(built.composition.weather).toEqual([]);
+    const row = built.sections.find((s) => s.section === "weather");
+    expect(row?.status).toBe("bad_items");
+    expect(row?.detail).toContain("2026-12-28, not 2026-12-29");
+    expect(renderEmailHtml(built.composition)).not.toContain(">Weather</h2>");
+  });
+
+  it("is left out, without blocking the send, when the forecast could not be fetched", () => {
+    const built = build("daybook", MONDAY, { weather: { ok: false, payload: null } });
+    expect(built.composition.weather).toEqual([]);
+    const report = validate(built, SAMPLE.mip_calendar.items.length);
+    expect(report.passed).toBe(true);
+    expect(report.checks.find((c) => c.name === "sections_omitted_for_errors")?.detail).toContain("weather");
+  });
+
+  it("does not count as content on its own", () => {
+    const only: Partial<Record<SourceKey, SourceRecord>> = {};
+    for (const key of SOURCE_KEYS) only[key] = { ok: true, payload: { items: [] } };
+    only.weather = { ok: true, payload: SAMPLE.weather };
+    const built = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: only });
+    expect(built.composition.weather).toHaveLength(1);
+    expect(validate(built, 0).checks.find((c) => c.name === "has_content")?.ok).toBe(false);
+  });
+
+  it("omits the forecast when a required field is missing", () => {
+    const rest: Record<string, unknown> = { ...forecast };
+    delete rest.headline;
+    const built = build("daybook", MONDAY, { weather: { ok: true, payload: { items: [rest] } } });
+    expect(built.sections.find((s) => s.section === "weather")?.status).toBe("bad_items");
+    expect(built.composition.weather).toEqual([]);
+  });
+
+  it("shows only what is known when the forecast starts at night", () => {
+    const night = { ...forecast, period: "Tonight", headline: "Mostly Clear", high_f: null, alerts: [], outlook: [] };
+    const html = renderEmailHtml(
+      build("daybook", MONDAY, { weather: { ok: true, payload: { items: [night] } } }).composition,
+    );
+    expect(html).toContain("<strong>MOSTLY CLEAR.</strong>");
+    expect(html).toContain(`<p style="margin:0 0 10px;font-size:14px;color:#666">Low 37°`);
+    expect(html).not.toContain("High 46");
+    expect(html).not.toContain("<table");
+  });
+});
+
 describe("rendered email", () => {
   const built = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: sources() });
   const html = renderEmailHtml(built.composition);
 
   it("puts the sections in the agreed order with the agreed names", () => {
     const order = [
+      "Weather",
       "Movement Calendar",
       "AlertDC",
       "Congressional Press Pool",
