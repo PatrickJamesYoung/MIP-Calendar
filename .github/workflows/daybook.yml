@@ -120,6 +120,25 @@ jobs:
             exit 1
           fi
 
+      - name: Send preflight (read-only)
+        # Asks the app what a send would do right now, without sending or
+        # changing anything. Proves the Buttondown key works on every run,
+        # including test runs. Never fails the job, and still runs when an
+        # earlier step failed.
+        if: (!cancelled()) && steps.start.outputs.run_id != ''
+        continue-on-error: true
+        env:
+          API: ${{ secrets.DAYBOOK_API_BASE }}
+          TOKEN: ${{ secrets.DAYBOOK_BEARER_TOKEN }}
+          RUN_ID: ${{ steps.start.outputs.run_id }}
+        run: |
+          BODY=$(curl -sS --max-time 60 "$API/api/daybook/send?run_id=$RUN_ID" \
+            -H "Authorization: Bearer $TOKEN" || true)
+          echo "$BODY"
+          if ! echo "$BODY" | grep -q '"reachable":true'; then
+            echo "::warning::Send preflight could not confirm Buttondown is reachable"
+          fi
+
       - name: Send
         # Cron-dispatched runs only send when repo variable DAYBOOK_LIVE_SEND is 'true'.
         # Manual runs send unless dry_run is checked.

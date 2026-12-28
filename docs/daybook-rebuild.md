@@ -122,7 +122,9 @@ Three layers, all required:
    `mirrored` run already exists for `(publication_date, edition)`.
 2. `/api/daybook/send` INSERTs into `daybook_sends` **before** calling
    Buttondown; the UNIQUE constraint on `(publication_date, edition)`
-   turns any concurrent send attempt into a `23505` error.
+   turns any concurrent send attempt into a `23505` error. It then asks
+   Buttondown whether an email with this subject already exists, and
+   records that email instead of creating a second one.
 3. GitHub Actions `concurrency:` group prevents overlapping runs of the
    same edition.
 
@@ -130,6 +132,28 @@ The Perplexity race that published a fallback while a better draft was
 still composing is impossible here because composition and send are two
 separate synchronous API calls, and only `status='rendered'` runs can
 be sent.
+
+## When a send fails
+
+The `daybook_sends` row is a claim, taken before Buttondown is called.
+A row with no `buttondown_email_id` is an attempt that was never
+confirmed, not a send. What happens to the claim depends on what
+Buttondown said (`src/lib/daybook/send.ts`):
+
+| Buttondown's answer | Claim | Retry |
+|---|---|---|
+| Refused (400, 401, 403, 404, 422, 429, or no API key) | Deleted | Re-run the workflow at any time |
+| Unclear (timeout, 5xx, 409, accepted without an id) | Kept | The next attempt looks the subject up at Buttondown. Found: it records the email and sends nothing. Not found: it waits until the claim is 10 minutes old, then takes it over and sends |
+| Lookup itself failed | Kept if it belonged to an earlier attempt; otherwise deleted | Nothing is sent until Buttondown can be asked |
+
+`GET /api/daybook/send?run_id=…` reports which of these a send would do
+right now, without changing anything. The workflow calls it on every
+run ("Send preflight"), so a broken Buttondown key shows up in a test
+run rather than on a send morning.
+
+A match is an email with exactly the same subject that is not a draft
+and not deleted. Sending an issue by hand from Buttondown with the same
+subject therefore also stops the pipeline from sending it again.
 
 ## Pre-send validation
 
@@ -207,5 +231,3 @@ is no header block; Buttondown supplies its own.
 ## What is NOT yet built
 
 - `/api/daybook/mirror` for a Notion post-send step.
-- A fix for the retry lock in `/api/daybook/send` (a failed send can
-  leave the day's `daybook_sends` row in place and block a retry).
