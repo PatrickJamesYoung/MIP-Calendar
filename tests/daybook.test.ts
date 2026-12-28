@@ -24,8 +24,10 @@ const validComp = DaybookComposition.parse({
       start: "2026-09-22T14:00:00-04:00",
     },
   ],
+  press_gallery: [],
   scotus: [],
-  dc_gov: [],
+  mayor: [],
+  dc_council: [],
   alert_dc: [],
   weather_email_only: { summary: "Sunny", high_f: 82, low_f: 64 },
 });

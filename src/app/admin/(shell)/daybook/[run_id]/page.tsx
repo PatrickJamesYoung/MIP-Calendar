@@ -2,6 +2,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { ValidationReport } from "@/lib/daybook/validation";
+import type { SectionStatus } from "@/lib/daybook/build";
+
+const SECTION_STATUS_LABEL: Record<SectionStatus, string> = {
+  included: "Included",
+  empty: "Nothing listed",
+  source_failed: "Left out: source failed",
+  bad_payload: "Left out: unreadable",
+  bad_items: "Left out: unreadable item",
+  friday_rule: "Skipped (Friday)",
+};
 
 export const dynamic = "force-dynamic";
 
@@ -58,9 +69,7 @@ export default async function DaybookRunPreview({
   const draft = draftRes.data ?? null;
   const sources = sourcesRes.data ?? [];
   const send = sendRes.data ?? null;
-  const validation = draft?.validation_report as
-    | { passed: boolean; checks: { name: string; ok: boolean; detail?: string }[] }
-    | null;
+  const validation = (draft?.validation_report ?? null) as ValidationReport | null;
 
   return (
     <div className="p-6">
@@ -137,9 +146,12 @@ export default async function DaybookRunPreview({
         <div className="space-y-6">
           <section>
             <h2 className="mip-heading text-sm uppercase tracking-wider text-mip-gray-600 mb-2">
-              LLM
+              Composition
             </h2>
-            {draft?.llm_model ? (
+            {!draft ? (
+              <p className="text-xs text-mip-gray-500">Not composed yet.</p>
+            ) : draft.llm_model ? (
+              // Drafts from before December 2026 were written by a model.
               <dl className="text-xs space-y-1">
                 <div className="flex justify-between">
                   <dt className="text-mip-gray-500">Model</dt>
@@ -155,7 +167,46 @@ export default async function DaybookRunPreview({
                 </div>
               </dl>
             ) : (
-              <p className="text-xs text-mip-gray-500">Not composed yet.</p>
+              <div>
+                <p className="text-xs text-mip-gray-500 mb-2">
+                  Built directly from the sources. No AI model involved.
+                </p>
+                {validation?.sections && (
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="text-left text-mip-gray-500">
+                        <th className="font-normal pb-1">Section</th>
+                        <th className="font-normal pb-1 text-right">Items</th>
+                        <th className="font-normal pb-1 pl-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {validation.sections.map((s) => {
+                        const problem =
+                          s.status === "source_failed" ||
+                          s.status === "bad_payload" ||
+                          s.status === "bad_items";
+                        return (
+                          <tr key={s.section} title={s.detail ?? undefined}>
+                            <td className="font-mono py-0.5">{s.section}</td>
+                            <td className="text-right">
+                              {s.composed}
+                              {s.composed !== s.source ? ` of ${s.source}` : ""}
+                            </td>
+                            <td
+                              className={`pl-3 ${
+                                problem ? "text-red-700 font-medium" : "text-mip-gray-700"
+                              }`}
+                            >
+                              {SECTION_STATUS_LABEL[s.status] ?? s.status}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
             )}
           </section>
 

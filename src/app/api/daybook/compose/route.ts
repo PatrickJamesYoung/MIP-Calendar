@@ -2,8 +2,8 @@
  * POST /api/daybook/compose
  *
  * Reads all sources for a run, enforces hard-source and at-least-one-of
- * requirements, calls the LLM to compose the briefing, validates the
- * output against DaybookComposition, renders HTML, runs pre-send
+ * requirements, builds the briefing directly from the source payloads
+ * (no LLM — see src/lib/daybook/build.ts), renders HTML, runs pre-send
  * validation, and stores everything in daybook_drafts.
  *
  * Does NOT send. Sending happens in /api/daybook/send after this route
@@ -15,14 +15,14 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkBearer } from "@/lib/daybook/auth";
 import {
-  DaybookComposition,
   HARD_REQUIRED_SOURCES,
   AT_LEAST_ONE_OF,
+  type DaybookComposition,
   type SourceKey,
 } from "@/lib/daybook/types";
 import { renderEmailHtml } from "@/lib/daybook/render";
 import { validateDraft } from "@/lib/daybook/validation";
-import { composeWithLlm } from "@/lib/daybook/compose";
+import { buildComposition, type BuildOutput } from "@/lib/daybook/build";
 
 const Body = z.object({ run_id: z.string().uuid() });
 
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     bySource.set(s.source_key as SourceKey, { ok: s.ok, payload: s.payload });
   }
 
-  // Enforce hard requirements before spending LLM tokens.
+  // Enforce hard requirements before composing.
   for (const key of HARD_REQUIRED_SOURCES) {
     if (!bySource.get(key)?.ok) {
       await markFailed(supabase, run_id, `hard_source_failed:${key}`);
@@ -76,61 +76,55 @@ export async function POST(req: Request) {
 
   await supabase.from("daybook_runs").update({ status: "fetched" }).eq("id", run_id);
 
-  // LLM composition. Wrapped in try/catch so any provider error (network,
-  // rate-limit, auth, model outage, malformed output) is surfaced to the
-  // client AND stored on the run row instead of bubbling up as a raw 500
-  // with no DB record of what went wrong. Prior behavior left runs stuck
-  // at status='fetched' with no error, which broke the retry path and
-  // hid the actual failure.
-  let composition: Awaited<ReturnType<typeof composeWithLlm>>;
+  // Deterministic composition: every fetched item is copied into the
+  // briefing as is. Wrapped in try/catch so an unexpected payload is
+  // stored on the run row instead of bubbling up as a raw 500 that leaves
+  // the run stuck at status='fetched'.
+  let built: BuildOutput;
   try {
-    composition = await composeWithLlm({
+    built = buildComposition({
       publication_date: run.publication_date,
       edition: run.edition,
-      sources: Object.fromEntries(
-        Array.from(bySource.entries()).map(([k, v]) => [k, v.ok ? v.payload : null]),
-      ),
+      sources: Object.fromEntries(bySource.entries()),
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    await markFailed(supabase, run_id, `compose_llm_failed:${msg.slice(0, 400)}`);
-    return NextResponse.json({ error: "compose_llm_failed", detail: msg.slice(0, 400) }, { status: 500 });
+    await markFailed(supabase, run_id, `composition_build_failed:${msg.slice(0, 400)}`);
+    return NextResponse.json({ error: "composition_build_failed", detail: msg.slice(0, 400) }, { status: 422 });
   }
-
-  const parsedComp = DaybookComposition.safeParse(composition.json);
-  if (!parsedComp.success) {
-    await markFailed(supabase, run_id, `composition_schema_invalid:${parsedComp.error.message.slice(0, 200)}`);
-    return NextResponse.json({ error: "composition_invalid", detail: parsedComp.error.flatten() }, { status: 422 });
-  }
+  const composition = built.composition;
 
   await supabase.from("daybook_runs").update({ status: "composed" }).eq("id", run_id);
 
-  const html = renderEmailHtml(parsedComp.data);
-  const subject = parsedComp.data.subject;
+  const html = renderEmailHtml(composition);
+  const subject = composition.subject;
 
   // Pre-send validation. NEVER skip this.
-  const archiveUrl = buildArchiveUrl(parsedComp.data);
+  const archiveUrl = buildArchiveUrl(composition);
   const archiveResolves = await headOk(archiveUrl);
   const mip = (bySource.get("mip_calendar")?.payload ?? {}) as { items?: unknown[] };
   const sourceCount = Array.isArray(mip.items) ? mip.items.length : 0;
   const report = validateDraft({
-    composition: parsedComp.data,
+    composition,
     html,
     subject,
     archiveUrlResolves: archiveResolves,
     movementCalendarSourceCount: sourceCount,
+    sections: built.sections,
   });
 
   const draftUpsert = await supabase.from("daybook_drafts").upsert(
     {
       run_id,
-      composed_json: parsedComp.data,
+      composed_json: composition,
       rendered_html: html,
       subject,
       validation_report: report,
-      llm_model: composition.model,
-      llm_tokens_in: composition.tokens_in,
-      llm_tokens_out: composition.tokens_out,
+      // No model is involved any more. Cleared explicitly so a re-compose
+      // of an older run does not keep stale values from the upsert.
+      llm_model: null,
+      llm_tokens_in: null,
+      llm_tokens_out: null,
     },
     { onConflict: "run_id" },
   );
@@ -179,8 +173,3 @@ async function headOk(_url: string): Promise<boolean> {
     return false;
   }
 }
-
-// composeWithLlm lives in src/lib/daybook/compose.ts and calls the
-// Perplexity Agent API with a JSON-schema `response_format` so the model
-// output matches DaybookComposition. Temperature and provider config are
-// in that module.

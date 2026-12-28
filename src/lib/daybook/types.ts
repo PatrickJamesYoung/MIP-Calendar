@@ -1,7 +1,8 @@
 /**
  * Daybook types + Zod schemas.
  *
- * The composed JSON produced by the LLM step MUST validate against
+ * The composition is built deterministically from the fetched source
+ * payloads (see `build.ts`) and MUST validate against
  * `DaybookComposition`. If validation fails, the run is marked `failed`
  * and no send happens. Never loosen these schemas without also updating
  * the pre-send validator in `validation.ts`.
@@ -12,12 +13,9 @@ import { z } from "zod";
 export type DaybookEdition = "daybook" | "weekly";
 
 /** A single item on the movement calendar. Sourced from mip-calendar ICS. */
-// Inner optional fields use .nullish() (accepts null AND undefined) so
-// the JSON Schema generated from these Zod types describes them as
-// nullable. Models targeting a strict JSON schema emit `null` rather than
-// omitting keys, and a plain .optional() rejects null. All fields marked
-// nullish below are also declared nullable in the DB, so the semantics
-// hold end-to-end.
+// Inner optional fields use .nullish() (accepts null AND undefined)
+// because the Python fetchers emit `null` for unknown values rather than
+// omitting keys, and a plain .optional() rejects null.
 export const CalendarItem = z.object({
   title: z.string().min(1),
   start: z.string(),            // ISO 8601 in America/New_York
@@ -42,24 +40,58 @@ export type CommitteeHearing = z.infer<typeof CommitteeHearing>;
 /** WH press-pool guidance item (Forth primary, FactBase fallback). */
 export const WhiteHouseItem = z.object({
   time: z.string(),             // free-form ("10:15 AM ET") — pool text is inconsistent
+  start: z.string().nullish(),  // ISO 8601 ET; lets the weekly edition label the day
   description: z.string().min(1),
   pool_status: z.string().nullish(),
 });
 export type WhiteHouseItem = z.infer<typeof WhiteHouseItem>;
 
-/** A DC Council or Mayor's Office item. */
-export const DcGovItem = z.object({
-  agency: z.string().min(1),
-  title: z.string().min(1),
+/** A congressional press-gallery entry. Sourced from the Senate EBBS page. */
+export const PressGalleryItem = z.object({
+  time: z.string(),             // display string ("3:00 PM")
   start: z.string().nullish(),
+  description: z.string().min(1),
+  location: z.string().nullish(),
+  category: z.string().nullish(),
   url: z.string().url().nullish(),
 });
-export type DcGovItem = z.infer<typeof DcGovItem>;
+export type PressGalleryItem = z.infer<typeof PressGalleryItem>;
 
-/** An AlertDC notice. */
+/** A Supreme Court oral argument. Sourced from the Court's argument calendar. */
+export const ScotusItem = z.object({
+  title: z.string().min(1),
+  summary: z.string(),
+  date: z.string().nullish(),   // ISO date (YYYY-MM-DD)
+  url: z.string().url().nullish(),
+});
+export type ScotusItem = z.infer<typeof ScotusItem>;
+
+/** An event on the Mayor's public calendar. */
+export const MayorItem = z.object({
+  title: z.string().min(1),
+  start: z.string().nullish(),
+  time: z.string().nullish(),   // display string ("11:00 AM")
+  location: z.string().nullish(),
+  press: z.string().nullish(),  // e.g. "Open Press"
+  url: z.string().url().nullish(),
+});
+export type MayorItem = z.infer<typeof MayorItem>;
+
+/** A DC Council hearing, roundtable, or meeting. */
+export const CouncilItem = z.object({
+  title: z.string().min(1),
+  start: z.string(),
+  detail: z.string().nullish(), // topics / bills on the agenda
+  location: z.string().nullish(),
+  url: z.string().url().nullish(),
+});
+export type CouncilItem = z.infer<typeof CouncilItem>;
+
+/** An AlertDC notice. Crime alerts are excluded upstream by the fetcher. */
 export const AlertDcItem = z.object({
   headline: z.string().min(1),
   issued_at: z.string(),
+  detail: z.string().nullish(),
   url: z.string().url().nullish(),
 });
 export type AlertDcItem = z.infer<typeof AlertDcItem>;
@@ -77,20 +109,18 @@ export const DaybookComposition = z.object({
   movement_calendar: z.array(CalendarItem),
   white_house: z.array(WhiteHouseItem),
   congress: z.array(CommitteeHearing),
-  scotus: z.array(z.object({
-    title: z.string(),
-    summary: z.string(),
-    url: z.string().url().nullish(),
-  })),
-  dc_gov: z.array(DcGovItem),
+  press_gallery: z.array(PressGalleryItem),
+  // Shown in place of the two congressional sections when they are
+  // deliberately skipped (the Friday rule).
+  congress_note: z.string().nullish(),
+  scotus: z.array(ScotusItem),
+  mayor: z.array(MayorItem),
+  dc_council: z.array(CouncilItem),
   alert_dc: z.array(AlertDcItem),
   // Weather is intentionally NOT in the schema for the Notion mirror path.
   // The email renderer reads a separate optional field only when edition
   // === 'daybook' AND the email destination is set — never in Notion.
-  // Nullish (accepts null AND undefined) matches PR #61's pattern: models
-  // targeting a strict JSON schema emit null for absent objects, not
-  // omitted keys. The renderer already checks truthiness before use, so
-  // accepting null is safe.
+  // No weather fetcher exists yet, so this is currently always absent.
   weather_email_only: z.object({
     summary: z.string(),
     high_f: z.number().int().nullish(),
@@ -104,6 +134,7 @@ export const SOURCE_KEYS = [
   "mip_calendar",
   "forth",
   "congress",
+  "ebbs",
   "alert_dc",
   "scotus",
   "mayor",

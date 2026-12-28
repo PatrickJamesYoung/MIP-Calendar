@@ -141,6 +141,21 @@ def test_mailto_prefix_stripped_from_organizer():
     assert items[0]["organizer"] == "x@example.org"
 
 
+def test_html_entities_in_calendar_text_are_decoded():
+    # Seen in the live feed on 2026-12-28: "Gigi&#39;s Coffee Roasters" and
+    # "Cleveland Park Library &#43; Online".
+    ics = _ics(
+        _vevent(
+            DTSTART="20260922T210000Z",
+            SUMMARY="Know Your Rights &amp\\; Zine Night",
+            LOCATION="Gigi&#39\\;s Coffee Roasters",
+        )
+    )
+    items = _parse_ics(ics, publication_date="2026-09-22", edition="daybook")
+    assert items[0]["title"] == "Know Your Rights & Zine Night"
+    assert items[0]["location"] == "Gigi's Coffee Roasters"
+
+
 def test_non_http_urls_are_dropped():
     ics = _ics(
         _vevent(
@@ -299,94 +314,540 @@ def test_wh_parser_keeps_clock_time_when_summary_not_tbd():
     assert items[0]["description"] == "Late-night event"
 
 
-# ---------------------------------------------------------------- dc_council fetcher
 
-from unittest.mock import patch, MagicMock  # noqa: E402
-from fetch_daybook_sources import fetch_dc_council  # noqa: E402
+# =====================================================================
+# Source parsers added for the missing sections. Every fixture under
+# ingest/daybook/fixtures/ is a real response saved from the live source
+# (scripts and stylesheets stripped from HTML to keep the files small).
+# =====================================================================
+
+import json  # noqa: E402
+from datetime import date  # noqa: E402
+from unittest.mock import MagicMock, patch  # noqa: E402
+
+import pytest  # noqa: E402
+
+import fetch_daybook_sources as fds  # noqa: E402
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def _mock_response(*, status_code=200, json_data=None, ok=True):
+def _fixture(name: str) -> str:
+    return (FIXTURES / name).read_text(encoding="utf-8")
+
+
+def _response(*, status_code=200, text="", content=b"", json_data=None):
     m = MagicMock()
     m.status_code = status_code
-    m.ok = ok
-    m.json.return_value = json_data if json_data is not None else {}
+    m.ok = 200 <= status_code < 300
+    m.text = text
+    m.content = content
+    if isinstance(json_data, Exception):
+        m.json.side_effect = json_data
+    else:
+        m.json.return_value = json_data
     return m
 
 
-def test_dc_council_parses_events_from_tec_rest():
-    """Parses TEC events, filters missing title/start, sorts by start."""
-    resp = _mock_response(json_data={
-        "events": [
-            {
-                "title": "Committee of the Whole Meeting",
-                "start_date": "2026-09-24 10:00:00",
-                "end_date": "2026-09-24 12:00:00",
-                "url": "https://dccouncil.gov/events/committee-of-the-whole/",
-                "venue": {"venue": "Wilson Building"},
-                "categories": [{"name": "Meeting"}, {"name": "Legislative"}],
-            },
-            {
-                "title": "Legislative Meeting",
-                "start_date": "2026-09-22 10:00:00",
-                "end_date": None,
-                "url": "https://dccouncil.gov/events/legislative-meeting/",
-                "venue": [],  # TEC quirk: unset venue is empty list
-                "categories": [],
-            },
-            {
-                # Missing title -> filtered out.
-                "title": "",
-                "start_date": "2026-09-23 09:00:00",
-            },
-        ]
-    })
-    with patch("fetch_daybook_sources.requests.get", return_value=resp):
-        res = fetch_dc_council()
+# ------------------------------------------------------------------ AlertDC
+
+
+def test_alert_dc_keeps_public_alerts_and_skips_crime_alerts():
+    out = fds._parse_alert_dc(
+        _fixture("alert_dc_list_2026-12-28.html"), publication_date="2026-12-28", edition="daybook"
+    )
+    assert out["rows_seen"] == 20
+    assert out["crime_skipped"] == 10
+    headlines = [it["headline"] for it in out["items"]]
+    assert headlines == [
+        "Lane Closures / High Standing Water (South Capitol Street, SE)",
+        "DC Water Controlled Blasting Beginning January 2027",
+        "Cold Alert for DC: 9AM Today to 9AM on 12/29",
+        "Final Update: Water Outage / Utility Repairs (56th Street, NE)",
+        "Cold Alert for DC: 7PM Today to 9AM on 12/28",
+        "Water Outage / Utility Repairs (K Street, NW)",
+    ]
+    assert not any("crime" in h.lower() for h in headlines)
+    assert not any("[AlertDC]" in json.dumps(it) for it in out["items"])
+
+
+def test_alert_dc_items_are_newest_first_with_et_timestamps_and_links():
+    out = fds._parse_alert_dc(
+        _fixture("alert_dc_list_2026-12-28.html"), publication_date="2026-12-28", edition="daybook"
+    )
+    first = out["items"][0]
+    assert first["issued_at"] == "2026-12-28T11:43:00-05:00"
+    assert first["url"] == "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66116"
+    stamps = [it["issued_at"] for it in out["items"]]
+    assert stamps == sorted(stamps, reverse=True)
+
+
+def test_alert_dc_detail_does_not_repeat_the_headline():
+    out = fds._parse_alert_dc(
+        _fixture("alert_dc_list_2026-12-28.html"), publication_date="2026-12-28", edition="daybook"
+    )
+    cold = next(it for it in out["items"] if it["headline"].startswith("Cold Alert for DC: 9AM"))
+    assert cold["detail"].startswith("Will feel like 32F or colder")
+    blasting = next(it for it in out["items"] if "Blasting" in it["headline"])
+    assert len(blasting["detail"]) <= fds.ALERT_DC_DETAIL_LIMIT + 1
+    assert blasting["detail"].endswith("…")
+
+
+def test_alert_dc_window_is_publication_day_and_the_day_before():
+    html = _fixture("alert_dc_list_2026-12-28.html")
+    daybook = fds._parse_alert_dc(html, publication_date="2026-12-28", edition="daybook")
+    assert all(it["issued_at"][:10] in {"2026-12-27", "2026-12-28"} for it in daybook["items"])
+    weekly = fds._parse_alert_dc(html, publication_date="2026-12-28", edition="weekly")
+    assert {it["issued_at"][:10] for it in weekly["items"]} == {"2026-12-26", "2026-12-27", "2026-12-28"}
+    later = fds._parse_alert_dc(html, publication_date="2026-12-31", edition="daybook")
+    assert later["items"] == [] and later["rows_seen"] == 20
+
+
+def test_alert_dc_unrecognized_page_is_an_error_not_an_empty_section():
+    with pytest.raises(ValueError, match="alert_dc_no_rows_recognized"):
+        fds._parse_alert_dc("<html><body><p>Site maintenance</p></body></html>",
+                            publication_date="2026-12-28", edition="daybook")
+
+
+def test_fetch_alert_dc_reports_http_error():
+    with patch.object(fds.requests, "get", return_value=_response(status_code=503)):
+        res = fds.fetch_alert_dc()
+    assert res.ok is False and res.error == "http_503"
+
+
+# --------------------------------------------------------------------- EBBS
+
+
+def test_ebbs_parses_current_markup():
+    out = fds._parse_ebbs(_fixture("ebbs_2026-12-28.html"), publication_date="2026-12-31", edition="daybook")
+    assert out["items"] == [
+        {
+            "description": "The House meets at 3:00 pm in a pro forma session.",
+            "url": "https://ebbs.senate.gov/events/10065",
+            "start": "2026-12-31T15:00:00-05:00",
+            "time": "3:00 PM",
+            "location": "House Floor",
+            "category": "House Floor Schedule",
+        }
+    ]
+
+
+def test_ebbs_parses_the_older_markup_too():
+    """The page's CSS classes changed between October and December 2026.
+    The parser must not depend on them."""
+    out = fds._parse_ebbs(
+        _fixture("ebbs_2026-10-16_old_markup.html"), publication_date="2026-10-19", edition="daybook"
+    )
+    assert len(out["items"]) == 1
+    item = out["items"][0]
+    assert item["start"] == "2026-10-19T10:00:00-04:00"
+    assert item["time"] == "10:00 AM"
+    assert item["location"] == "House Floor"
+    assert item["description"] == "The House will meet at 10:00 am in a pro forma session."
+
+
+def test_ebbs_filters_to_the_publication_window():
+    html = _fixture("ebbs_2026-12-28.html")
+    today = fds._parse_ebbs(html, publication_date="2026-12-28", edition="daybook")
+    assert today["items"] == [] and today["entries_seen"] == 1
+    weekly = fds._parse_ebbs(html, publication_date="2026-12-27", edition="weekly")
+    assert len(weekly["items"]) == 1
+
+
+def test_ebbs_missing_schedule_card_is_an_error():
+    with pytest.raises(ValueError, match="ebbs_schedule_card_missing"):
+        fds._parse_ebbs("<html><body>Sign-in required</body></html>",
+                        publication_date="2026-12-28", edition="daybook")
+
+
+# ------------------------------------------------------------ Supreme Court
+
+
+def test_scotus_session_list_finds_calendar_pdfs():
+    sessions = fds._parse_scotus_sessions(_fixture("scotus_calendars_2026-12-28.html"))
+    by_begin = {s["begins"]: s["url"] for s in sessions}
+    assert by_begin[date(2027, 1, 11)] == (
+        "https://www.supremecourt.gov/oral_arguments/argument_calendars/MonthlyArgumentCalJanuary2027.pdf"
+    )
+    assert date(2026, 11, 30) in by_begin
+
+
+def test_scotus_session_list_without_calendars_is_an_error():
+    with pytest.raises(ValueError, match="scotus_no_session_calendars_found"):
+        fds._parse_scotus_sessions("<html><body>nothing here</body></html>")
+
+
+def test_scotus_calendar_reads_each_column_separately():
+    """The PDF prints two weeks side by side. Reading it as one stream of
+    text interleaves the weeks; each column has to be read on its own."""
+    pdf = (FIXTURES / "scotus_argument_calendar_january_2027.pdf").read_bytes()
+    parsed = fds._parse_scotus_calendar(pdf, session_begins=date(2027, 1, 11))
+    assert parsed["convenes"] == "10 a.m."
+    got = [(a["date"], a["order"], a["title"], a["dockets"]) for a in parsed["arguments"]]
+    assert got == [
+        ("2027-01-11", 1, "Montoya Palacios v. Guadian", ["25-1223"]),
+        ("2027-01-11", 2, "Apple Inc. v. Epic Games, Inc.", ["25-1311"]),
+        ("2027-01-12", 1, "Riseandshine Corp. v. Pepsico, Inc.", ["24-1016"]),
+        ("2027-01-13", 1, "Kian v. Florida", ["25-6623"]),
+        ("2027-01-19", 1, "Marschner v. Marschner", ["25-1349"]),
+        ("2027-01-20", 1, "Missionaries of St. John the Baptist, Inc. v. Frederic", ["25-1131"]),
+    ]
+    # Monday January 18 is printed as LEGAL HOLIDAY: no arguments that day.
+    assert not any(a["date"] == "2027-01-18" for a in parsed["arguments"])
+
+
+def test_scotus_calendar_merges_consolidated_cases_into_one_argument():
+    pdf = (FIXTURES / "scotus_argument_calendar_december_2026.pdf").read_bytes()
+    parsed = fds._parse_scotus_calendar(pdf, session_begins=date(2026, 11, 30))
+    assert len(parsed["arguments"]) == 8
+    dec2 = [a for a in parsed["arguments"] if a["date"] == "2026-12-02"]
+    assert dec2 == [
+        {
+            "date": "2026-12-02",
+            "title": "Khaya v. Cook County; Grant v. Higgins",
+            "dockets": ["25-238", "25-566"],
+            "note": "Consolidated – 1 hr. for argument",
+            "order": 1,
+        }
+    ]
+    dec9 = [a["title"] for a in parsed["arguments"] if a["date"] == "2026-12-09"]
+    assert dec9 == ["Dept. of Homeland Security v. D. V. D.", "Grand v. City of University Heights"]
+
+
+def test_scotus_items_filter_to_window_and_link_to_docket():
+    pdf = (FIXTURES / "scotus_argument_calendar_january_2027.pdf").read_bytes()
+    parsed = fds._parse_scotus_calendar(pdf, session_begins=date(2027, 1, 11))
+    day = fds._scotus_items(parsed, publication_date="2027-01-11", edition="daybook")
+    assert [it["title"] for it in day] == ["Montoya Palacios v. Guadian", "Apple Inc. v. Epic Games, Inc."]
+    assert day[0]["url"] == (
+        "https://www.supremecourt.gov/search.aspx?filename=/docket/docketfiles/html/public/25-1223.html"
+    )
+    assert day[0]["convenes"] == "10 a.m."
+    week = fds._scotus_items(parsed, publication_date="2027-01-10", edition="weekly")
+    assert len(week) == 4
+    none = fds._scotus_items(parsed, publication_date="2027-01-18", edition="daybook")
+    assert none == []
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("APPLE INC. V. EPIC GAMES, INC.", "Apple Inc. v. Epic Games, Inc."),
+        ("DEPT. OF HOMELAND SECURITY V. D. V. D.", "Dept. of Homeland Security v. D. V. D."),
+        ("WASSILY V. BLANCHE, ATT’Y GEN.", "Wassily v. Blanche, Att’y Gen."),
+        ("O'BRIEN V. U.S. BANK N.A.", "O'Brien v. U.S. Bank N.A."),
+        ("UNITED STATES EX REL. DOE V. ACME LLC", "United States ex rel. Doe v. Acme LLC"),
+    ],
+)
+def test_scotus_title_case(raw, expected):
+    assert fds._scotus_title_case(raw) == expected
+
+
+def test_scotus_unreadable_pdf_content_is_an_error():
+    import io
+
+    pytest.importorskip("reportlab")  # only needed to build this throwaway PDF
+    from reportlab.lib.pagesizes import letter  # type: ignore
+    from reportlab.pdfgen import canvas  # type: ignore
+
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=letter)
+    c.drawString(72, 700, "This calendar has moved.")
+    c.save()
+    with pytest.raises(ValueError, match="scotus_calendar_no_argument_days_recognized"):
+        fds._parse_scotus_calendar(buf.getvalue(), session_begins=date(2027, 1, 11))
+
+
+def test_fetch_scotus_downloads_only_the_session_covering_the_date(monkeypatch):
+    monkeypatch.setattr(fds, "PUBLICATION_DATE", "2027-01-12")
+    monkeypatch.setattr(fds, "EDITION", "daybook")
+    listing = _fixture("scotus_calendars_2026-12-28.html")
+    pdf = (FIXTURES / "scotus_argument_calendar_january_2027.pdf").read_bytes()
+    requested: list[str] = []
+
+    def fake_get(url, **kwargs):
+        requested.append(url)
+        if url == fds.SCOTUS_CALENDARS_URL:
+            return _response(text=listing)
+        return _response(content=pdf)
+
+    with patch.object(fds.requests, "get", side_effect=fake_get):
+        res = fds.fetch_scotus()
     assert res.ok is True
-    items = res.payload["items"]
-    assert len(items) == 2
-    # Sorted by start ascending.
-    assert items[0]["title"] == "Legislative Meeting"
-    assert items[0]["start"] == "2026-09-22 10:00:00"
-    assert "venue" not in items[0]  # empty-list venue omitted
-    assert items[1]["title"] == "Committee of the Whole Meeting"
-    assert items[1]["venue"] == "Wilson Building"
-    assert items[1]["categories"] == ["Meeting", "Legislative"]
+    assert [u for u in requested if u.endswith(".pdf")] == [
+        "https://www.supremecourt.gov/oral_arguments/argument_calendars/MonthlyArgumentCalJanuary2027.pdf"
+    ]
+    assert [it["title"] for it in res.payload["items"]] == ["Riseandshine Corp. v. Pepsico, Inc."]
 
 
-def test_dc_council_handles_empty_events_ok():
-    """No events for the window is a valid outcome (ok=True, items=[])."""
-    resp = _mock_response(json_data={"events": [], "total": 0})
-    with patch("fetch_daybook_sources.requests.get", return_value=resp):
-        res = fetch_dc_council()
+def test_fetch_scotus_between_sessions_is_ok_and_empty(monkeypatch):
+    monkeypatch.setattr(fds, "PUBLICATION_DATE", "2026-12-28")
+    monkeypatch.setattr(fds, "EDITION", "daybook")
+    requested: list[str] = []
+
+    def fake_get(url, **kwargs):
+        requested.append(url)
+        return _response(text=_fixture("scotus_calendars_2026-12-28.html"))
+
+    with patch.object(fds.requests, "get", side_effect=fake_get):
+        res = fds.fetch_scotus()
+    assert res.ok is True and res.payload["items"] == []
+    assert requested == [fds.SCOTUS_CALENDARS_URL]  # no PDF downloaded
+
+
+# ------------------------------------------------------------ Mayor's office
+
+
+@pytest.mark.parametrize(
+    "title,expected",
+    [
+        ("Mayor Bowser Public Calendar for Monday, December 28, 2026", [date(2026, 12, 28)]),
+        (
+            "Mayor Bowser Public Calendar Saturday, October 24 – Sunday, October 25, 2026",
+            [date(2026, 10, 24), date(2026, 10, 25)],
+        ),
+        (
+            "Mayor Bowser Public Calendar for Thursday, November 26 – Sunday, November 29, 2026",
+            [date(2026, 11, 26), date(2026, 11, 27), date(2026, 11, 28), date(2026, 11, 29)],
+        ),
+        (
+            "Mayor Example Public Schedule for Thursday, December 31, 2026 - Friday, January 1, 2027",
+            [date(2026, 12, 31), date(2027, 1, 1)],
+        ),
+        ("Merry Christmas and Happy Holidays!", []),
+    ],
+)
+def test_mayor_title_dates(title, expected):
+    assert fds._calendar_title_dates(title) == expected
+
+
+def test_mayor_newsroom_lists_only_public_calendar_releases():
+    releases = fds._parse_mayor_newsroom(_fixture("mayor_newsroom_2026-12-28.html"))
+    assert releases[0] == {
+        "url": "https://mayor.dc.gov/release/mayor-bowser-public-calendar-monday-december-28-2026",
+        "title": "Mayor Bowser Public Calendar for Monday, December 28, 2026",
+        "dates": [date(2026, 12, 28)],
+    }
+    assert all("Public Calendar" in r["title"] for r in releases)
+    assert any(r["dates"] == [date(2026, 12, 24), date(2026, 12, 25)] for r in releases)
+
+
+def test_mayor_newsroom_without_releases_is_an_error():
+    with pytest.raises(ValueError, match="mayor_newsroom_no_release_links"):
+        fds._parse_mayor_newsroom("<html><body>Access denied</body></html>")
+
+
+def test_mayor_release_with_no_public_events():
+    out = fds._parse_mayor_release(
+        _fixture("mayor_release_2026-12-28_none.html"), release_dates=[date(2026, 12, 28)], url="https://x/r"
+    )
+    assert out == {"items": [], "days_without_events": ["2026-12-28"]}
+
+
+def test_mayor_release_event_with_location_and_press_status():
+    out = fds._parse_mayor_release(
+        _fixture("mayor_release_2026-12-10_press_event.html"),
+        release_dates=[date(2026, 12, 10)],
+        url="https://x/r",
+    )
+    assert out["items"] == [
+        {
+            "title": "Deliver Remarks at the 28th Annual Senior Holiday Celebration",
+            "start": "2026-12-10T11:00:00-05:00",
+            "time": "11:00 AM",
+            "url": "https://x/r",
+            "location": "Southeast Tennis and Learning Center, 701 Mississippi Ave SE",
+            "press": "Open Press",
+        }
+    ]
+    # Transit notes, RSVP boilerplate, and the social-media footer stay out.
+    blob = json.dumps(out)
+    for junk in ("Closest", "RSVP", "Instagram", "live feed", "@"):
+        assert junk not in blob
+
+
+def test_mayor_release_with_time_and_details_in_separate_paragraphs():
+    out = fds._parse_mayor_release(
+        _fixture("mayor_release_2026-12-11_split_paragraphs.html"),
+        release_dates=[date(2026, 12, 11)],
+        url="https://x/r",
+    )
+    assert len(out["items"]) == 1
+    item = out["items"][0]
+    assert item["time"] == "12:00 PM"
+    assert item["start"] == "2026-12-11T12:00:00-05:00"
+    assert item["title"] == "Participate in 'The Politics Hour' with Kojo Nnamdi Live Interview"
+    assert "WAMU Radio Station, 4401 Connecticut Ave NW" in item["location"]
+
+
+def test_mayor_release_single_event_without_press_line():
+    out = fds._parse_mayor_release(
+        _fixture("mayor_release_2026-12-17_one_event.html"),
+        release_dates=[date(2026, 12, 17)],
+        url="https://x/r",
+    )
+    assert [(it["time"], it["title"]) for it in out["items"]] == [
+        ("8:45 AM", "Participate in Good Day DC Live Interview")
+    ]
+
+
+def test_mayor_weekend_release_assigns_events_to_the_right_day():
+    out = fds._parse_mayor_release(
+        _fixture("mayor_release_2026-12-05_weekend.html"),
+        release_dates=[date(2026, 12, 5), date(2026, 12, 6)],
+        url="https://x/r",
+    )
+    assert [(it["start"], it["press"]) for it in out["items"]] == [("2026-12-05T18:00:00-05:00", "Open Press")]
+    assert out["days_without_events"] == ["2026-12-06"]
+
+
+def test_mayor_release_in_an_unknown_format_is_an_error():
+    html = '<div class="field-name-body"><p>The calendar is attached as a PDF.</p></div>'
+    with pytest.raises(ValueError, match="mayor_release_unrecognized_format"):
+        fds._parse_mayor_release(html, release_dates=[date(2026, 12, 28)], url="https://x/r")
+    with pytest.raises(ValueError, match="mayor_release_body_missing"):
+        fds._parse_mayor_release("<html></html>", release_dates=[date(2026, 12, 28)], url="https://x/r")
+
+
+def test_fetch_mayor_finds_the_release_by_date_not_by_url(monkeypatch):
+    monkeypatch.setattr(fds, "PUBLICATION_DATE", "2026-12-28")
+    monkeypatch.setattr(fds, "EDITION", "daybook")
+    requested: list[str] = []
+
+    def fake_get(url, **kwargs):
+        requested.append(url)
+        if url == fds.MAYOR_NEWSROOM_URL:
+            return _response(text=_fixture("mayor_newsroom_2026-12-28.html"))
+        return _response(text=_fixture("mayor_release_2026-12-28_none.html"))
+
+    with patch.object(fds.requests, "get", side_effect=fake_get):
+        res = fds.fetch_mayor()
     assert res.ok is True
-    assert res.payload == {"items": []}
+    assert res.payload["items"] == []
+    assert res.payload["release_found"] is True
+    assert requested == [
+        fds.MAYOR_NEWSROOM_URL,
+        "https://mayor.dc.gov/release/mayor-bowser-public-calendar-monday-december-28-2026",
+    ]
 
 
-def test_dc_council_reports_http_error():
-    resp = _mock_response(status_code=503, ok=False, json_data={})
-    with patch("fetch_daybook_sources.requests.get", return_value=resp):
-        res = fetch_dc_council()
-    assert res.ok is False
-    assert res.error == "http_503"
-    assert res.http_status == 503
+def test_fetch_mayor_with_no_release_posted_yet_is_ok_and_empty(monkeypatch):
+    monkeypatch.setattr(fds, "PUBLICATION_DATE", "2026-12-29")
+    monkeypatch.setattr(fds, "EDITION", "daybook")
+    with patch.object(
+        fds.requests, "get", return_value=_response(text=_fixture("mayor_newsroom_2026-12-28.html"))
+    ) as get:
+        res = fds.fetch_mayor()
+    assert res.ok is True
+    assert res.payload == {"items": [], "releases": [], "release_found": False}
+    # The listing is newest first, and its newest calendar (Dec 28) is already
+    # older than the date wanted, so there is no point reading further pages.
+    assert get.call_count == 1
 
 
-def test_dc_council_reports_network_error():
-    import requests as _req
-    with patch(
-        "fetch_daybook_sources.requests.get",
-        side_effect=_req.ConnectionError("boom"),
-    ):
-        res = fetch_dc_council()
-    assert res.ok is False
-    assert res.error.startswith("network:")
+# ---------------------------------------------------------------- DC Council
 
 
-def test_dc_council_reports_invalid_json():
-    resp = _mock_response(json_data=None)
-    resp.json.side_effect = ValueError("not json")
-    with patch("fetch_daybook_sources.requests.get", return_value=resp):
-        res = fetch_dc_council()
-    assert res.ok is False
-    assert res.error == "invalid_json"
+def _council(name: str):
+    return json.loads(_fixture(name))
+
+
+def test_dc_council_parses_a_hearing_day():
+    out = fds._parse_dc_council(
+        [_council("dc_council_hearings_2026-10.json")], publication_date="2026-10-01", edition="daybook"
+    )
+    assert out["records_seen"] == 37
+    assert out["items"] == [
+        {
+            "title": "Housing (Roundtable)",
+            "committee": "Housing",
+            "start": "2026-10-01T10:00:00-04:00",
+            "url": "https://lims.dccouncil.gov/hearings/",
+            "hearing_type": "Roundtable",
+            "detail": "Improving Housing Conditions and Strengthening Landlord Accountability in the District",
+            "location": "Room 123 (Track C)",
+        },
+        {
+            "title": "Transportation and the Environment (Hearing)",
+            "committee": "Transportation and the Environment",
+            "start": "2026-10-01T10:00:00-04:00",
+            "url": "https://lims.dccouncil.gov/hearings/",
+            "hearing_type": "Hearing",
+            "detail": (
+                "B26-0697: Department of Energy and Environment Reporting Requirements Amendment Act of 2026; "
+                "B26-0704: Public Trust in Utility Regulation Act of 2026; "
+                "B26-0750: Retail Energy Market Consumer Protection Amendment Act of 2026"
+            ),
+            "location": "Room 120 (Track D)",
+        },
+    ]
+
+
+def test_dc_council_legislative_day_titles_and_long_agendas():
+    out = fds._parse_dc_council(
+        [_council("dc_council_hearings_2026-12.json")], publication_date="2026-12-01", edition="daybook"
+    )
+    titles = [(it["start"][11:16], it["title"]) for it in out["items"]]
+    assert titles == [
+        ("09:00", "Legislative Meeting"),          # type "Meeting" is already in the name
+        ("11:00", "Committee of the Whole (Meeting)"),
+        ("12:00", "Legislative Meeting"),
+    ]
+    assert "location" not in out["items"][0]        # the API's placeholder "Other" is dropped
+    assert out["items"][1]["detail"].endswith("and 9 more")
+
+
+def test_dc_council_weekly_window_spans_two_months():
+    months = [_council("dc_council_hearings_2026-12.json"), _council("dc_council_hearings_2027-01.json")]
+    quiet = fds._parse_dc_council(months, publication_date="2026-12-27", edition="weekly")
+    assert quiet["items"] == []
+    new_year = fds._parse_dc_council(months, publication_date="2027-01-03", edition="weekly")
+    assert [it["start"][:10] for it in new_year["items"]] == ["2027-01-04", "2027-01-05", "2027-01-05"]
+
+
+def test_dc_council_unexpected_response_shape_is_an_error():
+    with pytest.raises(ValueError, match="dc_council_unexpected_response_shape"):
+        fds._parse_dc_council([{"events": []}], publication_date="2026-12-01", edition="daybook")
+
+
+def test_fetch_dc_council_posts_one_request_per_month_in_window(monkeypatch):
+    monkeypatch.setattr(fds, "PUBLICATION_DATE", "2026-12-27")
+    monkeypatch.setattr(fds, "EDITION", "weekly")
+    bodies: list[dict] = []
+
+    def fake_post(url, json=None, **kwargs):
+        bodies.append(json)
+        name = "dc_council_hearings_2026-12.json" if json["month"] == "12" else "dc_council_hearings_2027-01.json"
+        return _response(json_data=_council(name))
+
+    with patch.object(fds.requests, "post", side_effect=fake_post):
+        res = fds.fetch_dc_council()
+    assert res.ok is True
+    assert [(b["month"], b["year"]) for b in bodies] == [("12", "2026"), ("01", "2027")]
+
+
+def test_fetch_dc_council_reports_http_error_and_invalid_json(monkeypatch):
+    monkeypatch.setattr(fds, "PUBLICATION_DATE", "2026-12-01")
+    monkeypatch.setattr(fds, "EDITION", "daybook")
+    with patch.object(fds.requests, "post", return_value=_response(status_code=503)):
+        res = fds.fetch_dc_council()
+    assert res.ok is False and res.error == "http_503"
+    with patch.object(fds.requests, "post", return_value=_response(json_data=ValueError("bad"))):
+        res = fds.fetch_dc_council()
+    assert res.ok is False and res.error == "invalid_json"
+
+
+# ------------------------------------------------------------- registration
+
+
+def test_every_new_source_is_registered():
+    assert list(fds.FETCHERS) == [
+        "mip_calendar", "forth", "congress", "ebbs", "alert_dc", "scotus", "mayor", "dc_council",
+    ]
+
+
+def test_wh_items_carry_a_start_for_weekly_day_labels():
+    ics = _ics(_vevent(DTSTART="20260922T141500Z", SUMMARY="The President signs an order"))
+    items = _parse_wh_ics(ics, publication_date="2026-09-22", edition="daybook")
+    assert items[0]["start"] == "2026-09-22T10:15:00-04:00"
+    assert items[0]["time"] == "10:15 AM ET"

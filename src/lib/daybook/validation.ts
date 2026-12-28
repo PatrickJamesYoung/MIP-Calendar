@@ -10,6 +10,7 @@
  */
 
 import type { DaybookComposition } from "./types";
+import type { SectionCount } from "./build";
 
 export type ValidationCheck = {
   name: string;
@@ -20,6 +21,12 @@ export type ValidationCheck = {
 export type ValidationReport = {
   passed: boolean;
   checks: ValidationCheck[];
+  /**
+   * Per-section record of what the sources returned and what went into the
+   * draft, so a reviewer can see which sections were left out and why.
+   * Absent on drafts composed before 2026-12 (the LLM-composed ones).
+   */
+  sections?: SectionCount[];
 };
 
 const PLACEHOLDER_PATTERNS = [
@@ -37,8 +44,9 @@ export function validateDraft(args: {
   subject: string;
   archiveUrlResolves: boolean;      // caller does HEAD check before invoking
   movementCalendarSourceCount: number;
+  sections?: SectionCount[];        // from buildComposition()
 }): ValidationReport {
-  const { composition, html, subject, archiveUrlResolves, movementCalendarSourceCount } = args;
+  const { composition, html, subject, archiveUrlResolves, movementCalendarSourceCount, sections } = args;
   const checks: ValidationCheck[] = [];
 
   // 1. Subject line dated correctly and non-empty.
@@ -95,8 +103,64 @@ export function validateDraft(args: {
   // 7. Weather MUST NOT appear in Notion mirror path — but the mirror is a
   // separate renderer, so this check is deferred to the mirror step.
 
+  // 8. The briefing has something in it. A day where every section is
+  // empty or failed should be looked at by a person, not mailed.
+  const totalItems =
+    composition.movement_calendar.length +
+    composition.alert_dc.length +
+    composition.press_gallery.length +
+    composition.congress.length +
+    composition.scotus.length +
+    composition.white_house.length +
+    composition.mayor.length +
+    composition.dc_council.length;
+  checks.push({
+    name: "has_content",
+    ok: totalItems > 0,
+    detail: `items=${totalItems}`,
+  });
+
+  if (sections) {
+    // 9. A section is either carried over whole or left out whole. A
+    // partial section would mean events silently went missing.
+    const partial = sections.filter((s) => s.composed !== 0 && s.composed !== s.source);
+    checks.push({
+      name: "no_partial_sections",
+      ok: partial.length === 0,
+      detail: partial.length
+        ? partial.map((s) => `${s.section}: composed=${s.composed} source=${s.source}`).join("; ")
+        : undefined,
+    });
+
+    // 10. What the section report says was composed is what is actually
+    // in the draft.
+    const mismatched = sections.filter((s) => composition[s.section].length !== s.composed);
+    checks.push({
+      name: "sections_match_report",
+      ok: mismatched.length === 0,
+      detail: mismatched.length
+        ? mismatched.map((s) => `${s.section}: draft=${composition[s.section].length} report=${s.composed}`).join("; ")
+        : undefined,
+    });
+
+    // 11. Sections left out because the source failed or returned
+    // something unreadable. This does NOT block the send (the standing
+    // rule is to omit a failed section and publish the rest); it is
+    // listed so the omission is visible to whoever reviews the draft.
+    const omitted = sections.filter((s) =>
+      s.status === "source_failed" || s.status === "bad_payload" || s.status === "bad_items",
+    );
+    checks.push({
+      name: "sections_omitted_for_errors",
+      ok: true,
+      detail: omitted.length
+        ? omitted.map((s) => `${s.section} (${s.status}${s.detail ? `: ${s.detail}` : ""})`).join("; ")
+        : "none",
+    });
+  }
+
   const passed = checks.every((c) => c.ok);
-  return { passed, checks };
+  return sections ? { passed, checks, sections } : { passed, checks };
 }
 
 function formatSubjectDate(iso: string): string {
