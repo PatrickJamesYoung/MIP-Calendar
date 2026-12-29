@@ -204,9 +204,13 @@ removed LLM composer and are no longer read by the Daybook.
 
 ## Running it
 
-- Safe test that cannot send: Actions → Daybook → Run workflow with
-  `trigger=cron` (or `gh workflow run daybook.yml -f edition=daybook -f trigger=cron`).
-  With `DAYBOOK_LIVE_SEND` unset, the send step is skipped.
+- Safe test that cannot send: Actions → Daybook → Run workflow and leave
+  everything at its default (or `gh workflow run daybook.yml -f edition=daybook`).
+  `dry_run` defaults to on, so the send step is skipped. A run with
+  `trigger=cron` is also skipped while `DAYBOOK_LIVE_SEND` is unset.
+- Sending by hand: Run workflow with `trigger=manual` and `dry_run`
+  unchecked (`-f trigger=manual -f dry_run=false`). This emails every
+  subscriber. It is the only way a hand-started run can send.
 - Tests: `pip install -r ingest/requirements.txt pytest && python3 -m pytest ingest/daybook`
   and `npm test`. No CI workflow runs these yet.
 

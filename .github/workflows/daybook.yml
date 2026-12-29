@@ -18,9 +18,12 @@ on:
         description: 'ISO date (YYYY-MM-DD); blank = today America/New_York'
         required: false
       dry_run:
-        description: 'Skip the send step'
+        # Defaults to true so a run started by hand, by a script, or by a
+        # backup job never emails subscribers unless someone deliberately
+        # turns this off.
+        description: 'Skip the send step (uncheck to send to subscribers)'
         type: boolean
-        default: false
+        default: true
       trigger:
         description: 'manual, or cron when dispatched by Vercel Cron'
         type: choice
@@ -141,7 +144,8 @@ jobs:
 
       - name: Send
         # Cron-dispatched runs only send when repo variable DAYBOOK_LIVE_SEND is 'true'.
-        # Manual runs send unless dry_run is checked.
+        # Manual runs send only when dry_run is explicitly turned off
+        # (it defaults to on).
         if: >-
           steps.start.outputs.run_id != '' &&
           ((inputs.trigger != 'cron' && inputs.dry_run != true) ||
