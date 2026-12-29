@@ -13,6 +13,15 @@ from cross_source_dedup import dedupe
 
 
 class AuditTest(unittest.TestCase):
+    def test_rhizome_offsite(self):
+        item = dict(title="Offsite: Mutual Aid", startDate=4070952000000, fullUrl="/event")
+        items = [dict(item, excerpt="6pm * offsite at Takoma DC Library * RSVP"),
+                 item, dict(item, title="Mutual Aid: Offsite: Panel")]
+        with patch.object(s, "raw", return_value=json.dumps(dict(upcoming=items))):
+            self.assertEqual([(e["title"], e["location"]) for e in s.rhizome()],
+                             [("Mutual Aid", "Takoma DC Library"), ("Mutual Aid", ""),
+                              ("Mutual Aid: Offsite: Panel", "")])
+
     def test_bounded_retry(self):
         with patch.object(c.time, "sleep"), patch.object(c, "_sonar_call", return_value="bad") as call:
             self.assertEqual(c.classify_batch([{}]*20), [""]*20)

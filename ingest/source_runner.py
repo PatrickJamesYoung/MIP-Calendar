@@ -81,6 +81,10 @@ def rhizome():
         venue = (item.get("location") or {}).get("addressTitle") or ""
         if not venue and not re.search("offsite|online", title + desc[:120], re.I):
             venue = "Rhizome DC"
+        # Resolve the venue before removing Rhizome's location cue.
+        if not venue and (match := re.search(r"\boffsite at\s+([^*]{1,150})\*", desc[:300], re.I)):
+            venue = match.group(1).strip()
+        title = re.sub(r"^offsite\s*:\s*", "", title, flags=re.I) or title
         end = datetime.fromtimestamp(item["endDate"]/1000, r.ET) if item.get("endDate") else None
         yield event("Rhizome DC", title, urljoin("https://www.rhizomedc.org", item["fullUrl"]),
                     start, end, venue, desc)
