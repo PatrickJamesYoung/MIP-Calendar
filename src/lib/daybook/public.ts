@@ -16,7 +16,7 @@
 import type { DaybookEdition } from "./types";
 
 /** First publication date shown on the web. Earlier runs were build tests. */
-export const WEB_START = "2026-12-30";
+export const WEB_START = "2026-12-29";
 
 export const SIGNUP_URL = "https://buttondown.com/MovementInfrastructureProject";
 
