@@ -11,8 +11,7 @@ import {
 
 /**
  * Slugify a title into a URL-safe string; used when creating an event from
- * a submission. Similar to Trumba import's slugify but simpler — we don't
- * have external_id to fall back on, so we suffix with the submission id.
+ * a submission. Suffixed with the submission id to keep slugs unique.
  */
 function slugify(title: string, submissionId: string): string {
   const base = title
