@@ -69,7 +69,7 @@ export const POST = withIngestAuth<NotifyBody>(async ({ body: rawBody }) => {
 
   const htmlParts: string[] = [];
   htmlParts.push(
-    `<p><strong>${body.total_new ?? 0}</strong> new events after dedup.</p>`,
+    `<p><strong>${body.total_new ?? 0}</strong> candidates after dedup.</p>`,
     `<p><a href="${ADMIN_BASE}/events" style="display:inline-block;background:#39375b;color:#fff;text-decoration:none;padding:12px 18px;border-radius:6px;font-weight:600;">Open calendar admin</a> ` +
       `<a href="${ADMIN_BASE}/submissions" style="display:inline-block;padding:12px;color:#39375b;font-weight:600;">Review submissions</a></p>`
   );
@@ -91,7 +91,7 @@ export const POST = withIngestAuth<NotifyBody>(async ({ body: rawBody }) => {
   if (typeof body.inserted === "number")
     summaryBits.push(`<strong>Submitted:</strong> ${body.inserted}`);
   if (body.needs_review) summaryBits.push(`needs review: ${body.needs_review}`);
-  if (body.skipped) summaryBits.push(`skipped as dup: ${body.skipped}`);
+  if (body.skipped) summaryBits.push(`filtered or duplicate: ${body.skipped}`);
   if (summaryBits.length > 0) {
     htmlParts.push(`<p>${summaryBits.join(" &middot; ")}</p>`);
   }
@@ -154,7 +154,7 @@ export const POST = withIngestAuth<NotifyBody>(async ({ body: rawBody }) => {
   const textLines: string[] = [];
   textLines.push(`MIP calendar ingest — ${status}`);
   textLines.push("");
-  textLines.push(`${body.total_new ?? 0} new events after dedup.`);
+  textLines.push(`${body.total_new ?? 0} candidates after dedup.`);
   textLines.push("", `Open calendar admin: ${ADMIN_BASE}/events`, `Review submissions: ${ADMIN_BASE}/submissions`);
   if (health.length) {
     textLines.push("", "Source health:", ...health);
@@ -168,7 +168,7 @@ export const POST = withIngestAuth<NotifyBody>(async ({ body: rawBody }) => {
     textLines.push(
       `Submitted: ${body.inserted ?? 0}` +
         (body.needs_review ? ` · needs review: ${body.needs_review}` : "") +
-        (body.skipped ? ` · skipped as dup: ${body.skipped}` : "")
+        (body.skipped ? ` · filtered or duplicate: ${body.skipped}` : "")
     );
   }
   if (collapsed > 0) {
@@ -199,7 +199,7 @@ export const POST = withIngestAuth<NotifyBody>(async ({ body: rawBody }) => {
     subject,
     bodyHtml: htmlParts.join(""),
     bodyText: textLines.join("\n"),
-    preheader: `${body.total_new ?? 0} new events after dedup`,
+    preheader: `${body.total_new ?? 0} candidates after dedup`,
   });
 
   if (!result.ok) {
