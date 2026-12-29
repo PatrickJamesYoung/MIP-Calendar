@@ -78,8 +78,15 @@ export const NAV: NavEntry[] = [
     },
   },
   {
-    kind: "link",
-    leaf: { href: "/admin/daybook", label: "Daybook" },
+    kind: "group",
+    group: {
+      label: "Daybook",
+      activePrefixes: ["/admin/daybook"],
+      items: [
+        { href: "/admin/daybook", label: "Runs", exact: true },
+        { href: "/admin/daybook/notes", label: "Special notes" },
+      ],
+    },
   },
   {
     kind: "group",

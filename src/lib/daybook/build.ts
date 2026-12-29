@@ -23,6 +23,8 @@
  *     not for the publication date.
  *   - On Fridays the daily edition skips the congressional press gallery
  *     and committee schedule and shows a one-line note instead.
+ *   - A special note an admin assigned to this date is copied in as
+ *     written and shown first. It does not count as briefing content.
  */
 
 import type { z } from "zod";
@@ -38,6 +40,7 @@ import {
   WeatherForecast,
   WhiteHouseItem,
   type DaybookEdition,
+  type SpecialNote,
   type SourceKey,
 } from "./types";
 
@@ -77,6 +80,12 @@ export type BuildInput = {
   publication_date: string;
   edition: DaybookEdition;
   sources: Partial<Record<SourceKey, SourceRecord>>;
+  /**
+   * The special note assigned to this publication date, already checked
+   * by cleanNote(). The compose route looks it up; nothing here decides
+   * whether a note applies.
+   */
+  note?: SpecialNote | null;
 };
 
 export type BuildOutput = {
@@ -323,6 +332,7 @@ export function buildComposition(input: BuildInput): BuildOutput {
     mayor: built.mayor,
     dc_council: built.dc_council,
     alert_dc: built.alert_dc,
+    note: input.note ?? null,
   });
 
   return { composition, sections };

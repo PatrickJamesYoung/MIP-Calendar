@@ -7,7 +7,8 @@
  *
  * Layout: the MIP card design. A light gray page, one white card per
  * section with a chartreuse rule under an uppercase Montserrat heading,
- * a blue time column, and a black footer. There is no header block;
+ * a blue time column, and a black footer. A special note for the day, if
+ * an admin wrote one, sits above the first section. There is no header block;
  * Buttondown supplies the publication header. Email clients are strict,
  * so this is tables with inline styles only, and every colored cell
  * sets both `bgcolor` and `background-color`.
@@ -16,7 +17,7 @@
  * and produces a compact structure suitable for a Notion block payload.
  */
 
-import type { DaybookComposition, DaybookEdition, WeatherForecast } from "./types";
+import type { DaybookComposition, DaybookEdition, SpecialNote, WeatherForecast } from "./types";
 
 const ESC: Record<string, string> = {
   "&": "&amp;",
@@ -254,6 +255,87 @@ function renderRows(rows: Row[], edition: DaybookEdition, dailyBand?: BandLabel)
   return `<tr><td ${cardCell("padding:6px 20px 2px")}><table ${TABLE}>${lines.join("")}</table></td></tr>`;
 }
 
+/**
+ * Inline formatting for a special note: [text](https://...) links,
+ * **bold**, and bare web addresses. Everything else is escaped, so a
+ * note can never inject markup.
+ */
+const NOTE_INLINE =
+  /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)|\*\*([^*\n]+)\*\*|(https?:\/\/[^\s<>"']+)/gi;
+
+function noteInline(text: string, inBold = false): string {
+  const link = (href: string, label: string) =>
+    `<a href="${esc(href)}" style="${LINK_STYLE};font-weight:bold">${esc(label)}</a>`;
+  let out = "";
+  let last = 0;
+  for (const m of text.matchAll(NOTE_INLINE)) {
+    const at = m.index ?? 0;
+    out += esc(text.slice(last, at));
+    if (m[1] !== undefined) {
+      out += link(m[2], m[1]);
+    } else if (m[3] !== undefined) {
+      out += inBold ? esc(m[0]) : `<strong>${noteInline(m[3], true)}</strong>`;
+    } else {
+      // A bare address: keep sentence punctuation out of the link.
+      const tail = m[4].match(/[.,;:!?)\]]+$/)?.[0] ?? "";
+      const url = tail ? m[4].slice(0, -tail.length) : m[4];
+      out += link(url, url) + esc(tail);
+    }
+    last = at + m[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+
+/**
+ * The special note card. It sits above every section, with a blue edge
+ * so it reads as a message rather than a listing. Exported so
+ * validation.ts can confirm this exact block is in the email.
+ */
+export function renderNoteBlock(note: SpecialNote): string {
+  const paragraphs = note.body
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .split(/\n{2,}/)
+    .map((p) => p.split("\n").map((line) => noteInline(line.trim())).join("<br>"));
+  const body = paragraphs
+    .map((p, i) => `<div style="margin:${i === 0 ? "0" : "12px 0 0"}">${p}</div>`)
+    .join("");
+  const headline = note.headline
+    ? `<div style="font-family:${HEAD_FONT};font-weight:700;font-size:18px;line-height:1.3;color:${BRAND.ink};margin:0 0 8px">${esc(note.headline)}</div>`
+    : "";
+  const button = note.button_label && note.button_url
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px"><tr>` +
+      `<td bgcolor="${BRAND.blue}" style="background-color:${BRAND.blue};border-radius:4px">` +
+      `<a href="${esc(note.button_url)}" style="display:inline-block;padding:10px 20px;font-family:${BODY_FONT};font-size:14px;line-height:1.3;font-weight:bold;color:#ffffff;text-decoration:none">${esc(note.button_label)}</a>` +
+      `</td></tr></table>`
+    : "";
+  return (
+    `<table ${TABLE}>` +
+    `<tr><td ${cardCell(`border-left:4px solid ${BRAND.blue};padding:16px 20px 18px;font-family:${BODY_FONT};font-size:15px;line-height:1.55;color:${BRAND.ink}`)}>` +
+    `${headline}${body}${button}</td></tr>` +
+    `<tr><td height="12" style="height:12px;font-size:0;line-height:0">&nbsp;</td></tr>` +
+    `</table>`
+  );
+}
+
+/** The page shell every email (and the admin form's note preview) sits in. */
+function shell(inner: string): string {
+  return (
+    `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width, initial-scale=1">${FONT_LINK}</head>` +
+    `<body style="margin:0;padding:0;background-color:${BRAND.page}">` +
+    `<table ${TABLE} bgcolor="${BRAND.page}" style="background-color:${BRAND.page}"><tr><td align="center" style="padding:20px 10px">` +
+    `<table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px"><tr><td align="left">` +
+    inner +
+    `</td></tr></table></td></tr></table></body></html>`
+  );
+}
+
+/** Just the note card on the email's page background, for the admin form. */
+export function renderNotePreviewHtml(note: SpecialNote): string {
+  return shell(renderNoteBlock(note));
+}
+
 const CHAMBER_PILL: Record<"house" | "senate" | "joint", string> = {
   house: BRAND.footer,
   senate: BRAND.blue,
@@ -266,6 +348,9 @@ export function renderEmailHtml(comp: DaybookComposition): string {
   /** A free-form display time if the source gave one, else the clock time. */
   const shownTime = (time: string | null | undefined, start: string | null | undefined) =>
     time || timeLabel(start);
+
+  // A special note for this date leads everything, weather included.
+  if (comp.note) parts.push(renderNoteBlock(comp.note));
 
   if (comp.intro) {
     parts.push(
@@ -382,16 +467,7 @@ export function renderEmailHtml(comp: DaybookComposition): string {
     `<div style="font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:${BRAND.footerMeta};margin-top:4px">Movement Infrastructure Project</div>` +
     `</td></tr></table>`;
 
-  return (
-    `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1">${FONT_LINK}</head>` +
-    `<body style="margin:0;padding:0;background-color:${BRAND.page}">` +
-    `<table ${TABLE} bgcolor="${BRAND.page}" style="background-color:${BRAND.page}"><tr><td align="center" style="padding:20px 10px">` +
-    `<table role="presentation" width="620" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:620px"><tr><td align="left">` +
-    parts.filter(Boolean).join("") +
-    footer +
-    `</td></tr></table></td></tr></table></body></html>`
-  );
+  return shell(parts.filter(Boolean).join("") + footer);
 }
 
 function chamberLabel(chamber: "house" | "senate" | "joint"): string {

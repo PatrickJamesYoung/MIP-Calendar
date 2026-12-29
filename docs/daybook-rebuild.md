@@ -174,9 +174,43 @@ Current checks:
 - No section is partially carried over (it is whole or absent), and the
   section report matches the draft.
 - Sections left out for errors are listed (informational; does not block).
+- Special note: if one is assigned to the date it is in the email, whole
+  and above the first section. A note that exists but could not be read
+  or fails its checks blocks the run. The placeholder scan above skips
+  the note's own text, since that is a person's writing ("todo" is also
+  a Spanish word).
 
 Add checks liberally; false positives (blocked sends) are cheap, false
 negatives (bad drafts sent) are the failure mode we are engineering out.
+
+## Special notes
+
+An admin can put a message at the very top of one day's update: a
+comment, a highlighted event, a fundraising pitch.
+
+- Where: admin, Daybook, Special notes (`/admin/daybook/notes`). Pick a
+  date, write an optional headline and a message, and optionally add a
+  button (text plus link). The form shows the note as it will look.
+- Storage: `daybook_notes` (migration 0302), one row per
+  `publication_date` (UNIQUE). RLS is on with no policies; only the
+  service-role client reads or writes it.
+- How it gets into the email: `/api/daybook/compose` looks up the row
+  whose `publication_date` equals the run's, and nothing else. That is
+  what keeps a note to its own day: no other run can pick it up, so it
+  cannot repeat. A weekday note goes on the Daybook, a Sunday note on the
+  Weekly Planner; Saturdays are refused because nothing is published.
+- Formatting: plain text. Blank line for a new paragraph, `**bold**`,
+  `[text](https://...)` links, and bare web addresses are linked.
+  Everything else is escaped (`renderNoteBlock` in `render.ts`).
+- Once that date's update has been sent, its note is locked as a record:
+  it cannot be changed, moved or deleted. A note cannot be added to a
+  date that has already gone out, or to a past date.
+- The note does not count as briefing content. A day with a note and no
+  events is still held by the `has_content` check.
+- The notes page shows what happened to each one: Scheduled, Sent, "Update
+  went out without it", or "Not sent: no update went out that day".
+- Rules live in `src/lib/daybook/note.ts` and `note-admin.ts`; tests in
+  `tests/daybook-note.test.ts`.
 
 ## User-preference honoring
 
@@ -219,8 +253,10 @@ removed LLM composer and are no longer read by the Daybook.
 `render.ts` outputs the MIP card layout: a light gray page, one white
 card per section with a chartreuse (`#C5E629`) rule under an uppercase
 Montserrat heading, a blue (`#1663a2`) time column, chamber pills on
-committee meetings (black House, blue Senate), and a black footer. There
-is no header block; Buttondown supplies its own.
+committee meetings (black House, blue Senate), and a black footer. A
+special note, when there is one, is a white card with a blue left edge
+above the first section. There is no header block; Buttondown supplies
+its own.
 
 - Tables and inline styles only. Every colored cell sets both `bgcolor`
   and `background-color`; no CSS backgrounds on `div`/`p`/`span`.
