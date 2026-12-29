@@ -20,6 +20,7 @@ export interface RunnerEvent {
   date: string; // "M/D/YYYY"
   time?: string; // "H:MM AM" (empty allowed)
   end_time?: string;
+  end_date?: string;
   location?: string;
   host?: string;
   rsvp_link?: string;
@@ -203,7 +204,7 @@ export function normalizeRunnerEvent(
   let ends_at: string | null = null;
   if (ev.end_time && ev.end_time.trim()) {
     try {
-      ends_at = localDateTimeToUtcIso(ev.date, ev.end_time).iso;
+      ends_at = localDateTimeToUtcIso(ev.end_date || ev.date, ev.end_time).iso;
     } catch {
       ends_at = null;
     }

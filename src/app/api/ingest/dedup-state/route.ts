@@ -77,7 +77,7 @@ export const GET = withIngestAuth(async () => {
   const { data: subs, error: subsErr } = await supabase
     .from("submissions")
     .select("event_payload, source_name, source_external_id, status")
-    .in("status", ["pending", "approved", "needs_edit"])
+    .in("status", ["pending", "approved", "needs_edit", "rejected"])
     .gte("created_at", sixtyDaysAgo)
     .limit(10000);
   if (subsErr) {
@@ -129,9 +129,14 @@ export const GET = withIngestAuth(async () => {
     pushForAllSources((e.title as string) ?? "", date, time);
   }
 
+  const excluded: string[][] = [];
   for (const s of subs ?? []) {
     const payload = (s.event_payload as { title?: string; starts_at?: string } | null) ?? {};
     const { date, time } = toEtDateAndTime(payload.starts_at ?? null);
+    if (s.source_name === "Mobilize" || s.source_name === "PopVille") {
+      excluded.push([s.source_name, (s.source_external_id ?? "").split("|")[0], date, time]);
+    }
+    if (s.status === "rejected") continue;
     pushForAllSources(payload.title ?? "", date, time);
   }
 
@@ -152,7 +157,7 @@ export const GET = withIngestAuth(async () => {
   // "Freedom Dreaming Session 1" (Grassroots) vs. "Free DC Freedom Dreaming
   // Session 1" (existing DB row) get caught.
   return Response.json(
-    { rows, count: rows.length, fetched_at: nowIso },
+    { rows, excluded, count: rows.length, fetched_at: nowIso },
     { status: 200 }
   );
 });

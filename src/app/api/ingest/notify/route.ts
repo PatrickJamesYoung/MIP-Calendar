@@ -38,6 +38,7 @@ interface CrossSourceEntry {
 }
 
 interface NotifyBody {
+  health?: Record<string, { status: string; found: number; submitted: number | null; last: string }>;
   subject_suffix?: string;
   status?: string;
   run_id?: string;
@@ -73,7 +74,12 @@ export const POST = withIngestAuth<NotifyBody>(async ({ body: rawBody }) => {
       `<a href="${ADMIN_BASE}/submissions" style="display:inline-block;padding:12px;color:#39375b;font-weight:600;">Review submissions</a></p>`
   );
 
-  if (bySourceEntries.length > 0) {
+  const health = Object.entries(body.health ?? {}).map(([src, info]) =>
+    `${src}: ${info.status} · ${info.found} found · ${info.submitted ?? "not"} submitted · last successful retrieval: ${info.last}`
+  );
+  if (health.length) {
+    htmlParts.push("<h3>Source health</h3><ul>", ...health.map(line => `<li>${escapeHtml(line)}</li>`), "</ul>");
+  } else if (bySourceEntries.length > 0) {
     htmlParts.push("<p><strong>By source:</strong></p><ul>");
     for (const [src, n] of bySourceEntries) {
       htmlParts.push(`<li>${escapeHtml(src)}: ${n}</li>`);
@@ -150,7 +156,9 @@ export const POST = withIngestAuth<NotifyBody>(async ({ body: rawBody }) => {
   textLines.push("");
   textLines.push(`${body.total_new ?? 0} new events after dedup.`);
   textLines.push("", `Open calendar admin: ${ADMIN_BASE}/events`, `Review submissions: ${ADMIN_BASE}/submissions`);
-  if (bySourceEntries.length > 0) {
+  if (health.length) {
+    textLines.push("", "Source health:", ...health);
+  } else if (bySourceEntries.length > 0) {
     textLines.push("");
     textLines.push("By source:");
     for (const [src, n] of bySourceEntries) textLines.push(`  ${src}: ${n}`);

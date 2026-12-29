@@ -36,6 +36,12 @@ jobs:
       - name: Install Python deps
         run: pip install -r ingest/requirements.txt
 
+      - uses: actions/cache@v4
+        with:
+          path: .ingest-cache
+          key: dc-feeds-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dc-feeds-v1-
+
       - name: Prepare RUN_DIR
         id: prep
         run: |
@@ -54,7 +60,7 @@ jobs:
       - name: Run classifier (runner.py)
         env:
           RUN_DIR: ${{ env.RUN_DIR }}
-        run: python ingest/vendor/runner.py
+        run: python ingest/source_runner.py
 
       - name: LLM classify (PopVille + Busboys)
         env:

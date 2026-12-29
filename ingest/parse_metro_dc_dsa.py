@@ -87,6 +87,12 @@ def _parse_one(html: str, url: str) -> dict | None:
     Returns None if the event is missing a start date, is virtual-only
     with no location, or fails to parse.
     """
+    # Action Network also renders virtual dates in a localized title
+    # attribute. The visible numeric string says UTC even for ET wall time.
+    html = re.sub(
+        r'<span[^>]*data-timezone-abbreviations-target="datetime"[^>]*title="'
+        r'([^"]+?) &bull; ([0-9:]+ [AP]M) &bull; Eastern [^"]*"[^>]*>[^<]*</span>',
+        r'\1<span>&bull;</span>\2', html, flags=re.I)
     tmatch = _TITLE_RE.search(html)
     smatch = _START_RE.search(html)
     if not (tmatch and smatch):

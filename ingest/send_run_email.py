@@ -71,7 +71,17 @@ def main() -> int:
     if needs_review:
         subject_suffix += f" \u00b7 {needs_review} to review"
 
+    health = _load_json(run_dir / "source_health.json") or {}
+    for source, info in health.items():
+        counts = post_response.get("by_source", {}).get(source, {})
+        info["submitted"] = counts.get("submitted", 0) if inserted is not None else None
+        if counts.get("errors"):
+            info["status"] = "Partial: submission errors"
+    warnings = sum(info["status"] != "OK" for info in health.values())
+    if warnings:
+        subject_suffix += f" · {warnings} source warnings"
     body = {
+        "health": health,
         "subject_suffix": subject_suffix,
         "status": os.environ.get("JOB_STATUS") or "completed",
         "run_id": os.environ.get("RUN_ID") or "",

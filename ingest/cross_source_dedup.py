@@ -196,6 +196,10 @@ def dedupe(events: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dic
             buckets[(f"__nokey_{id(ev)}", "")] = ev
             continue
         existing = buckets.get(key)
+        if (existing and ev["source"] == existing["source"] == "Mobilize"
+                and ev.get("time") != existing.get("time")):
+            key = (key[0] + "@" + ev.get("time", ""), key[1])
+            existing = buckets.get(key)
         if existing is None:
             buckets[key] = ev
         else:
@@ -265,6 +269,8 @@ def dedupe(events: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], list[dic
                 seen_pairs.add(pair)
                 if a["source"] == b["source"]:
                     continue  # same source dupes are runner's problem
+                if (a.get("recurring") or b.get("recurring")) and a["date"] != b["date"]:
+                    continue
                 ta = _normalize_title(a.get("title", ""))
                 tb = _normalize_title(b.get("title", ""))
                 if not ta or not tb:
