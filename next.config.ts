@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Share-card images read their fonts from disk at request time; make sure
+  // the font files ship with those serverless functions.
+  outputFileTracingIncludes: {
+    "/e/[slug]/og.png": ["./src/app/og/fonts/*.ttf"],
+    "/og/[card]": ["./src/app/og/fonts/*.ttf"],
+  },
   experimental: {
     serverActions: {
       // Allow up to 6 MB uploads (5 MB image + form overhead) to support

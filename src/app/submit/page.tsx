@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SubmitForm } from "./submit-form";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Submit an Event — MIP Movement Calendar",
+  description:
+    "Share an action, rally, training, or community event in the Washington, DC area for the Movement Infrastructure Project's Movement Calendar.",
+  alternates: { canonical: "/submit" },
+};
 
 export default async function SubmitPage() {
   const supabase = await createClient();

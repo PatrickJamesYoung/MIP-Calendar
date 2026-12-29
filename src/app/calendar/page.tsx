@@ -1,17 +1,41 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarPlus, PenLine } from "lucide-react";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CalendarShell } from "@/components/calendar-shell";
 import { createClient } from "@/lib/supabase/server";
+import { siteJsonLd } from "@/lib/seo/event";
+import { SITE_NAME, jsonLdScript } from "@/lib/seo/site";
 import type { CalendarEvent, OverlayCalendar } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Movement Calendar — Movement Infrastructure Project",
-  description:
-    "A resource for our community, to help people find ways to plug into actions and events, support organizers in getting the word out, and compile important dates in our political and economic landscape.",
+const DESCRIPTION =
+  "Actions, rallies, trainings, and community events in Washington, DC, alongside the Congressional schedule, Supreme Court argument calendar, and other key political dates. Compiled by the Movement Infrastructure Project.";
+
+export const metadata: Metadata = {
+  title: "Movement Calendar: DC Actions and Events — Movement Infrastructure Project",
+  description: DESCRIPTION,
+  alternates: {
+    // View and date query strings are the same page; credit them to /calendar.
+    canonical: "/calendar",
+    types: { "text/calendar": "/calendar.ics" },
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: "MIP Movement Calendar",
+    description: DESCRIPTION,
+    url: "/calendar",
+    images: [{ url: "/og/calendar.png", width: 1200, height: 630, alt: "MIP Movement Calendar" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MIP Movement Calendar",
+    description: DESCRIPTION,
+    images: ["/og/calendar.png"],
+  },
 };
 
 export default async function CalendarPage() {
@@ -41,11 +65,20 @@ export default async function CalendarPage() {
   if (overlaysError) console.error("[calendar] overlays fetch failed:", overlaysError);
   if (eventsError) console.error("[calendar] events fetch failed:", eventsError);
 
-  const displayEvents = (events ?? []) as CalendarEvent[];
+  // The calendar views never show descriptions, so leave them out of the data
+  // sent to the browser; they only add weight to an already large page.
+  const displayEvents = ((events ?? []) as CalendarEvent[]).map((e) => ({
+    ...e,
+    description: null,
+  }));
   const displayOverlays = (overlays ?? []) as OverlayCalendar[];
 
   return (
     <div className="min-h-screen flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd()) }}
+      />
       <MipSiteHeader />
 
       {/* Intro copy — mirrors the intro on movementinfrastructureproject.org/calendar */}
@@ -92,6 +125,25 @@ export default async function CalendarPage() {
               add it below
             </Link>
             !
+          </p>
+          <p>
+            Looking for a specific schedule? See the{" "}
+            <Link
+              href="/congressional-schedule"
+              className="underline hover:text-mip-purple"
+              style={{ color: "var(--color-mip-purple)" }}
+            >
+              Congressional schedule
+            </Link>{" "}
+            or the{" "}
+            <Link
+              href="/supreme-court"
+              className="underline hover:text-mip-purple"
+              style={{ color: "var(--color-mip-purple)" }}
+            >
+              Supreme Court argument calendar
+            </Link>
+            .
           </p>
         </div>
       </section>

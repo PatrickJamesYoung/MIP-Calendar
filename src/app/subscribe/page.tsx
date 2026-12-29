@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SubscribePanel } from "./subscribe-panel";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Subscribe to the Movement Calendar — Movement Infrastructure Project",
+  description:
+    "Add DC actions and events, the Congressional schedule, and Supreme Court dates to Google Calendar, Apple Calendar, or Outlook with a feed that stays in sync.",
+  alternates: { canonical: "/subscribe" },
+};
 
 export default async function SubscribePage() {
   const supabase = await createClient();

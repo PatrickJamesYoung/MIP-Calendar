@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -24,6 +26,15 @@ import type {
   EventType,
 } from "@/lib/types";
 import { prepareDescription } from "@/lib/event-description";
+import {
+  eventBreadcrumbJsonLd,
+  eventJsonLd,
+  eventMetaDescription,
+  eventOgImagePath,
+  eventPageTitle,
+  isIndexableEvent,
+} from "@/lib/seo/event";
+import { OVERLAY_LANDING_PAGES, SITE_NAME, jsonLdScript } from "@/lib/seo/site";
 import { TrackView } from "./track-view";
 
 export const dynamic = "force-dynamic";
@@ -32,18 +43,60 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export default async function EventDetailPage({ params }: Props) {
-  const { slug } = await params;
+// Shared by generateMetadata and the page so each request reads the event once.
+const getEvent = cache(async (slug: string): Promise<CalendarEvent | null> => {
   const supabase = await createClient();
-
-  const { data: event } = await supabase
+  const { data } = await supabase
     .from("events")
     .select("*, overlay_calendar:overlay_calendars(*), event_type:event_types(*)")
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle();
+  return data as CalendarEvent | null;
+});
 
-  const resolved = event as CalendarEvent | null;
+/**
+ * Per-event title, description, canonical URL, and share preview, so each
+ * event is distinguishable in search results and link previews.
+ */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const event = await getEvent(slug);
+  if (!event) return { title: `Event not found | ${SITE_NAME}`, robots: { index: false } };
+
+  const title = eventPageTitle(event);
+  const description = eventMetaDescription(event);
+  const path = `/e/${event.slug}`;
+  const image = { url: eventOgImagePath(event.slug), width: 1200, height: 630, alt: event.title };
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: path,
+      types: { "text/calendar": `${path}/ics` },
+    },
+    robots: isIndexableEvent(event) ? undefined : { index: false, follow: true },
+    openGraph: {
+      type: "article",
+      siteName: SITE_NAME,
+      title: event.title,
+      description,
+      url: path,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: event.title,
+      description,
+      images: [image.url],
+    },
+  };
+}
+
+export default async function EventDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const resolved = await getEvent(slug);
 
   if (!resolved) notFound();
 
@@ -80,10 +133,21 @@ export default async function EventDetailPage({ params }: Props) {
   });
 
   const overlayColor = overlay?.color ?? "var(--color-mip-purple)";
+  const overlayLanding = overlay ? OVERLAY_LANDING_PAGES[overlay.slug] : undefined;
+  const structuredData = [eventJsonLd(resolved), eventBreadcrumbJsonLd(resolved)].filter(
+    (d) => d !== null
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <TrackView slug={event.slug} />
+      {structuredData.map((data, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(data) }}
+        />
+      ))}
+      <TrackView slug={resolved.slug} />
       <SiteHeader />
 
       <main className="flex-1">
@@ -98,13 +162,23 @@ export default async function EventDetailPage({ params }: Props) {
             className="mx-auto w-full px-6 pt-6 pb-8"
             style={{ maxWidth: "var(--max-width-content)" }}
           >
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 text-xs text-mip-gray-500 hover:text-mip-purple mb-6"
+            <nav
+              aria-label="Breadcrumb"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mip-gray-500 mb-6"
             >
-              <ArrowLeft className="w-3 h-3" />
-              Back to calendar
-            </Link>
+              <Link
+                href="/calendar"
+                className="inline-flex items-center gap-1 hover:text-mip-purple"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                Back to calendar
+              </Link>
+              {overlayLanding && (
+                <Link href={overlayLanding.path} className="hover:text-mip-purple underline">
+                  {overlayLanding.label}
+                </Link>
+              )}
+            </nav>
 
             <div className="grid md:grid-cols-[1fr_360px] gap-8 items-start">
               {/* Left: title, chips, meta */}

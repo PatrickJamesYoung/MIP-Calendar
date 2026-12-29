@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import localFont from "next/font/local";
 import { PrivacySafeAnalytics } from "@/components/privacy-safe-analytics";
 import { NavigationProgress } from "@/components/navigation-progress";
+import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
 // Fonts are bundled (SIL Open Font License, latin subset, variable weight)
@@ -23,6 +24,9 @@ const workSans = localFont({
 });
 
 export const metadata: Metadata = {
+  // Resolves relative canonical and share-image URLs against the public host,
+  // including on preview and *.vercel.app copies of the site.
+  metadataBase: new URL(SITE_URL),
   referrer: "no-referrer",
   title: "Movement Calendar — Movement Infrastructure Project",
   description:
@@ -31,6 +35,8 @@ export const metadata: Metadata = {
     title: "MIP Movement Calendar",
     description: "Grassroots actions and events, Congressional & SCOTUS schedules, and major political timelines.",
     type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
   },
 };
 

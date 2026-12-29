@@ -12,7 +12,7 @@ export function SiteHeader() {
       >
         {/* Wordmark */}
         <Link
-          href="/"
+          href="/calendar"
           className="flex items-center gap-2 shrink-0"
           aria-label="MIP Movement Calendar home"
         >
