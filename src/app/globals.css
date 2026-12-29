@@ -582,3 +582,13 @@ textarea.mip-input {
     width: 60%;
   }
 }
+
+/* ============================================
+   Public Daybook page (/daybook)
+   The edition is the stored email HTML. The base reset removes link
+   underlines, which the email relies on; links that set their own
+   text-decoration inline keep it.
+   ============================================ */
+.daybook-edition a {
+  text-decoration: underline;
+}
