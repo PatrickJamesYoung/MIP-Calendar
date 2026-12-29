@@ -1,138 +1,170 @@
 /**
- * POST /api/daybook/send
+ * /api/daybook/send
  *
- * Final step. Refuses to send unless:
- *   - The run's status is 'rendered' (validation passed)
- *   - The daybook_sends UNIQUE constraint accepts the insert
- *
- * Order of operations is critical: we INSERT into daybook_sends FIRST
- * (grabbing the UNIQUE slot) and only then call Buttondown. If Buttondown
- * fails, we mark the send row with a null buttondown_email_id and mark
- * the run failed; a manual replay of the same (date, edition) is blocked
- * by the UNIQUE constraint and must be released explicitly.
- *
- * This ordering makes duplicate sends impossible even under race.
+ * POST  Final step. Sends a rendered, validated run through Buttondown,
+ *       at most once per (publication_date, edition). The decision logic
+ *       and its rules live in `src/lib/daybook/send.ts`.
+ * GET   ?run_id=…  Read-only report of what a send would do right now.
+ *       Changes nothing and sends nothing.
  */
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkBearer } from "@/lib/daybook/auth";
+import { buildSubject } from "@/lib/daybook/build";
+import { buttondownClient } from "@/lib/daybook/buttondown";
+import { sendPreflight, sendRun, type Claim, type SendStore } from "@/lib/daybook/send";
+import type { DaybookEdition } from "@/lib/daybook/types";
+
+export const maxDuration = 60;
 
 const Body = z.object({ run_id: z.string().uuid() });
+const CLAIM_COLUMNS = "id, run_id, buttondown_email_id, archive_url, sent_at";
+
+type ClaimRow = { id: string; run_id: string; buttondown_email_id: string | null; archive_url: string | null; sent_at: string };
+const toClaim = (r: ClaimRow): Claim => ({
+  id: r.id,
+  run_id: r.run_id,
+  buttondown_email_id: r.buttondown_email_id,
+  archive_url: r.archive_url,
+  claimed_at: r.sent_at,
+});
+
+/** Every method throws on a database error, so a failure is never read as "no row". */
+function supabaseStore(): SendStore {
+  const supabase = createAdminClient();
+  const fail = (what: string, message: string): never => {
+    throw new Error(`${what}: ${message}`);
+  };
+
+  return {
+    async getRun(run_id) {
+      const { data, error } = await supabase
+        .from("daybook_runs")
+        .select("id, publication_date, edition, status")
+        .eq("id", run_id)
+        .maybeSingle();
+      if (error) fail("getRun", error.message);
+      return data;
+    },
+
+    async getDraft(run_id) {
+      const { data, error } = await supabase
+        .from("daybook_drafts")
+        .select("rendered_html, subject, validation_report")
+        .eq("run_id", run_id)
+        .maybeSingle();
+      if (error) fail("getDraft", error.message);
+      if (!data) return null;
+      return {
+        subject: data.subject,
+        rendered_html: data.rendered_html,
+        passed: (data.validation_report as { passed?: boolean } | null)?.passed === true,
+      };
+    },
+
+    async claim(run) {
+      const { data, error } = await supabase
+        .from("daybook_sends")
+        .insert({ run_id: run.id, publication_date: run.publication_date, edition: run.edition })
+        .select(CLAIM_COLUMNS)
+        .single();
+      // Unique violation: a claim already exists for this date and edition.
+      if (error?.code === "23505") return null;
+      if (error || !data) fail("claim", error?.message ?? "no row returned");
+      return toClaim(data as ClaimRow);
+    },
+
+    async getClaim(publication_date, edition) {
+      const { data, error } = await supabase
+        .from("daybook_sends")
+        .select(CLAIM_COLUMNS)
+        .eq("publication_date", publication_date)
+        .eq("edition", edition)
+        .maybeSingle();
+      if (error) fail("getClaim", error.message);
+      return data ? toClaim(data as ClaimRow) : null;
+    },
+
+    async takeOver(claim, run_id, claimedBefore) {
+      // Setting sent_at to now makes the same update fail for anyone else.
+      const { data, error } = await supabase
+        .from("daybook_sends")
+        .update({ run_id, sent_at: new Date().toISOString() })
+        .eq("id", claim.id)
+        .eq("run_id", claim.run_id)
+        .lt("sent_at", claimedBefore)
+        .is("buttondown_email_id", null)
+        .select("id");
+      if (error) fail("takeOver", error.message);
+      return (data ?? []).length === 1;
+    },
+
+    async release(claim_id) {
+      const { error } = await supabase
+        .from("daybook_sends")
+        .delete()
+        .eq("id", claim_id)
+        .is("buttondown_email_id", null);
+      if (error) fail("release", error.message);
+    },
+
+    async recordEmail(claim_id, email) {
+      const { data, error } = await supabase
+        .from("daybook_sends")
+        .update({ buttondown_email_id: email.id, archive_url: email.absolute_url })
+        .eq("id", claim_id)
+        .select("id");
+      if (error) fail("recordEmail", error.message);
+      if ((data ?? []).length !== 1) fail("recordEmail", "claim row not found");
+    },
+
+    async markRun(run_id, status, error_text) {
+      const { error } = await supabase
+        .from("daybook_runs")
+        .update({ status, error: error_text, finished_at: new Date().toISOString() })
+        .eq("id", run_id);
+      if (error) fail("markRun", error.message);
+    },
+  };
+}
 
 export async function POST(req: Request) {
   const guard = checkBearer(req);
   if (guard) return guard;
 
-  const { run_id } = Body.parse(await req.json());
-  const supabase = createAdminClient();
-
-  const { data: run } = await supabase
-    .from("daybook_runs")
-    .select("id, publication_date, edition, status")
-    .eq("id", run_id)
-    .single();
-  if (!run) return NextResponse.json({ error: "run_not_found" }, { status: 404 });
-  if (run.status !== "rendered") {
-    return NextResponse.json({ error: "not_rendered", status: run.status }, { status: 409 });
-  }
-
-  const { data: draft } = await supabase
-    .from("daybook_drafts")
-    .select("rendered_html, subject, validation_report")
-    .eq("run_id", run_id)
-    .single();
-  if (!draft) return NextResponse.json({ error: "draft_missing" }, { status: 404 });
-
-  const report = draft.validation_report as { passed: boolean };
-  if (!report?.passed) {
-    return NextResponse.json({ error: "validation_not_passed" }, { status: 409 });
-  }
-
-  // Grab the UNIQUE slot BEFORE calling Buttondown. This is the safety.
-  const { data: sendRow, error: sendErr } = await supabase
-    .from("daybook_sends")
-    .insert({
-      run_id,
-      publication_date: run.publication_date,
-      edition: run.edition,
-    })
-    .select("id")
-    .single();
-  if (sendErr) {
-    // Unique violation = someone already sent for this (date, edition).
-    if ((sendErr as { code?: string }).code === "23505") {
-      return NextResponse.json({ error: "already_sent" }, { status: 409 });
-    }
-    return NextResponse.json({ error: "db_error", detail: sendErr.message }, { status: 500 });
-  }
-
-  // Buttondown send.
-  const btResp = await postToButtondown({
-    subject: draft.subject,
-    html: draft.rendered_html,
-  });
-  if (!btResp.ok) {
-    await supabase
-      .from("daybook_runs")
-      .update({
-        status: "failed",
-        error: `buttondown_send_failed:${btResp.error}`,
-        finished_at: new Date().toISOString(),
-      })
-      .eq("id", run_id);
-    return NextResponse.json({ error: "buttondown_failed", detail: btResp.error }, { status: 502 });
-  }
-
-  await supabase
-    .from("daybook_sends")
-    .update({
-      buttondown_email_id: btResp.email_id,
-      archive_url: btResp.archive_url,
-    })
-    .eq("id", sendRow.id);
-
-  await supabase
-    .from("daybook_runs")
-    .update({ status: "sent" })
-    .eq("id", run_id);
-
-  return NextResponse.json({ ok: true, archive_url: btResp.archive_url });
-}
-
-async function postToButtondown(args: { subject: string; html: string }): Promise<
-  | { ok: true; email_id: string; archive_url: string }
-  | { ok: false; error: string }
-> {
-  const key = process.env.BUTTONDOWN_API_KEY;
-  if (!key) return { ok: false, error: "missing_BUTTONDOWN_API_KEY" };
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
 
   try {
-    const r = await fetch("https://api.buttondown.email/v1/emails", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Token ${key}`,
-        // Buttondown requires this acknowledgement before an API key may
-        // create emails with status 'about_to_send' (i.e. real sends).
-        "X-Buttondown-Live-Dangerously": "true",
-      },
-      body: JSON.stringify({
-        subject: args.subject,
-        body: args.html,
-        email_type: "public",
-        status: "about_to_send",
-      }),
-    });
-    if (!r.ok) {
-      const text = await r.text();
-      return { ok: false, error: `${r.status}:${text.slice(0, 400)}` };
-    }
-    const j = (await r.json()) as { id?: string; absolute_url?: string };
-    if (!j.id) return { ok: false, error: "buttondown_missing_id" };
-    return { ok: true, email_id: j.id, archive_url: j.absolute_url ?? "" };
+    const res = await sendRun(parsed.data.run_id, supabaseStore(), buttondownClient());
+    return NextResponse.json(res.body, { status: res.status });
   } catch (e) {
-    return { ok: false, error: (e as Error).message };
+    // A database write failed part-way. Any claim is left in place, so the
+    // next attempt checks Buttondown before it can send.
+    console.error("[daybook/send]", e);
+    return NextResponse.json({ error: "db_error", detail: (e as Error).message }, { status: 500 });
+  }
+}
+
+export async function GET(req: Request) {
+  const guard = checkBearer(req);
+  if (guard) return guard;
+
+  const parsed = Body.safeParse({ run_id: new URL(req.url).searchParams.get("run_id") });
+  if (!parsed.success) return NextResponse.json({ error: "bad_request" }, { status: 400 });
+
+  try {
+    const res = await sendPreflight(
+      parsed.data.run_id,
+      (run) => buildSubject(run.publication_date, run.edition as DaybookEdition),
+      supabaseStore(),
+      buttondownClient(),
+    );
+    return NextResponse.json(res.body, { status: res.status });
+  } catch (e) {
+    console.error("[daybook/send preflight]", e);
+    return NextResponse.json({ error: "db_error", detail: (e as Error).message }, { status: 500 });
   }
 }

@@ -55,7 +55,7 @@ export default async function DaybookRunPreview({
       .order("source_key"),
     supabase
       .from("daybook_sends")
-      .select("id, provider, provider_message_id, archive_url, sent_at")
+      .select("id, buttondown_email_id, archive_url, sent_at")
       .eq("run_id", run_id)
       .maybeSingle(),
   ]);
@@ -292,11 +292,17 @@ export default async function DaybookRunPreview({
               </h2>
               <dl className="text-xs space-y-1">
                 <div className="flex justify-between">
-                  <dt className="text-mip-gray-500">Provider</dt>
-                  <dd>{send.provider}</dd>
+                  <dt className="text-mip-gray-500">Buttondown</dt>
+                  <dd>
+                    {send.buttondown_email_id
+                      ? "Sent"
+                      : "Not confirmed. A retry checks Buttondown first."}
+                  </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-mip-gray-500">Sent at</dt>
+                  <dt className="text-mip-gray-500">
+                    {send.buttondown_email_id ? "Sent at" : "Attempted at"}
+                  </dt>
                   <dd>
                     {new Date(send.sent_at).toLocaleString("en-US", {
                       timeZone: "America/New_York",
