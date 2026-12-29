@@ -144,6 +144,19 @@ export const WeatherForecast = z.object({
 export type WeatherForecast = z.infer<typeof WeatherForecast>;
 
 /**
+ * A note an admin assigned to this publication date. Shown at the very
+ * top of the email. `body` is plain text with blank-line paragraphs,
+ * **bold**, and [text](https://...) links; render.ts turns it into HTML.
+ */
+export const SpecialNote = z.object({
+  headline: z.string().min(1).max(120).nullish(),
+  body: z.string().min(1).max(3000),
+  button_label: z.string().min(1).max(40).nullish(),
+  button_url: z.string().url().nullish(),
+});
+export type SpecialNote = z.infer<typeof SpecialNote>;
+
+/**
  * The full composed briefing. Empty arrays are allowed and mean "section
  * omitted" — the renderer drops empty sections per Patrick's preference
  * (no "N/A" filler in Notion or email).
@@ -168,6 +181,9 @@ export const DaybookComposition = z.object({
   // counted and checked like every other section. Rendered in the email;
   // renderForNotion() leaves it out.
   weather: z.array(WeatherForecast).max(1).default([]),
+  // The special note for this date, if an admin wrote one. Absent on
+  // drafts composed before 2026-12-29.
+  note: SpecialNote.nullish(),
 });
 export type DaybookComposition = z.infer<typeof DaybookComposition>;
 

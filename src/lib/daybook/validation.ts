@@ -11,6 +11,8 @@
 
 import type { DaybookComposition } from "./types";
 import type { SectionCount } from "./build";
+import { renderNoteBlock } from "./render";
+import { noteLabel } from "./note";
 
 export type ValidationCheck = {
   name: string;
@@ -45,9 +47,23 @@ export function validateDraft(args: {
   archiveUrlResolves: boolean;      // caller does HEAD check before invoking
   movementCalendarSourceCount: number;
   sections?: SectionCount[];        // from buildComposition()
+  /**
+   * Set by the compose route when a special note for this date could not
+   * be read or failed its checks. The note was written for this one date
+   * and cannot go out later, so the run is held for a person instead of
+   * publishing without it.
+   */
+  noteProblem?: string;
 }): ValidationReport {
-  const { composition, html, subject, archiveUrlResolves, movementCalendarSourceCount, sections } = args;
+  const { composition, html, subject, archiveUrlResolves, movementCalendarSourceCount, sections, noteProblem } = args;
   const checks: ValidationCheck[] = [];
+
+  // A special note is a person's own words. The leaked-placeholder scan
+  // below looks for machine leftovers ("undefined", "TODO"), and "todo"
+  // is also an ordinary Spanish word, so the note's block is left out of
+  // that scan. The note has its own check (12).
+  const noteBlock = composition.note ? renderNoteBlock(composition.note) : "";
+  const machineHtml = noteBlock ? html.replace(noteBlock, "") : html;
 
   // 1. Subject line dated correctly and non-empty.
   checks.push({
@@ -62,7 +78,7 @@ export function validateDraft(args: {
 
   // 2. No template placeholders leaked into rendered HTML.
   for (const pat of PLACEHOLDER_PATTERNS) {
-    const m = html.match(pat);
+    const m = machineHtml.match(pat);
     checks.push({
       name: `no_placeholder_${pat.source.slice(0, 20)}`,
       ok: !m,
@@ -163,6 +179,28 @@ export function validateDraft(args: {
         ? omitted.map((s) => `${s.section} (${s.status}${s.detail ? `: ${s.detail}` : ""})`).join("; ")
         : "none",
     });
+  }
+
+  // 12. Special note. If one is assigned to this date it must be in the
+  // email, whole, above the first section. If one exists but could not
+  // be used, hold the run.
+  if (noteProblem) {
+    checks.push({ name: "special_note", ok: false, detail: noteProblem });
+  } else if (composition.note) {
+    const at = html.indexOf(noteBlock);
+    const firstSection = html.indexOf("<h2");
+    const onTop = at !== -1 && (firstSection === -1 || at < firstSection);
+    checks.push({
+      name: "special_note",
+      ok: onTop,
+      detail: onTop
+        ? `included: ${noteLabel(composition.note)}`
+        : at === -1
+          ? "a note is assigned to this date but is not in the email"
+          : "the note is in the email but not at the top",
+    });
+  } else {
+    checks.push({ name: "special_note", ok: true, detail: "none for this date" });
   }
 
   const passed = checks.every((c) => c.ok);

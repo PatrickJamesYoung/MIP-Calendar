@@ -52,6 +52,19 @@ export default async function DaybookRunsPage() {
         </span>
       </div>
 
+      <div className="mb-4 flex flex-wrap items-center gap-3 border border-mip-gray-200 rounded-md px-3 py-2 bg-mip-gray-50">
+        <span className="text-sm text-mip-gray-700">
+          Have something to say at the top of a day&apos;s update?
+        </span>
+        <Link
+          href="/admin/daybook/notes"
+          className="inline-flex items-center px-3 py-1.5 bg-mip-purple text-mip-white text-xs font-semibold hover:brightness-110"
+          style={{ borderRadius: "var(--radius-button)" }}
+        >
+          Special notes
+        </Link>
+      </div>
+
       <div className="overflow-x-auto border border-mip-gray-200 rounded-md">
         <table className="w-full text-sm">
           <thead className="bg-mip-gray-50 text-xs uppercase tracking-wide text-mip-gray-600">

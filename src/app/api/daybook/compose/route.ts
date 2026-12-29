@@ -6,6 +6,11 @@
  * (no LLM — see src/lib/daybook/build.ts), renders HTML, runs pre-send
  * validation, and stores everything in daybook_drafts.
  *
+ * If an admin assigned a special note to this publication date
+ * (daybook_notes), it is placed at the top of the email. A note that
+ * exists but cannot be read or fails its checks blocks the run rather
+ * than being dropped: it was written for this one date.
+ *
  * Does NOT send. Sending happens in /api/daybook/send after this route
  * returns run status='rendered'.
  */
@@ -23,6 +28,7 @@ import {
 import { renderEmailHtml } from "@/lib/daybook/render";
 import { validateDraft } from "@/lib/daybook/validation";
 import { buildComposition, type BuildOutput } from "@/lib/daybook/build";
+import { noteForRun } from "@/lib/daybook/note-admin";
 
 const Body = z.object({ run_id: z.string().uuid() });
 
@@ -76,6 +82,19 @@ export async function POST(req: Request) {
 
   await supabase.from("daybook_runs").update({ status: "fetched" }).eq("id", run_id);
 
+  // The special note for this date, if any. Matched on the exact
+  // publication date only, so a note can never appear on another day.
+  const noteRes = await supabase
+    .from("daybook_notes")
+    .select("headline, body, button_label, button_url")
+    .eq("publication_date", run.publication_date)
+    .maybeSingle();
+  const { note, problem: noteProblem } = noteForRun(
+    run.publication_date,
+    noteRes.data ?? null,
+    noteRes.error ? noteRes.error.message : null,
+  );
+
   // Deterministic composition: every fetched item is copied into the
   // briefing as is. Wrapped in try/catch so an unexpected payload is
   // stored on the run row instead of bubbling up as a raw 500 that leaves
@@ -86,6 +105,7 @@ export async function POST(req: Request) {
       publication_date: run.publication_date,
       edition: run.edition,
       sources: Object.fromEntries(bySource.entries()),
+      note,
     });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
@@ -111,6 +131,7 @@ export async function POST(req: Request) {
     archiveUrlResolves: archiveResolves,
     movementCalendarSourceCount: sourceCount,
     sections: built.sections,
+    noteProblem,
   });
 
   const draftUpsert = await supabase.from("daybook_drafts").upsert(
