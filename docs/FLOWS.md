@@ -18,6 +18,11 @@ test project.
 - Steps: load the page
 - Expect: heading "Movement Calendar"; "Subscribe to calendar" and "Submit an event" buttons; "Upcoming Events" with featured cards when any are featured; a day-by-day list of events
 
+## Calendar feed shows more events on request
+- Start: `/calendar` (the embedded calendar at `/embed` behaves the same)
+- Steps: scroll to the end of the day-by-day list; press "Show more events"; open an event from the newly shown days; go Back
+- Expect: the list first shows whole days holding at least 30 events, with a line such as "Showing 32 of 443 events, through Thursday, January 7." and the footer directly below; each press adds at least 30 more events without moving the page, and keyboard focus moves to the first newly shown day; Back returns to the longer list at the same place; after the last press the line reads "Showing all N events." and the button is gone; a fresh visit starts from the first batch again
+
 ## Calendar views switch
 - Start: `/calendar`
 - Steps: choose 3 Day, Week, Month, then Feed in the view switcher

@@ -1,11 +1,61 @@
 "use client";
 
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CalendarEvent } from "@/lib/types";
 import { EventCard } from "./event-card";
 import { groupByDay, dayKeyInTz } from "@/lib/utils";
+import { FEED_BATCH, feedWindow, nextFeedLimit, readFeedLimit } from "@/lib/feed-window";
 
 interface FeedViewProps {
   events: CalendarEvent[];
+}
+
+/**
+ * How many events the feed is showing, remembered on the browser's history
+ * entry for this page. Someone who presses "Show more events", opens an
+ * event, and then goes Back lands on the same list at the same place rather
+ * than on a shorter list scrolled to the wrong spot. A fresh visit starts
+ * from the first batch.
+ */
+const HISTORY_KEY = "mipFeedLimit";
+
+function readHistoryLimit(): number {
+  if (typeof window === "undefined") return FEED_BATCH;
+  try {
+    return readFeedLimit((window.history.state as Record<string, unknown> | null)?.[HISTORY_KEY]);
+  } catch {
+    return FEED_BATCH;
+  }
+}
+
+function writeHistoryLimit(limit: number) {
+  try {
+    const state = (window.history.state as Record<string, unknown> | null) ?? {};
+    if (state[HISTORY_KEY] === limit) return;
+    window.history.replaceState({ ...state, [HISTORY_KEY]: limit }, "");
+  } catch {
+    // History can be unavailable inside some embeds; the list still works.
+  }
+}
+
+function createLimitStore() {
+  let limit = readHistoryLimit();
+  const listeners = new Set<() => void>();
+  return {
+    get: () => limit,
+    getServer: () => FEED_BATCH,
+    set(next: number) {
+      limit = next;
+      writeHistoryLimit(next);
+      listeners.forEach((l) => l());
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
 }
 
 /**
@@ -14,7 +64,45 @@ interface FeedViewProps {
  * number and Montserrat for everything else.
  */
 export function FeedView({ events }: FeedViewProps) {
-  const groups = groupByDay(events);
+  const [store] = useState(createLimitStore);
+  const limit = useSyncExternalStore(store.subscribe, store.get, store.getServer);
+  const { visible: groups, shown, total, hasMore, lastDayKey, nextDayKey } = feedWindow(
+    groupByDay(events),
+    limit
+  );
+
+  // The router rewrites the history entry from time to time. Put the limit
+  // back if it has been dropped, so Back still restores the longer list.
+  useEffect(() => {
+    if (limit > FEED_BATCH) writeHistoryLimit(limit);
+  });
+
+  // After "Show more events", move keyboard focus to the first new day so
+  // keyboard and screen-reader users continue from where the list grew.
+  const focusDayKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!focusDayKey.current) return;
+    const heading = document.getElementById(`day-${focusDayKey.current}`);
+    focusDayKey.current = null;
+    heading?.focus({ preventScroll: true });
+  }, [limit]);
+
+  function showMore() {
+    focusDayKey.current = nextDayKey;
+    store.set(nextFeedLimit(shown));
+  }
+
+  const lastDayLabel = lastDayKey
+    ? (() => {
+        const [y, m, d] = lastDayKey.split("-").map(Number);
+        return new Date(y, m - 1, d, 12).toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+        });
+      })()
+    : null;
+
   const today = dayKeyInTz(new Date().toISOString());
   const tomorrow = dayKeyInTz(new Date(Date.now() + 86400000).toISOString());
 
@@ -62,9 +150,10 @@ export function FeedView({ events }: FeedViewProps) {
                   {/* A real heading so screen-reader users can jump from
                       day to day; event titles below are h3. */}
                   <h2
-                    className="text-sm font-semibold mt-0 md:mt-1"
+                    className="feed-day-heading text-sm font-semibold mt-0 md:mt-1"
                     style={{ color: "var(--color-mip-purple)" }}
                     id={`day-${dayKey}`}
+                    tabIndex={-1}
                     aria-label={`${
                       isToday ? "Today, " : isTomorrow ? "Tomorrow, " : ""
                     }${weekday}, ${monthLong} ${dayNumber}`}
@@ -84,6 +173,26 @@ export function FeedView({ events }: FeedViewProps) {
           </section>
         );
       })}
+
+      {total > 0 && (
+        <div className="flex flex-col items-center gap-3 border-t border-mip-gray-200 pt-8 text-center">
+          <p className="text-sm text-mip-gray-700" role="status" aria-live="polite">
+            {hasMore
+              ? `Showing ${shown} of ${total} events, through ${lastDayLabel}.`
+              : `Showing all ${total} event${total === 1 ? "" : "s"}.`}
+          </p>
+          {hasMore && (
+            <button
+              type="button"
+              onClick={showMore}
+              className="feed-more-button inline-flex min-h-11 items-center justify-center border-2 px-6 py-2.5 text-[15px] font-medium transition-colors"
+              style={{ borderRadius: "var(--radius-button)" }}
+            >
+              Show more events
+            </button>
+          )}
+        </div>
+      )}
 
       {events.length === 0 && (
         <div className="text-center py-16 text-mip-gray-500">
