@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { ReservationActions } from "./reservation-actions";
 import { ReservationEditor } from "./reservation-editor";
 import { EmailsPanel } from "./emails-panel";
+import { ReservationTasksPanel } from "@/components/admin/reservation-tasks-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -305,6 +306,8 @@ export default async function GearReservationDetail(props: {
 
         {/* RIGHT: read-only organizer summary + activity */}
         <div className="space-y-6">
+          <ReservationTasksPanel kind="gear" reservationId={r.id} humanId={r.human_id} />
+
           <Panel title="Organizer">
             <dl className="space-y-2 text-sm">
               <Row label="Name" value={r.requester_name} />
@@ -417,6 +420,7 @@ function actionLabel(action: string): string {
     email_resent: "Email resent",
     fields_updated: "Fields updated",
     reservation_edited: "Reservation edited",
+    task_completed: "Task marked done",
   };
   return map[action] ?? action;
 }
@@ -427,6 +431,7 @@ function ActivityDetail({ detail }: { detail: Record<string, unknown> }) {
   const reason = detail.reason as string | undefined;
   const fields = detail.fields as string[] | undefined;
   const status = detail.status as string | undefined;
+  const step = detail.step as string | undefined;
   const notified = detail.notified as boolean | undefined;
   const changes = detail.changes as
     | Array<{
@@ -440,6 +445,7 @@ function ActivityDetail({ detail }: { detail: Record<string, unknown> }) {
   return (
     <div className="mt-1 space-y-1 text-xs text-neutral-600">
       {status && <div>→ {status}</div>}
+      {step && <div>task: {step}</div>}
       {template && <div>template: {template}</div>}
       {email && (
         <div>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { dispatchGearEmail } from "@/lib/gear/messages";
+import { syncTasksSafely } from "@/lib/reservation-tasks/sync";
 
 /**
  * Full-edit server actions for gear reservations.
@@ -367,6 +368,7 @@ export async function updateReservationDates(formData: FormData) {
     })
     .eq("id", reservationId);
   if (error) throw new Error(`Failed to update dates: ${error.message}`);
+  await syncTasksSafely("gear", reservationId, admin.email);
 
   const emailResult = await maybeNotifyOrganizer({
     reservation: before,

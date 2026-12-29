@@ -296,7 +296,7 @@ export async function gmailListMessages(args: {
   q: string;
   maxResults?: number;
 }): Promise<
-  | { ok: true; messageIds: string[] }
+  | { ok: true; messages: Array<{ id: string; threadId: string }>; truncated: boolean }
   | { ok: false; error: string }
 > {
   if (!isGmailConfigured())
@@ -312,25 +312,34 @@ export async function gmailListMessages(args: {
     };
   }
 
-  const params = new URLSearchParams({
-    q: args.q,
-    maxResults: String(args.maxResults ?? 50),
-  });
-  const res = await fetch(`${GMAIL_LIST_URL}?${params}`, {
-    headers: { authorization: `Bearer ${accessToken}` },
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    return {
-      ok: false,
-      error: `gmail-list-failed: ${res.status} ${text.slice(0, 300)}`,
+  const limit = args.maxResults ?? 50;
+  const messages: Array<{ id: string; threadId: string }> = [];
+  let pageToken: string | undefined;
+  do {
+    const params = new URLSearchParams({
+      q: args.q,
+      maxResults: String(Math.min(500, limit - messages.length)),
+      ...(pageToken ? { pageToken } : {}),
+    });
+    const res = await fetch(`${GMAIL_LIST_URL}?${params}`, {
+      headers: { authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return {
+        ok: false,
+        error: `gmail-list-failed: ${res.status} ${text.slice(0, 300)}`,
+      };
+    }
+    const json = (await res.json()) as {
+      messages?: Array<{ id: string; threadId: string }>;
+      nextPageToken?: string;
     };
-  }
-  const json = (await res.json()) as {
-    messages?: Array<{ id: string; threadId: string }>;
-  };
-  return { ok: true, messageIds: (json.messages ?? []).map((m) => m.id) };
+    messages.push(...(json.messages ?? []));
+    pageToken = json.nextPageToken;
+  } while (pageToken && messages.length < limit);
+  return { ok: true, messages, truncated: Boolean(pageToken) };
 }
 
 /**

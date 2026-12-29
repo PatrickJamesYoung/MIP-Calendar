@@ -8,7 +8,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { pollSpacesGmailReplies } from "@/lib/spaces/poll-replies";
+import { pollReplies, sinceDaysFrom } from "@/lib/email/poll-replies";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   }
 
   const started = Date.now();
-  const result = await pollSpacesGmailReplies();
+  const result = await pollReplies("spaces_email_messages", sinceDaysFrom(req.url));
   const elapsed_ms = Date.now() - started;
 
   const status = result.ok ? 200 : 500;

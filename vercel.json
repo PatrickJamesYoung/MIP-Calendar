@@ -23,6 +23,18 @@
     {
       "path": "/api/daybook/cron",
       "schedule": "0 12 * * 0"
+    },
+    {
+      "path": "/api/gear/poll-replies",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/spaces/poll-replies",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/reservation-tasks/sync",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

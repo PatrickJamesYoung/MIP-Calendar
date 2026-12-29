@@ -13,6 +13,7 @@ import {
   unpushReservationFromGcal,
 } from "@/lib/gcal/sync";
 import { datetimeLocalToUtcIso } from "@/lib/ingest/normalize";
+import { syncTasksSafely } from "@/lib/reservation-tasks/sync";
 
 /**
  * Server actions for the space-reservation detail page.
@@ -126,6 +127,8 @@ export async function updateReservationStatus(args: {
     action: "status_changed",
     detail: { status: args.status },
   });
+
+  await syncTasksSafely("spaces", args.reservationId, admin.email);
 
   // Google Calendar side-effects. We treat 'approved' as the
   // confirmation state — that's when we push an event to the shared
@@ -313,6 +316,9 @@ export async function updateReservationFields(formData: FormData) {
     .update({ ...patch, updated_at: new Date().toISOString() })
     .eq("id", reservationId);
   if (error) throw new Error(`Failed to update reservation: ${error.message}`);
+  if (timestampFields.some((f) => f in patch)) {
+    await syncTasksSafely("spaces", reservationId, admin.email);
+  }
 
   await logActivity({
     supabase,

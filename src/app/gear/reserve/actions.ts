@@ -1,6 +1,7 @@
 "use server";
 
-import { createGearRequestTasks } from "@/lib/gear/notion-tasks";
+import { after } from "next/server";
+import { syncTasksSafely } from "@/lib/reservation-tasks/sync";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -200,7 +201,7 @@ export async function submitReservationAction(
       contribution_total: contributionTotal,
       acknowledged_tentative: true,
     })
-    .select("id, human_id, created_at")
+    .select("id, human_id")
     .single();
 
   if (insertErr || !resInsert) {
@@ -243,16 +244,8 @@ export async function submitReservationAction(
     return { ok: false, error: "Could not record your policy acknowledgement. Please try again." };
   }
 
-  // ---- 7b. Create Notion tasks (best-effort, never blocks) --------------
-  await createGearRequestTasks({
-    id: resInsert.id,
-    human_id: resInsert.human_id,
-    requester_name: v.requester_name,
-    organization: v.organization?.trim() || null,
-    pickup_at: pickup.toISOString(),
-    return_at: rtn.toISOString(),
-    created_at: resInsert.created_at,
-  });
+  // ---- 7b. Create Macro tasks once the requester has their answer --------
+  after(() => syncTasksSafely("gear", resInsert.id));
 
   // ---- 8. Send acknowledgement + notify organizers (best-effort) --------
   const ackReservation = {

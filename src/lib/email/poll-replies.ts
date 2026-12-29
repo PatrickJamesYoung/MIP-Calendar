@@ -1,31 +1,17 @@
 /**
- * Gmail reply poller.
+ * Gmail reply poller for gear and space request threads.
  *
- * Polls the info@ mailbox on a cron cadence, finds messages that
- * belong to threads we've previously sent gear-library email on, and
- * writes each new reply into `gear_email_messages` with
- * direction='inbound'.
+ * Finds messages in the info@ mailbox that belong to threads we started from
+ * the portal and saves each new one as an inbound row, so it shows in the
+ * request's Emails panel. Matching is by `gmail_thread_id`; a unique index on
+ * `gmail_message_id` makes repeat runs safe.
  *
- * Matching strategy: we join by `gmail_thread_id`. Every outbound row
- * we've written since PR B stores that column, so any reply Gmail
- * puts into the same thread lines up cleanly with the reservation
- * that originated it. No subject parsing, no header sniffing.
+ * The regular run looks back two days. After an outage, pass a longer
+ * `sinceDays` to catch up. Only messages in known threads are downloaded, so
+ * a long look-back stays cheap.
  *
- * Dedup: `gear_email_messages` has a partial UNIQUE(gmail_message_id)
- * index (from the PR B migration). Re-runs of the poller upsert with
- * `on conflict do nothing`, so repeated calls are idempotent.
- *
- * Scope: this only touches messages Gmail's server-side filter
- * `-from:me newer_than:2d` returns. We overlap the 15-minute cron by
- * two days so we can miss up to that long without losing a reply.
- * Beyond that horizon a manual reconciliation is fine — the volume
- * is tiny.
- *
- * The poller does NOT mark messages as read or otherwise mutate the
- * shared inbox. info@ is a real human inbox that other organizers
- * read; we observe only.
+ * Read-only on the mailbox: nothing is marked read or changed.
  */
-
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   extractBodies,
@@ -36,8 +22,17 @@ import {
   type GmailMessage,
 } from "@/lib/email/gmail-client";
 
-const POLL_QUERY = "-from:me newer_than:2d";
-const POLL_MAX_RESULTS = 50;
+type MessagesTable = "gear_email_messages" | "spaces_email_messages";
+
+export const DEFAULT_SINCE_DAYS = 2;
+export const MAX_SINCE_DAYS = 365;
+const MAX_MESSAGES = 5000;
+
+/** Reads `?since_days=`; anything unusable falls back to the default. */
+export function sinceDaysFrom(url: string): number {
+  const n = Number(new URL(url).searchParams.get("since_days"));
+  return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_SINCE_DAYS) : DEFAULT_SINCE_DAYS;
+}
 
 export interface PollResult {
   ok: boolean;
@@ -48,9 +43,14 @@ export interface PollResult {
   skippedNoThread: number;
   skippedDuplicate: number;
   skippedErrors: string[];
+  /** True when the look-back held more mail than one run lists. */
+  truncated: boolean;
 }
 
-export async function pollGmailReplies(): Promise<PollResult> {
+export async function pollReplies(
+  table: MessagesTable,
+  sinceDays: number = DEFAULT_SINCE_DAYS
+): Promise<PollResult> {
   const result: PollResult = {
     ok: true,
     fetched: 0,
@@ -59,6 +59,7 @@ export async function pollGmailReplies(): Promise<PollResult> {
     skippedNoThread: 0,
     skippedDuplicate: 0,
     skippedErrors: [],
+    truncated: false,
   };
 
   if (!isGmailConfigured()) {
@@ -67,17 +68,18 @@ export async function pollGmailReplies(): Promise<PollResult> {
 
   // 1. Find candidate message ids
   const list = await gmailListMessages({
-    q: POLL_QUERY,
-    maxResults: POLL_MAX_RESULTS,
+    q: `-from:me newer_than:${sinceDays}d`,
+    maxResults: MAX_MESSAGES,
   });
   if (!list.ok) return { ...result, ok: false, error: list.error };
-  if (list.messageIds.length === 0) return result;
+  result.truncated = list.truncated;
+  if (list.messages.length === 0) return result;
 
   // 2. Pre-load the set of thread ids we care about so we can skip
   //    unrelated inbox mail without fetching the full message.
   const supabase = createAdminClient();
   const { data: threads, error: threadsErr } = await supabase
-    .from("gear_email_messages")
+    .from(table)
     .select("gmail_thread_id, reservation_id")
     .not("gmail_thread_id", "is", null);
   if (threadsErr) {
@@ -98,7 +100,7 @@ export async function pollGmailReplies(): Promise<PollResult> {
   // 3. Pre-load already-seen gmail_message_ids so we can skip without
   //    fetching Gmail again. Cheap: one query, tens of rows tops.
   const { data: existing, error: existingErr } = await supabase
-    .from("gear_email_messages")
+    .from(table)
     .select("gmail_message_id")
     .not("gmail_message_id", "is", null);
   if (existingErr) {
@@ -115,26 +117,26 @@ export async function pollGmailReplies(): Promise<PollResult> {
   );
 
   // 4. Fetch + persist each candidate message.
-  for (const id of list.messageIds) {
+  for (const { id, threadId } of list.messages) {
     if (seen.has(id)) {
       result.skippedDuplicate++;
       continue;
     }
+    const reservationId = threadToReservation.get(threadId);
+    if (!reservationId) {
+      // Not a request thread: normal inbox traffic.
+      result.skippedNoThread++;
+      continue;
+    }
+    result.matched++;
     const got = await gmailGetMessage(id);
     if (!got.ok) {
       result.skippedErrors.push(`get ${id}: ${got.error}`);
       continue;
     }
     result.fetched++;
-    const reservationId = threadToReservation.get(got.message.threadId);
-    if (!reservationId) {
-      // Not a gear thread — normal inbox traffic. Skip silently.
-      result.skippedNoThread++;
-      continue;
-    }
-    result.matched++;
 
-    const insertErr = await persistInbound(supabase, got.message, reservationId);
+    const insertErr = await persistInbound(supabase, table, got.message, reservationId);
     if (insertErr) {
       result.skippedErrors.push(`persist ${id}: ${insertErr}`);
       continue;
@@ -147,6 +149,7 @@ export async function pollGmailReplies(): Promise<PollResult> {
 
 async function persistInbound(
   supabase: ReturnType<typeof createAdminClient>,
+  table: MessagesTable,
   message: GmailMessage,
   reservationId: string
 ): Promise<string | null> {
@@ -161,7 +164,7 @@ async function persistInbound(
     ? new Date(Number(message.internalDate)).toISOString()
     : new Date().toISOString();
 
-  const { error } = await supabase.from("gear_email_messages").insert({
+  const { error } = await supabase.from(table).insert({
     reservation_id: reservationId,
     direction: "inbound",
     transport: "gmail",
