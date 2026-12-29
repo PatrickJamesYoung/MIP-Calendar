@@ -316,7 +316,7 @@ function NoteList({
               </div>
               <div className="min-w-0 flex-1">
                 {n.headline && <div className="font-medium">{n.headline}</div>}
-                <div className="text-mip-gray-700 whitespace-pre-line line-clamp-3">{n.body}</div>
+                <div className="text-mip-gray-700 line-clamp-2">{n.body.replace(/\s+/g, " ")}</div>
                 {n.button_label && (
                   <div className="text-xs text-mip-gray-500 mt-1 break-all">
                     Button: {n.button_label} → {n.button_url}
