@@ -1,7 +1,7 @@
-// Approved policy text, version 2026-10-05. Publication occurs only on deployment.
+// Policy text, version 2026-12-29 (keep in step with reservation-policy-version.ts). Publication occurs only on deployment.
 export const privacyPolicy = `## MIP Reservations Privacy Policy
 
-Effective date: October 5, 2026
+Effective date: December 29, 2026
 
 Movement Infrastructure Project Corporation (“MIP,” “we,” or “us”) operates MIP Reservations, the Gear and Spaces reservation features within the MIP calendar portal. This policy explains how we handle personal information in those features and the connected QuickBooks invoicing workflow; other MIP services and third-party websites may have separate notices.
 
@@ -9,25 +9,25 @@ Movement Infrastructure Project Corporation (“MIP,” “we,” or “us”) o
 
 - **Reservation information:** Names, email addresses, optional telephone numbers, organization names, event titles and descriptions, requested equipment or spaces, dates and times, pickup or access arrangements, staffing information, contribution selections, and responses to relevant follow-up questions.
 - **Communications:** Reservation-related emails and replies, support requests, and operational notes associated with requests.
-- **Billing and QuickBooks information:** Customer names and email addresses; customer and company identifiers; accounting-item and tax settings; invoice descriptions, amounts, dates, recipients, messages, invoice numbers, email status, and outstanding balances. Authorized administrators may view QuickBooks invoice PDFs through the portal.
-- **Administrator and security information:** Administrator identity, roles, sign-in/session information, integration authorization records, and records of invoice-related actions.
+- **Billing and QuickBooks information:** Customer names and email addresses; invoice descriptions, amounts, dates, recipients, messages, invoice numbers and identifiers, and any email status or balance reported when an invoice is created.
+- **Administrator and security information:** Administrator identity, roles, sign-in/session information, and records of invoice-related actions.
 - **Technical information:** Hosting and security services may process IP addresses, browser and device information, requested pages, timestamps, and diagnostic logs. We use Vercel Web Analytics for usage statistics, which can include page paths, referrers, device/browser information, and approximate location; Vercel describes this service as using aggregated statistics without third-party tracking cookies ([Vercel Web Analytics privacy information](https://vercel.com/docs/analytics/privacy-policy)).
 
-We receive information from requesters, authorized MIP personnel, service providers used for reservation operations, and MIP's connected QuickBooks company. Please provide only information needed for your request; do not enter passwords, payment-card numbers, bank-account credentials, government identification numbers, or unnecessary sensitive information in reservation forms or free-text fields.
+We receive information from requesters, authorized MIP personnel, and service providers used for reservation operations, including invoice details returned from MIP's QuickBooks company through Zapier. Please provide only information needed for your request; do not enter passwords, payment-card numbers, bank-account credentials, government identification numbers, or unnecessary sensitive information in reservation forms or free-text fields.
 
 ## How we use information
 
-We use information to evaluate and coordinate requests, communicate with requesters, manage equipment and space availability, organize staff or volunteer follow-through, prepare and send invoices, check balances, maintain accounting and operational records, and protect and improve the service. We also use relevant information to address disputes, prevent misuse, and meet applicable obligations.
+We use information to evaluate and coordinate requests, communicate with requesters, manage equipment and space availability, organize staff or volunteer follow-through, prepare and send invoices, maintain accounting and operational records, and protect and improve the service. We also use relevant information to address disputes, prevent misuse, and meet applicable obligations.
 
 MIP does not sell reservation or QuickBooks data or use it for targeted advertising. We do not use this data to train general-purpose AI models.
 
-## QuickBooks connection and invoicing
+## QuickBooks invoicing through Zapier
 
-An authorized MIP administrator connects MIP's QuickBooks Online company through Intuit's authorization process. The portal requests Accounting access, not QuickBooks Payments access, and uses that connection to find or create customers, obtain accounting settings, create and send invoices, retrieve invoice PDFs, and refresh invoice status and balances.
+When an authorized MIP administrator creates an invoice, the portal sends the invoice details to Zapier, an automation service. Zapier uses its own connection to MIP's QuickBooks Online company to find or create the customer and create the invoice, then reports the invoice number and basic invoice details back to the portal.
 
-The integration may receive more fields in a QuickBooks API response than it displays in the portal. MIP uses information obtained through the connection only for the reservation, billing, administration, security, and support purposes described here.
+The portal does not connect to QuickBooks directly and does not store QuickBooks sign-in details or authorization tokens. MIP uses the invoice information only for the reservation, billing, administration, security, and support purposes described here.
 
-The portal stores encrypted authorization tokens so authorized staff can use the connected features without signing in to QuickBooks for each invoice. Requesters do not need a QuickBooks account to submit a reservation request, and the portal does not ask for their Intuit passwords.
+Requesters do not need a QuickBooks account to submit a reservation request, and the portal does not ask for their Intuit passwords. Administrators send invoices and track payments in QuickBooks, not in the portal.
 
 Payment options available on a QuickBooks invoice depend on MIP's QuickBooks configuration. If you follow a payment link, the payment service handles that transaction under its own terms and privacy practices; this portal integration does not collect your card or bank-payment credentials.
 
@@ -38,22 +38,21 @@ Payment options available on a QuickBooks invoice depend on MIP's QuickBooks con
 - **Spam prevention:** When enabled, Cloudflare Turnstile processes verification and technical request information, including an IP address supplied for verification, to help protect reservation forms from automated abuse.
 - **Email providers:** Google/Gmail and Resend support reservation correspondence and notifications. QuickBooks handles invoice emails; their contents go to the invoice recipients, including any configured CC or BCC recipients.
 - **Calendar and task providers:** Google Calendar supports space scheduling, and Macro supports follow-through tasks for gear and space requests. Calendar entries may include event details and requester contact information; task records may include a requester or organization name, reservation reference, due date, and portal link. Visibility depends on the sharing settings of the relevant calendar or workspace.
-- **Intuit QuickBooks:** Intuit processes the customer and invoice information needed for the connected accounting workflow.
+- **Zapier:** Zapier receives the customer name and email address, invoice details, reservation reference, and the requesting administrator's email address so it can create the invoice in QuickBooks.
+- **Intuit QuickBooks:** Intuit processes the customer and invoice information needed for MIP's invoicing and accounting.
 - **Required or protective disclosures:** We may disclose information when legally required or reasonably necessary to protect people, investigate misuse, respond to claims, or protect legal rights.
 
 Service providers process information under their applicable agreements and privacy practices. Information may be processed in the United States or other locations where those providers operate; this policy does not promise US-only storage.
 
 ## Cookies and security
 
-The portal uses cookies and similar session mechanisms for administrator sign-in and secure integration authorization. Blocking them may prevent those features from working; analytics and hosting logs are separate from these sign-in mechanisms.
+The portal uses cookies and similar session mechanisms for administrator sign-in. Blocking them may prevent sign-in from working; analytics and hosting logs are separate from these sign-in mechanisms.
 
-We use safeguards including access controls, authenticated administrative functions, and encryption of stored QuickBooks authorization tokens. No internet service is completely secure, so please notify us if you suspect unauthorized access or accidental disclosure.
+We use safeguards including access controls, authenticated administrative functions, and authenticated messages from Zapier. No internet service is completely secure, so please notify us if you suspect unauthorized access or accidental disclosure.
 
-## Retention and disconnecting
+## Retention
 
 We retain information according to the purposes for which it is needed, including reservation administration, accounting, legal obligations, security, and dispute resolution. Retention can differ between operational records, financial records, messages, logs, and backups.
-
-An authorized MIP company administrator may revoke the app's QuickBooks authorization through Intuit, or contact MIP for assistance. Disconnecting prevents further authorized access through that connection once the revocation takes effect; it does not automatically delete invoices or customer records in QuickBooks, previously stored portal records, or necessary accounting records.
 
 ## Your choices and requests
 
@@ -68,7 +67,7 @@ This reservation service is intended for adult organizers and authorized represe
 We will post updates to this policy with a revised effective date and provide additional notice when appropriate or required. Questions about this policy may be sent to Movement Infrastructure Project Corporation at info@movementinfrastructureproject.org.`;
 export const reservationTerms = `## MIP Reservations Terms of Use
 
-Effective date: October 5, 2026
+Effective date: December 29, 2026
 
 These terms govern use of the Gear and Spaces reservation features and connected invoicing features of the MIP calendar portal, operated by Movement Infrastructure Project Corporation (“MIP,” “we,” or “us”). They apply to requesters and authorized administrators; they do not replace a separate equipment-loan, venue-use, staffing, or other written agreement with MIP.
 
@@ -88,17 +87,15 @@ These app terms do not create late fees, cancellation fees, or new payment oblig
 
 ## Invoicing and administrator responsibilities
 
-Authorized administrators may prepare a portal draft, create an invoice in MIP's QuickBooks company, and send it through QuickBooks. Saving a local draft is different from creating a QuickBooks invoice, which makes an accounting record.
+Authorized administrators may prepare a portal draft, create an invoice in MIP's QuickBooks company through Zapier, and send it from QuickBooks. Saving a local draft is different from creating a QuickBooks invoice, which makes an accounting record.
 
-Administrators are responsible for reviewing the customer, recipients, invoice lines, amounts, tax treatment, dates, and message before creating or sending an invoice. QuickBooks company settings may affect invoice behavior, including automatic emails; administrators must check those settings before enabling the integration and must not assume the portal overrides them.
+Administrators are responsible for reviewing the customer, recipients, invoice lines, amounts, tax treatment, dates, and message before creating or sending an invoice. QuickBooks company settings may affect invoice behavior, including automatic emails; administrators must check those settings before creating invoices and must not assume the portal overrides them.
 
-The portal may display balances and email status retrieved from QuickBooks. Those displays can lag behind changes, and a reported email-send status is not proof that a recipient received or read the message.
+The portal shows invoice details as reported when the invoice was created. Later edits, payments, and emails are tracked in QuickBooks, and a reported email-send status is not proof that a recipient received or read the message.
 
 ## Third-party services
 
-The portal relies on third-party services for hosting, storage, email, scheduling, task coordination, and accounting. Their availability, terms, authorization requirements, and functionality may affect portal features.
-
-Only a person authorized to connect MIP's QuickBooks company may grant the integration access. Routine invoicing uses the stored authorization, but expired or revoked access may require a new authorization.
+The portal relies on third-party services for hosting, storage, email, scheduling, task coordination, invoice automation, and accounting. Their availability, terms, and functionality may affect portal features.
 
 The portal is not a payment processor and does not provide accounting, tax, or legal advice. Any payment service used through an invoice operates under its own terms.
 
