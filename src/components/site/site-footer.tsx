@@ -56,6 +56,17 @@ export function NewSiteFooter() {
             <Link href="/reservations/terms" className="site-footer-link inline-block py-1">
               Reservations Terms of Use
             </Link>
+            {/* The way in for MIP admins. It opens the sign-in page for
+                anyone not signed in. Not prefetched: that would send every
+                visitor's browser to the sign-in redirect. */}
+            <Link
+              href="/admin"
+              prefetch={false}
+              rel="nofollow"
+              className="site-footer-link inline-block py-1"
+            >
+              Admin sign in
+            </Link>
           </nav>
         </div>
       </div>

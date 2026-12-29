@@ -598,19 +598,25 @@ textarea.mip-input {
    Combined-site header and footer
    (src/components/site). Shown only when the new-site switch is on.
    ============================================ */
+/* Hidden by clipping, not by moving it off the top, so it stays hidden when
+   something (such as the preview banner) sits above the header. */
 .site-skip-link {
   position: absolute;
   left: 0.75rem;
-  top: -4rem;
+  top: 0.5rem;
   z-index: 60;
   padding: 0.6rem 1rem;
   background: var(--color-mip-purple);
   color: var(--color-mip-white);
   font-weight: 600;
   border-radius: var(--radius-button);
+  white-space: nowrap;
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 .site-skip-link:focus {
-  top: 0.5rem;
+  clip-path: none;
+  pointer-events: auto;
   outline: 2px solid var(--color-mip-yellow);
   outline-offset: 2px;
 }
@@ -792,3 +798,118 @@ textarea.mip-input {
 .site-footer *:focus-visible {
   outline-color: var(--color-mip-yellow);
 }
+
+/* ============================================
+   Page prose: body text of editable website pages and updates
+   (src/components/site/page-view.tsx) and of the editor that writes them,
+   so what an editor types looks like what a visitor reads.
+   ============================================ */
+.page-prose {
+  font-family: var(--font-sans);
+  color: var(--color-mip-gray-900);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.page-prose > :first-child { margin-top: 0; }
+.page-prose > :last-child { margin-bottom: 0; }
+.page-prose h2,
+.page-prose h3,
+.page-prose h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-mip-purple);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.page-prose h2 { font-size: 1.75rem; margin: 2.25em 0 0.6em; }
+.page-prose h3 { font-size: 1.3125rem; margin: 1.9em 0 0.5em; }
+.page-prose h4 { font-size: 1.0625rem; margin: 1.6em 0 0.4em; }
+.page-prose p { margin: 0 0 1.15em; }
+.page-prose a {
+  color: var(--color-mip-purple);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-mip-cyan);
+  text-underline-offset: 3px;
+}
+.page-prose a:hover { text-decoration-color: var(--color-mip-purple); }
+.page-prose ul,
+.page-prose ol { margin: 0 0 1.15em; padding-left: 1.4em; }
+.page-prose ul { list-style: disc; }
+.page-prose ol { list-style: decimal; }
+.page-prose li { margin: 0.35em 0; }
+.page-prose li > p { margin: 0; }
+.page-prose li::marker { color: var(--color-mip-purple); }
+.page-prose blockquote {
+  margin: 1.75em 0;
+  padding: 0.25em 0 0.25em 1.1em;
+  border-left: 4px solid var(--color-mip-cyan);
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  color: var(--color-mip-purple);
+}
+.page-prose blockquote > :last-child { margin-bottom: 0; }
+.page-prose hr {
+  border: 0;
+  border-top: 1px solid var(--color-mip-gray-200);
+  margin: 2.5em 0;
+}
+.page-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.75em 0;
+  border-radius: var(--radius-button);
+}
+.page-prose code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  font-size: 0.9em;
+  background: var(--color-mip-gray-100);
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+}
+.page-prose pre {
+  background: var(--color-mip-gray-100);
+  padding: 0.9em 1em;
+  border-radius: var(--radius-button);
+  overflow-x: auto;
+  margin: 1.5em 0;
+}
+.page-prose pre code { background: transparent; padding: 0; }
+/* Wide tables scroll sideways inside themselves instead of widening the page. */
+.page-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1.5em 0;
+  font-size: 0.9375rem;
+}
+.page-prose th,
+.page-prose td {
+  border: 1px solid var(--color-mip-gray-200);
+  padding: 0.55em 0.8em;
+  text-align: left;
+  vertical-align: top;
+}
+.page-prose th {
+  background: var(--color-mip-gray-100);
+  font-weight: 700;
+}
+/* In the editor: mark the selected image, and hint at empty paragraphs. */
+.page-prose.ProseMirror img.ProseMirror-selectednode {
+  outline: 3px solid var(--color-mip-cyan);
+  outline-offset: 2px;
+}
+.page-prose.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--color-mip-gray-500);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+.page-prose td > p,
+.page-prose th > p { margin: 0; }
