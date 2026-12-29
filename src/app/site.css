@@ -1,0 +1,798 @@
+/* ============================================
+   New MIP website: brand tokens and page styles.
+
+   Follows the MIP style guide of December 2026 and the "Stacked" design
+   concept: Royal Violet for headlines and structure, Ink for body text and
+   the footer, Pale Tint for quiet section backgrounds, Lavender as the soft
+   accent. Chartreuse marks the thing to press. Cyan appears once, as the
+   "Next Up" marker. Buttons are pills; structure keeps the logo's square
+   blocks.
+
+   Nothing here touches the calendar, gear or space pages: every rule is
+   scoped to .site-page or to a class that only the new pages use.
+   ============================================ */
+
+:root {
+  --mip-royal-violet: #3d2877;
+  --mip-chartreuse: #c2e812;
+  --mip-ink: #1b1236;
+  --mip-white: #ffffff;
+  --mip-pale-tint: #f7f5fc;
+  --mip-lavender: #a595d0;
+  --mip-cyan: #2de1fc;
+  --mip-pink: #e60086;
+  /* Ink at reduced strength for secondary text: 7:1 on white. */
+  --mip-muted: #5b546e;
+}
+
+.site-page {
+  --rule: rgb(61 40 119 / 0.22);
+  --focus: var(--mip-royal-violet);
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --wide: 1200px;
+  --text-sm: clamp(0.875rem, 0.84rem + 0.2vw, 1rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+
+  font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--mip-ink);
+  background: var(--mip-white);
+}
+.site-page :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.site-page a {
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* The header and footer use the same width and side gutters as .site-wrap,
+   so the logo lines up with the content below it. They also appear on pages
+   outside .site-page, so the values are written out rather than inherited. */
+.site-bar {
+  width: 100%;
+  max-width: calc(1200px + 2 * clamp(1rem, 4vw, 2rem));
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+.site-wrap {
+  width: 100%;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Section headline: ExtraBold, Title Case. */
+.site-hl {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  color: var(--mip-royal-violet);
+  text-wrap: balance;
+}
+.site-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+/* The stacked headline: the logo's blocks, set in Title Case. */
+.site-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: clamp(2rem, 9.4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.site-stack span {
+  display: block;
+  padding: 0.12em 0.24em 0.14em;
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+}
+
+/* ---- buttons: pills with a solid block underneath ----
+   Three colorways, picked by what the button sits on:
+   default  chartreuse with a violet outline, on white or Pale Tint
+   -dark    chartreuse, on Royal Violet or Ink
+   -solid   Royal Violet with a white label, on chartreuse */
+.site-btn {
+  --d: 4px;
+  --sh: var(--mip-royal-violet);
+  --ring: inset 0 0 0 2px var(--mip-royal-violet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mip-chartreuse);
+  color: var(--mip-royal-violet);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--ring), 0 var(--d) 0 var(--sh);
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-btn-dark {
+  --ring: 0 0 0 0 transparent;
+  --sh: var(--mip-ink);
+}
+.site-btn-solid {
+  --ring: 0 0 0 0 transparent;
+  --sh: var(--mip-ink);
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+}
+/* Hover lifts and press sinks; the block underneath stays put. */
+.site-btn:hover {
+  --d: 6px;
+  transform: translateY(-2px);
+}
+.site-btn:active {
+  --d: 0px;
+  transform: translateY(4px);
+}
+.site-arrow {
+  flex: none;
+  transition: transform 160ms ease;
+}
+.site-btn:hover .site-arrow,
+.site-more:hover .site-arrow,
+a:hover > .home-go .site-arrow {
+  transform: translateX(4px);
+}
+
+/* Quiet "see more" link beside a headline. */
+.site-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-inline: 1rem;
+  margin-inline: -1rem;
+  border-radius: 999px;
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.site-more:hover {
+  background: var(--mip-chartreuse);
+}
+.site-fine {
+  font-size: var(--text-sm);
+  color: var(--mip-muted);
+}
+
+/* ---- hero ---- */
+.home-hero {
+  background: var(--mip-chartreuse);
+}
+.home-hero-in {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: 2.5rem 3rem;
+}
+.home-lede {
+  margin-top: 1.5rem;
+  max-width: 36ch;
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+.home-cta {
+  margin-top: 1.5rem;
+}
+.home-hero-photo {
+  position: relative;
+  margin: 0 12px 12px 0;
+}
+.home-hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 12px -12px -12px 12px;
+  background: var(--mip-royal-violet);
+}
+.home-hero-frame {
+  --focus: var(--mip-chartreuse);
+  position: relative;
+  background: var(--mip-ink);
+  color: var(--mip-white);
+}
+/* The photo is drawn a little taller than its frame and pinned to the top,
+   so the sky, balloons and speakers show and the people standing below them
+   fall in the darkest part of the fade, behind the text. */
+.home-hero-frame {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.home-hero-frame img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+  object-position: 42% 0;
+}
+/* Style guide photo treatment: a tall fade that starts 5% down and reaches
+   solid Ink where the text sits. */
+.home-hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(27 18 54 / 0) 5%, rgb(27 18 54 / 1) 64%);
+}
+.home-next {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 1.25rem;
+}
+.home-next-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.home-next-kicker span {
+  padding: 3px 10px;
+  background: var(--mip-cyan);
+  color: var(--mip-ink);
+  font-size: 0.8125rem;
+}
+.home-next-title {
+  margin-top: 0.5rem;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.home-next-title a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.home-next-title a:hover {
+  color: var(--mip-chartreuse);
+}
+.home-next-place {
+  margin-top: 0.25rem;
+  font-size: var(--text-sm);
+}
+@media (min-width: 900px) {
+  .home-hero-in {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: 3rem;
+    padding-block: 5rem;
+  }
+  .home-hero-photo {
+    margin: 0 20px 20px 0;
+  }
+  .home-hero-photo::before {
+    inset: 20px -20px -20px 20px;
+  }
+  .home-hero-frame {
+    aspect-ratio: 5 / 6;
+  }
+  .home-next {
+    padding: 1.5rem;
+  }
+}
+
+/* ---- three ways in: stacked bars, not cards ---- */
+.home-tasks {
+  padding-block: 2.5rem;
+}
+.home-tasks ul {
+  display: grid;
+  gap: 4px;
+}
+.home-tasks a {
+  --focus: var(--mip-chartreuse);
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.5rem 1.25rem;
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.home-tasks a:focus-visible {
+  outline-offset: -6px;
+}
+.home-tasks a:hover {
+  background: var(--mip-chartreuse);
+  color: var(--mip-royal-violet);
+}
+.home-tasks h2 {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.home-tasks p {
+  max-width: 52ch;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.home-tasks a:hover p {
+  color: var(--mip-ink);
+}
+.home-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+@media (min-width: 900px) {
+  .home-tasks a {
+    grid-template-columns: 21rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.5rem 2rem;
+  }
+  .home-go {
+    margin-top: 0;
+  }
+}
+
+/* ---- this week ---- */
+.home-week {
+  padding-block: 3rem 4rem;
+  scroll-margin-top: 1rem;
+}
+.home-week .site-sec-head {
+  padding-top: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-top: 6px solid var(--mip-royal-violet);
+}
+.home-day {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.25rem;
+  border-top: 2px solid var(--mip-royal-violet);
+}
+/* Date blocks are violet and Lavender, so chartreuse only ever means
+   "press this". */
+.home-date {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+}
+.home-date span {
+  padding: 0.42em 0.55em 0.4em;
+}
+.home-date span:first-child {
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+}
+.home-date span:last-child {
+  background: var(--mip-lavender);
+  color: var(--mip-ink);
+}
+.home-day li {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding-block: 0.75rem;
+}
+.home-day li + li {
+  border-top: 1px solid var(--rule);
+}
+.home-time {
+  padding-top: 0.15em;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--mip-royal-violet);
+}
+.home-what a {
+  font-weight: 600;
+  color: var(--mip-royal-violet);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.home-what a:hover,
+.home-add a:hover {
+  background: var(--mip-chartreuse);
+}
+.home-place {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--mip-muted);
+  overflow-wrap: anywhere;
+}
+.home-add {
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--mip-royal-violet);
+}
+.home-add a {
+  font-weight: 600;
+  color: var(--mip-royal-violet);
+  text-decoration: underline;
+}
+@media (min-width: 760px) {
+  .home-day {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+  .home-date {
+    flex-direction: column;
+    font-size: var(--text-base);
+  }
+  .home-day ul {
+    margin-top: -0.75rem;
+  }
+  .home-day li {
+    grid-template-columns: 6rem minmax(0, 1fr);
+  }
+}
+
+/* ---- split bands: photo beside text ---- */
+.home-split {
+  display: grid;
+  gap: 2rem;
+}
+.home-split figure {
+  --o: 12px;
+  --block: var(--mip-royal-violet);
+  margin: 0 var(--o) var(--o) 0;
+}
+.home-split figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  box-shadow: var(--o) var(--o) 0 var(--block);
+}
+.home-split > div > * + * {
+  margin-top: 1.25rem;
+}
+.home-split p {
+  max-width: 58ch;
+}
+@media (min-width: 900px) {
+  .home-split {
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .home-split figure {
+    --o: 20px;
+  }
+  .home-split figure img {
+    aspect-ratio: 1 / 1;
+  }
+}
+@media (max-width: 899px) {
+  .home-split-photo-last figure {
+    order: -1;
+  }
+}
+.home-gear {
+  --rule: rgb(255 255 255 / 0.3);
+  --focus: var(--mip-chartreuse);
+  padding-block: 4rem;
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+}
+.home-gear .site-hl {
+  color: var(--mip-white);
+}
+.home-gear figure {
+  --block: var(--mip-ink);
+}
+.home-prices div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.home-prices dd {
+  flex: none;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.home-prices dd span {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.home-space {
+  padding-block: 4rem;
+}
+.home-rooms {
+  width: 100%;
+  border-collapse: collapse;
+}
+.home-rooms th,
+.home-rooms td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+.home-rooms thead th {
+  border-bottom: 2px solid var(--mip-royal-violet);
+  color: var(--mip-royal-violet);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.home-rooms tbody th {
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+}
+.home-rooms td {
+  white-space: nowrap;
+}
+.home-rooms th:last-child,
+.home-rooms td:last-child {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---- resources ---- */
+.home-res {
+  padding-block: 4rem;
+  background: var(--mip-pale-tint);
+}
+.home-res-list {
+  display: grid;
+  margin-top: 1.5rem;
+  border-top: 6px solid var(--mip-royal-violet);
+}
+.home-res-list li {
+  padding: 1rem 0;
+  border-bottom: 2px solid var(--mip-royal-violet);
+}
+.home-res-list a {
+  display: inline-block;
+  color: var(--mip-royal-violet);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.home-res-list a:hover,
+.home-news a:hover {
+  background: var(--mip-chartreuse);
+}
+.home-res-list a svg {
+  display: inline;
+  margin-left: 0.3em;
+  vertical-align: -1px;
+}
+.home-res-note {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--text-sm);
+  color: var(--mip-muted);
+}
+@media (min-width: 700px) {
+  .home-res-list {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.5rem;
+  }
+}
+@media (min-width: 1040px) {
+  .home-res-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- about ---- */
+.home-about {
+  padding-block: 4rem;
+}
+.home-about-lede {
+  margin-top: 1.25rem;
+  max-width: 34ch;
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.home-values {
+  margin-top: 2.5rem;
+  border-top: 6px solid var(--mip-royal-violet);
+}
+.home-values div {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1.25rem;
+  border-bottom: 2px solid var(--mip-royal-violet);
+}
+.home-values dt {
+  color: var(--mip-royal-violet);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.home-values dd {
+  max-width: 62ch;
+}
+.home-about-more {
+  margin-top: 1.5rem;
+}
+@media (min-width: 760px) {
+  .home-about-lede {
+    max-width: 38ch;
+  }
+  .home-values div {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: baseline;
+  }
+}
+
+/* ---- updates ---- */
+.home-news {
+  padding-block: 4rem;
+  background: var(--mip-pale-tint);
+}
+.home-news ul {
+  margin-top: 1.25rem;
+  border-top: 6px solid var(--mip-royal-violet);
+}
+.home-news li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 2px solid var(--mip-royal-violet);
+}
+.home-news time {
+  padding-top: 0.15em;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--mip-muted);
+}
+.home-news li a {
+  color: var(--mip-royal-violet);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+@media (max-width: 559px) {
+  .home-news li {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}
+
+/* ---- signup band: halftone texture, text in the calm zone ---- */
+.home-signup {
+  --focus: var(--mip-chartreuse);
+  padding-block: clamp(9rem, 44vw, 15rem) 3rem;
+  background: var(--mip-royal-violet) url("/site/home/halftone-signup-tall.png") center top / 100% auto
+    no-repeat;
+  color: var(--mip-white);
+}
+.home-signup .site-hl {
+  color: var(--mip-white);
+}
+.home-signup-in {
+  max-width: 30rem;
+}
+.home-signup-in > p {
+  margin-block: 0.75rem 1.5rem;
+}
+.home-signup label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.home-signup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 0.5rem;
+}
+.home-signup input[type="email"] {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 2px solid var(--mip-white);
+  border-radius: 999px;
+  background: var(--mip-white);
+  color: var(--mip-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+.home-signup-note {
+  margin-top: 1rem;
+  font-size: var(--text-sm);
+  color: rgb(255 255 255 / 0.85);
+}
+/* Mailchimp's field for catching automated signups: off screen, never focusable. */
+.home-signup-trap {
+  position: absolute;
+  left: -5000px;
+}
+@media (min-width: 900px) {
+  .home-signup {
+    padding-block: 5rem;
+    background-image: url("/site/home/halftone-signup-wide.png");
+    background-position: right center;
+    background-size: auto 100%;
+  }
+}
+
+/* ---- plain page header (used by the placeholder Donate page) ---- */
+.site-plain-head {
+  padding-block: 3rem;
+  background: var(--mip-chartreuse);
+}
+.site-plain-body {
+  padding-block: 3rem 5rem;
+}
+.site-plain-body > * + * {
+  margin-top: 1.25rem;
+}
+.site-plain-body p {
+  max-width: 58ch;
+}
+.site-plain-body a:not(.site-btn) {
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+  text-decoration: underline;
+}
+@media (min-width: 900px) {
+  .site-plain-head {
+    padding-block: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-btn,
+  .site-btn:hover,
+  .site-btn:active {
+    --d: 4px;
+    transform: none;
+    transition: none;
+  }
+  .site-arrow {
+    transition: none;
+  }
+}
+
+/* Links that stand alone in a list get a taller touch area. Padding on an
+   inline link does not move the text around it. */
+.home-what a,
+.home-add a,
+.home-res-list a,
+.home-news li a {
+  padding-block: 0.5rem;
+}

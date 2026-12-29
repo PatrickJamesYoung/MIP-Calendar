@@ -40,6 +40,7 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "brand",
   "favicon",
   "robots",
+  "site",
   "sitemap",
   // Built as coded pages during the migration, not as editable ones
   "contact",

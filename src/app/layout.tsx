@@ -5,6 +5,7 @@ import { PrivacySafeAnalytics } from "@/components/privacy-safe-analytics";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
+import "./site.css";
 
 // Fonts are bundled (SIL Open Font License, latin subset, variable weight)
 // instead of fetched from Google Fonts at build time, so production builds
@@ -21,6 +22,17 @@ const workSans = localFont({
   weight: "500 900",
   variable: "--font-work-sans",
   display: "swap",
+});
+
+// The same Work Sans file with the Regular weight switched on, for the new
+// website pages, where Work Sans is also the body face (MIP style guide,
+// December 2026). Kept separate so text on the existing pages does not change.
+const workSansText = localFont({
+  src: "./fonts/work-sans-latin.woff2",
+  weight: "400 900",
+  variable: "--font-work-sans-text",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -48,7 +60,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${workSans.variable}`}
+      className={`${montserrat.variable} ${workSans.variable} ${workSansText.variable}`}
     >
       <body className="antialiased">
         {/* Suspense: useSearchParams must not opt static pages out of prerendering. */}

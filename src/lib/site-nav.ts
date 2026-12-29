@@ -22,7 +22,14 @@ export const NEW_SITE_ENABLED =
     (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF ?? "").startsWith("site-"));
 
 /** Content pages that now live in this app rather than on Squarespace. */
-const MIGRATED_PATHS = new Set<string>([]);
+const MIGRATED_PATHS = new Set<string>([
+  "/about",
+  "/dc-organizing-principles",
+  "/donate",
+  "/guide-to-permitting-actions-in-dc",
+  "/know-your-rights",
+  "/updates",
+]);
 
 function content(path: string): string {
   return MIGRATED_PATHS.has(path) ? path : `${MIP_ORIGIN}${path}`;
@@ -35,6 +42,8 @@ export interface NavLink {
   short?: string;
   /** Leaves movementinfrastructureproject.org entirely. */
   offsite?: boolean;
+  /** One line on what is there, shown where there is room for it. */
+  note?: string;
 }
 
 export interface NavGroup {
@@ -52,28 +61,47 @@ export const PRIMARY_LINKS: NavLink[] = [
 export const RESOURCES_GROUP: NavGroup = {
   label: "DC Resources",
   links: [
-    { label: "DC Daybook", href: "/daybook" },
-    { label: "Gear in the Streets", href: content("/gear-in-the-streets") },
-    {
-      label: "DC Organizing Principles",
-      href: content("/dc-organizing-principles"),
-    },
     {
       label: "Guide to Permitting Actions in DC",
       href: content("/guide-to-permitting-actions-in-dc"),
+      note: "Action locations, permit requirements and protest regulations.",
     },
-    { label: "Know Your Rights", href: content("/know-your-rights") },
-    { label: "Congressional Schedule", href: "/congressional-schedule" },
-    { label: "Supreme Court Calendar", href: "/supreme-court" },
+    {
+      label: "Know Your Rights",
+      href: content("/know-your-rights"),
+      note: "Your rights when you protest in DC, and who to call.",
+    },
+    {
+      label: "DC Organizing Principles",
+      href: content("/dc-organizing-principles"),
+      note: "Principles for groups coming to DC to organize.",
+    },
+    {
+      label: "DC Daybook",
+      href: "/daybook",
+      note: "MIP's briefing on what is happening in DC.",
+    },
+    {
+      label: "Congressional Schedule",
+      href: "/congressional-schedule",
+      note: "Days the House and Senate are in session.",
+    },
+    {
+      label: "Supreme Court Calendar",
+      href: "/supreme-court",
+      note: "Argument days and other dates at the Court.",
+    },
     {
       label: "Action Planning Map",
       href: "https://experience.arcgis.com/experience/14cc3e5b18d549a397defa94f94737d0",
       offsite: true,
+      note: "An interactive map for planning actions in DC.",
     },
     {
       label: "Trump's Daily Schedule",
       href: "https://rollcall.com/factbase/trump/calendar/",
       offsite: true,
+      note: "Roll Call's public calendar.",
     },
   ],
 };
@@ -83,7 +111,6 @@ export const ABOUT_GROUP: NavGroup = {
   links: [
     { label: "About MIP", href: content("/about") },
     { label: "Updates", href: content("/updates") },
-    { label: "Music", href: content("/music") },
     { label: "Contact", href: content("/contact") },
   ],
 };
@@ -103,7 +130,6 @@ export const FOOTER_DO_GROUP: NavGroup = {
     { label: "Borrow gear", href: "/gear" },
     { label: "Reserve space", href: "/spaces" },
     { label: "Donate", href: content("/donate") },
-    { label: "Pay an invoice", href: content("/pay-an-invoice") },
   ],
 };
 
