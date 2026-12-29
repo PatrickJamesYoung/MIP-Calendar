@@ -913,3 +913,20 @@ textarea.mip-input {
 }
 .page-prose td > p,
 .page-prose th > p { margin: 0; }
+
+/* ── Calendar feed: "Show more events" ──────────────────────────────────── */
+.feed-more-button {
+  border-color: var(--color-mip-purple);
+  color: var(--color-mip-purple);
+  background: transparent;
+  cursor: pointer;
+}
+.feed-more-button:hover {
+  background: var(--color-mip-purple);
+  color: var(--color-mip-white);
+}
+/* Day headings take focus only from the button above, never from Tab. Keep
+   them clear of the sticky header when the browser scrolls one into view. */
+.feed-day-heading {
+  scroll-margin-top: 6rem;
+}
