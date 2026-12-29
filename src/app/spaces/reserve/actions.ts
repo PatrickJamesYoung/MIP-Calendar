@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { syncTasksSafely } from "@/lib/reservation-tasks/sync";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -284,6 +286,9 @@ export async function submitSpaceReservationAction(
     await supabase.from("spaces_reservations").delete().eq("id", resInsert.id);
     return { ok: false, error: "Could not record your policy acknowledgement. Please try again." };
   }
+
+  // ---- Create Macro tasks once the requester has their answer -------------
+  after(() => syncTasksSafely("spaces", resInsert.id));
 
   // ---- Ack email (best-effort) -------------------------------------------
   const ackReservation = {

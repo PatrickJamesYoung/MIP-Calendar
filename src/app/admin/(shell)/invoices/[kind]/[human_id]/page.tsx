@@ -6,6 +6,7 @@ import { loadReservationInvoice } from "@/lib/quickbooks/invoices";
 import { kindSchema } from "@/lib/quickbooks/model";
 import { zapierEnabled } from "@/lib/quickbooks/zapier";
 import { InvoiceEditor } from "../../invoice-editor";
+import { ReservationTasksPanel } from "@/components/admin/reservation-tasks-panel";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -39,5 +40,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ kind: 
       <Link className="underline" href="/admin/quickbooks">QuickBooks settings</Link>.
     </p>}
     {data && <InvoiceEditor initial={data.row} enabled={enabled} mode={mode} />}
+    {data && <ReservationTasksPanel kind={kind.data} humanId={human_id} only="invoice"
+      reservationId={(data.row.gear_reservation_id ?? data.row.spaces_reservation_id)!} />}
   </div>;
 }

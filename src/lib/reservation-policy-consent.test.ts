@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
-vi.mock("@/lib/gear/notion-tasks", () => ({ createGearRequestTasks: vi.fn() }));
+vi.mock("@/lib/reservation-tasks/sync", () => ({ syncTasksSafely: vi.fn() }));
 vi.mock("@/lib/gear/email", () => ({ sendGearTemplateEmail: vi.fn() }));
 vi.mock("@/lib/spaces/email", () => ({ sendSpaceTemplateEmail: vi.fn() }));
 vi.mock("@/lib/gear/notify", () => ({ notifyOrganizersOfNewGearRequest: vi.fn() }));
