@@ -79,6 +79,12 @@ test project.
 - Steps: desktop: open About and DC Resources; phone: open the menu button
 - Expect: every link listed opens; the logo loads from this site; the menu button reports open and closed
 
+## Combined-site header and footer (preview switch on)
+Shown only when `NEXT_PUBLIC_NEW_SITE=1`, or on Vercel previews of branches named `site-…`. With the switch off, the "Site header" flow above applies unchanged.
+- Start: any public page, desktop and phone
+- Steps: press Tab once, then Enter; desktop: open DC Resources and About by click, press Escape, click outside; phone: tap Menu, press Escape, tap a quick link
+- Expect: the first Tab stop is "Skip to content" and Enter moves focus past the header; menus open on click only, report open and closed, and Escape returns focus to the button that opened them; Calendar, Gear, Space, and Donate stay visible on a phone without opening the menu; the page you are on is marked in the header; the footer lists every destination; `/embed` pages show neither header nor footer; no sideways scrolling from 320px to 1280px
+
 ## Old calendar host redirects
 - Start: `https://calendar.movementinfrastructureproject.org/<any path>`
 - Steps: load the address

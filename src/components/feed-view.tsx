@@ -41,7 +41,7 @@ export function FeedView({ events }: FeedViewProps) {
 
         return (
           <section key={dayKey} aria-labelledby={`day-${dayKey}`}>
-            <div className="grid md:grid-cols-[120px_1fr] gap-4 md:gap-8">
+            <div className="grid md:grid-cols-[120px_minmax(0,1fr)] gap-4 md:gap-8">
               {/* Day header (Luma-style: big serif day number + weekday) */}
               <div className="md:sticky md:top-20 md:self-start">
                 <div className="flex md:flex-col items-baseline md:items-start gap-3 md:gap-0 pb-2 md:pb-0 border-b md:border-b-0 border-mip-gray-200">

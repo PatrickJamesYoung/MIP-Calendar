@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { NewSiteFooter } from "@/components/site/site-footer";
 
 export function SiteFooter() {
+  if (NEW_SITE_ENABLED) return <NewSiteFooter />;
   return (
     <footer className="w-full bg-mip-black text-mip-white mt-16">
       <div
