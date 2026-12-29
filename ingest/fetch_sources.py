@@ -3,11 +3,11 @@
 
 Outputs (one file per source, or per-org for Mobilize):
     raw_freedc.json
-    raw_busboys.json
+    raw_busboys.html
     raw_popville.html
     raw_grassroots.html
     raw_mobilize_{ORG_ID}.json   (6 files)
-    raw_rhizome.html             (best-effort; JS-rendered, often 0)
+    raw_rhizome.json
     raw_festival_center.ics
     raw_the_51st.xml             (Ghost RSS for the Civics Roundup tag)
     raw_grassroots_details.json  (per-event Free DC signals, see below)
@@ -91,9 +91,9 @@ def fetch_freedc() -> None:
 
 def fetch_busboys() -> None:
     _fetch(
-        "https://www.busboysandpoets.com/wp-json/wp/v2/events/more",
-        RUN_DIR / "raw_busboys.json",
-        kind="json",
+        "https://www.busboysandpoets.com/events-list/",
+        RUN_DIR / "raw_busboys.html",
+        kind="html",
     )
 
 
@@ -210,16 +210,15 @@ def fetch_mobilize() -> None:
 
 def fetch_rhizome() -> None:
     _fetch(
-        "https://www.rhizomedc.org/events-list/",
-        RUN_DIR / "raw_rhizome.html",
-        kind="html",
+        "https://www.rhizomedc.org/new-events?format=json",
+        RUN_DIR / "raw_rhizome.json",
+        kind="json",
     )
 
 
 def fetch_festival_center() -> None:
     _fetch(
-        "https://calendar.google.com/calendar/ical/"
-        "uulp2pem0sbujuv1lm7nq774jkkqahb5%40import.calendar.google.com/public/basic.ics",
+        "https://festivalcenter.org/events/list/?ical=1",
         RUN_DIR / "raw_festival_center.ics",
         kind="ics",
     )
@@ -285,25 +284,39 @@ def fetch_metro_dc_dsa() -> None:
             slugs.append(s)
 
     slugs = slugs[:_METRO_DC_DSA_MAX_SLUGS]
+    from source_state import load, save, today
+    from parse_metro_dc_dsa import _parse_one
+    from datetime import datetime, timedelta
+    expired = load("expired")
+    cutoff = (today() - timedelta(days=14)).isoformat()
+    expired = {s: d for s, d in expired.items() if d > cutoff and s in slugs}
+    slugs = [s for s in slugs if s not in expired]
+    counts = {"links": len(slug_matches), "expired": len(expired), "failed": 0}
     print(f"  [metro-dc-dsa] found {len(slug_matches)} slugs; fetching top {len(slugs)}")
 
-    def _fetch_one(slug: str) -> None:
+    def _fetch_one(slug: str):
         url = f"https://actionnetwork.org/events/{slug}?nowrapper=true"
         dest = RUN_DIR / f"raw_metro_dc_dsa_{slug}.html"
         _fetch(url, dest, kind="html")
+        return slug, _parse_one(dest.read_text(errors="replace"), url)
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         futures = [pool.submit(_fetch_one, s) for s in slugs]
-        for _ in as_completed(futures):
-            pass
+        for future in as_completed(futures):
+            slug, event = future.result()
+            if not event:
+                counts["failed"] += 1
+            elif datetime.strptime(event["date"], "%m/%d/%Y").date() < today():
+                expired[slug] = today().isoformat()
+    save("expired", expired)
+    (RUN_DIR / "dsa_stats.json").write_text(json.dumps(counts))
 
 
 def fetch_existing_rows() -> None:
     """Pull the dedup state from the calendar API and lay it out in the
     exact shape runner.py expects: a JSON list of [source, title, date, time]
-    tuples. If the endpoint is unreachable, write an empty list so runner.py
-    still runs (albeit without dedup — which is safe because our
-    POST /api/ingest/submissions is itself idempotent on external_id).
+    tuples. Fail closed on a production outage: occurrence keys differ
+    from legacy IDs, so URL-only protection isn't sufficient.
     """
     if not INGEST_API_BASE or not INGEST_BEARER_TOKEN:
         print("[dedup] INGEST_API_BASE / INGEST_BEARER_TOKEN not set — using empty existing_rows", file=sys.stderr)
@@ -323,11 +336,12 @@ def fetch_existing_rows() -> None:
         resp.raise_for_status()
         body = resp.json()
     except Exception as e:
-        print(f"[dedup] fetch failed: {e} — using empty existing_rows", file=sys.stderr)
-        (RUN_DIR / "existing_rows.json").write_text("[]", encoding="utf-8")
-        return
+        raise RuntimeError("Cannot safely submit without dedup state") from e
 
     rows = body.get("rows", [])
+    if not rows:
+        raise RuntimeError("Unexpected empty dedup state")
+    (RUN_DIR / "excluded.json").write_text(json.dumps(body.get("excluded", [])))
     # Force UTF-8 + ensure_ascii=False so unicode characters (e.g. \u2009
     # narrow-space in event titles) round-trip cleanly for runner.py.
     (RUN_DIR / "existing_rows.json").write_text(

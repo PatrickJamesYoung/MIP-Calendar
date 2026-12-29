@@ -69,6 +69,7 @@ const LLM_CLASSIFIED_SOURCES = new Set([
  */
 function externalIdFor(ev: RunnerEvent): string {
   if (ev.event_url && ev.event_url.trim()) {
+    if (ev.source === "Mobilize") return `${ev.event_url.trim()}|${ev.date}|${ev.time}`;
     return ev.event_url.trim();
   }
   return `${ev.source}|${ev.title}|${ev.date}`.toLowerCase().replace(/\s+/g, " ").trim();
