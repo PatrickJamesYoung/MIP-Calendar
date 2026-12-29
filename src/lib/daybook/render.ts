@@ -189,23 +189,57 @@ function rowHtml(row: Row, showTime: boolean): string {
   );
 }
 
+/** The ET calendar date `days` after an ISO date ("2026-12-31", 1 -> "2027-01-01"). */
+function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return "";
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Heading for one day's rows, or "" for no heading. */
+type BandLabel = (day: string, dayCount: number) => string;
+
+/** Weekly edition: one band per day, in the order the days first appear. */
+const weeklyBand: BandLabel = (day, dayCount) =>
+  // An item with no date gets its own band once other days are shown,
+  // so it cannot read as part of the day above it.
+  day ? dayHeading(day) : dayCount > 1 ? "Date not listed" : "";
+
 /**
- * Lay out a section's rows. The daily edition is a flat list. The weekly
- * edition groups rows under a gray band for each day, in the order the
- * days first appear, so no line needs its own date.
+ * Daily edition, for a section that covers today and tomorrow: every row
+ * sits under "Today" or "Tomorrow" so no reader has to work out the day.
  */
-function renderRows(rows: Row[], edition: DaybookEdition): string {
+function todayTomorrowBand(publicationDate: string): BandLabel {
+  const tomorrow = addDays(publicationDate, 1);
+  return (day) => {
+    if (!day) return "Date not listed";
+    if (day === publicationDate) return `Today \u00b7 ${dayHeading(day)}`;
+    if (day === tomorrow) return `Tomorrow \u00b7 ${dayHeading(day)}`;
+    return dayHeading(day);
+  };
+}
+
+/**
+ * Lay out a section's rows. The daily edition is a flat list unless the
+ * section passes `dailyBand`. The weekly edition groups rows under a gray
+ * band for each day, in the order the days first appear, so no line needs
+ * its own date.
+ */
+function renderRows(rows: Row[], edition: DaybookEdition, dailyBand?: BandLabel): string {
   if (rows.length === 0) return "";
   const showTime = rows.some((r) => r.time);
   const span = showTime ? ' colspan="2"' : "";
   const lines: string[] = [];
-  if (edition === "weekly") {
+  const bandFor = edition === "weekly" ? weeklyBand : dailyBand;
+  if (bandFor) {
     const days: string[] = [];
     for (const r of rows) if (!days.includes(r.day)) days.push(r.day);
+    // Daily bands always run in date order, undated last, whatever order
+    // the source listed the rows in.
+    if (edition !== "weekly") days.sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
     for (const day of days) {
-      // An item with no date gets its own band once other days are shown,
-      // so it cannot read as part of the day above it.
-      const band = day ? dayHeading(day) : days.length > 1 ? "Date not listed" : "";
+      const band = bandFor(day, days.length);
       if (band) {
         lines.push(
           `<tr><td${span} bgcolor="${BRAND.band}" style="background-color:${BRAND.band};padding:6px 10px;${labelStyle(11, "#333333")}">` +
@@ -260,7 +294,9 @@ export function renderEmailHtml(comp: DaybookComposition): string {
       // The calendar feed's organizer field can carry a bare email address
       // (ICS "mailto:"). Never print someone's address in the newsletter.
       meta: [[it.location, it.organizer?.includes("@") ? null : it.organizer].filter(Boolean).join(" · ")],
-    })), ed),
+      // The daily edition lists today's and tomorrow's events under their
+      // own headings.
+    })), ed, todayTomorrowBand(comp.publication_date)),
     `From the Movement Infrastructure Project's Movement Calendar. ` +
       `<a href="${MOVEMENT_CALENDAR_URL}" style="${LINK_STYLE}">Click here</a> ` +
       `to see what's happening in our movement or to submit your event!`,

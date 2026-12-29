@@ -445,3 +445,94 @@ describe("rendered email", () => {
     }
   });
 });
+
+describe("Movement Calendar in the daily edition", () => {
+  const BAND = 'bgcolor="#f4f4f4"';
+  const ev = (title: string, start: string) => ({ title, start });
+  const render = (items: Record<string, unknown>[], date = MONDAY, edition: "daybook" | "weekly" = "daybook") => {
+    // Only the Movement Calendar has items, so every band in the output is its own.
+    const only: Partial<Record<SourceKey, SourceRecord>> = {};
+    for (const key of SOURCE_KEYS) only[key] = { ok: true, payload: { items: [] } };
+    only.mip_calendar = { ok: true, payload: { items } };
+    const built = buildComposition({ publication_date: date, edition, sources: only });
+    return { built, html: renderEmailHtml(built.composition), items };
+  };
+  const bands = (html: string) =>
+    [...html.matchAll(/<td[^>]*bgcolor="#f4f4f4"[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
+
+  it("puts today's and tomorrow's events under their own headings", () => {
+    const { built, html, items } = render([
+      ev("Morning picket", "2026-12-28T09:00:00-05:00"),
+      ev("Evening vigil", "2026-12-28T18:00:00-05:00"),
+      ev("Tenant meeting", "2026-12-29T19:00:00-05:00"),
+    ]);
+    expect(bands(html)).toEqual(["Today · Monday, December 28", "Tomorrow · Tuesday, December 29"]);
+    const at = (s: string) => html.indexOf(s);
+    expect(at("Today · Monday")).toBeLessThan(at("Morning picket"));
+    expect(at("Morning picket")).toBeLessThan(at("Evening vigil"));
+    expect(at("Evening vigil")).toBeLessThan(at("Tomorrow · Tuesday"));
+    expect(at("Tomorrow · Tuesday")).toBeLessThan(at("Tenant meeting"));
+    expect(validate(built, items.length).passed).toBe(true);
+  });
+
+  it("shows only the Tomorrow heading when nothing is listed today", () => {
+    const { built, html, items } = render([ev("Tenant meeting", "2026-12-29T19:00:00-05:00")]);
+    expect(bands(html)).toEqual(["Tomorrow · Tuesday, December 29"]);
+    expect(validate(built, items.length).passed).toBe(true);
+  });
+
+  it("shows only the Today heading when nothing is listed tomorrow", () => {
+    const { html } = render([ev("Morning picket", "2026-12-28T09:00:00-05:00")]);
+    expect(bands(html)).toEqual(["Today · Monday, December 28"]);
+  });
+
+  it("keeps Today first even if the source lists tomorrow's event first", () => {
+    const { html } = render([
+      ev("Tenant meeting", "2026-12-29T19:00:00-05:00"),
+      ev("Morning picket", "2026-12-28T09:00:00-05:00"),
+    ]);
+    expect(bands(html)).toEqual(["Today · Monday, December 28", "Tomorrow · Tuesday, December 29"]);
+    expect(html.indexOf("Morning picket")).toBeLessThan(html.indexOf("Tenant meeting"));
+  });
+
+  it("works out tomorrow across a month and year end", () => {
+    const { html } = render(
+      [ev("Watch night", "2026-12-31T22:00:00-05:00"), ev("New Year march", "2027-01-01T12:00:00-05:00")],
+      "2026-12-31",
+    );
+    expect(bands(html)).toEqual(["Today · Thursday, December 31", "Tomorrow · Friday, January 1"]);
+  });
+
+  it("files a late-evening event under the Eastern day it starts on", () => {
+    // 11:30 PM ET on the 28th is already the 29th in UTC.
+    const { html } = render([ev("Late vigil", "2026-12-29T04:30:00Z")]);
+    expect(bands(html)).toEqual(["Today · Monday, December 28"]);
+  });
+
+  it("labels an event outside the two days by its date instead of guessing", () => {
+    const { html } = render([
+      ev("Morning picket", "2026-12-28T09:00:00-05:00"),
+      ev("Stray", "2026-12-30T09:00:00-05:00"),
+    ]);
+    expect(bands(html)).toEqual(["Today · Monday, December 28", "Wednesday, December 30"]);
+  });
+
+  it("leaves the other daily sections as flat lists", () => {
+    const built = buildComposition({ publication_date: MONDAY, edition: "daybook", sources: sources() });
+    const html = renderEmailHtml(built.composition);
+    // The sample calendar has two events, both today: one band in the whole email.
+    expect(html.split(BAND).length - 1).toBe(1);
+    expect(bands(html)).toEqual(["Today · Monday, December 28"]);
+  });
+
+  it("leaves the weekly planner on plain day headings", () => {
+    const { html } = render(
+      [ev("Morning picket", "2026-12-28T09:00:00-05:00"), ev("Tenant meeting", "2026-12-29T19:00:00-05:00")],
+      "2026-12-27",
+      "weekly",
+    );
+    expect(bands(html)).toEqual(["Monday, December 28", "Tuesday, December 29"]);
+    expect(html).not.toContain("Today ·");
+    expect(html).not.toContain("Tomorrow ·");
+  });
+});

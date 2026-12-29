@@ -134,17 +134,23 @@ def fetch_mip_calendar() -> FetchResult:
         return FetchResult(ok=True, http_status=resp.status, payload={"items": items, "raw_bytes": len(text)})
 
 
-def _window_et(publication_date: str, edition: str) -> tuple[datetime, datetime]:
+# The daily edition lists Movement Calendar events for today and tomorrow,
+# so readers get a day's notice. Every other source stays on a single day.
+MIP_CALENDAR_DAILY_SPAN_DAYS = 2
+
+
+def _window_et(publication_date: str, edition: str, *, daily_span: int = 1) -> tuple[datetime, datetime]:
     """Return the inclusive ET window matching the publication.
 
-    daybook -> single day (00:00-24:00 America/New_York on publication_date)
+    daybook -> single day (00:00-24:00 America/New_York on publication_date),
+               or `daily_span` days starting that day
     weekly  -> that day plus the following 6 days (Sun -> Sat inclusive)
 
     Returns aware UTC datetimes so comparisons with parsed ICS values are
     straightforward and DST-safe.
     """
     pub = date.fromisoformat(publication_date)
-    span = 7 if edition == "weekly" else 1
+    span = 7 if edition == "weekly" else daily_span
     start_et = datetime.combine(pub, dtime.min, tzinfo=ET)
     end_et = datetime.combine(pub + timedelta(days=span), dtime.min, tzinfo=ET)
     return start_et.astimezone(timezone.utc), end_et.astimezone(timezone.utc)
@@ -170,7 +176,7 @@ def _to_aware_utc(value: Any) -> datetime | None:
 
 
 def _parse_ics(text: str, *, publication_date: str, edition: str) -> list[dict]:
-    """Extract VEVENTs whose start falls inside the ET window for this pub.
+    """Extract Movement Calendar VEVENTs that start inside this pub's window.
 
     The current MIP Calendar export contains no RRULE entries, so we don't
     need dateutil recurrence expansion. If RRULE support is added upstream,
@@ -181,8 +187,11 @@ def _parse_ics(text: str, *, publication_date: str, edition: str) -> list[dict]:
         { title, start, end?, location?, url?, organizer? }
     Times are emitted in ISO 8601 America/New_York so the composer and
     renderer can use them directly.
+
+    The daily edition's window is today and tomorrow; the renderer puts
+    each day under its own heading.
     """
-    win_start, win_end = _window_et(publication_date, edition)
+    win_start, win_end = _window_et(publication_date, edition, daily_span=MIP_CALENDAR_DAILY_SPAN_DAYS)
     cal = ICalendar.from_ical(text)
 
     items: list[dict] = []
