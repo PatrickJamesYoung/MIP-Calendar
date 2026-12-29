@@ -216,38 +216,32 @@ a:hover > .home-go .site-arrow {
   background: var(--mip-ink);
   color: var(--mip-white);
 }
-/* The photo is drawn a little taller than its frame and pinned to the top,
-   so the sky, balloons and speakers show and the people standing below them
-   fall in the darkest part of the fade, behind the text. */
-.home-hero-frame {
-  aspect-ratio: 1 / 1;
+/* The photo sits above a solid Ink block that carries the next event, so
+   the picture stays clear and the text never runs over it. A short fade
+   joins the two. --hero-focus says which part of the photo to keep when it
+   is cropped. */
+.home-hero-shot {
+  position: relative;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
 }
-.home-hero-frame img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 116%;
-  object-fit: cover;
-  object-position: 42% 0;
-}
-/* Style guide photo treatment: a tall fade that starts 5% down and reaches
-   solid Ink where the text sits. */
-.home-hero-frame::after {
-  content: "";
+.home-hero-shot img {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-focus, 50% 50%);
+}
+.home-hero-frame[data-next] .home-hero-shot::after {
+  content: "";
+  position: absolute;
+  inset: 55% 0 0 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, rgb(27 18 54 / 0) 5%, rgb(27 18 54 / 1) 64%);
+  background: linear-gradient(to bottom, rgb(27 18 54 / 0), rgb(27 18 54 / 1));
 }
 .home-next {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  padding: 1.25rem;
+  padding: 0.5rem 1.25rem 1.25rem;
 }
 .home-next-kicker {
   display: flex;
@@ -294,11 +288,11 @@ a:hover > .home-go .site-arrow {
   .home-hero-photo::before {
     inset: 20px -20px -20px 20px;
   }
-  .home-hero-frame {
-    aspect-ratio: 5 / 6;
+  .home-hero-shot {
+    aspect-ratio: 5 / 4;
   }
   .home-next {
-    padding: 1.5rem;
+    padding: 0.5rem 1.5rem 1.5rem;
   }
 }
 

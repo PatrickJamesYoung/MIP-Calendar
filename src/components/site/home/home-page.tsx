@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { MipSiteHeader } from "@/components/mip-site-header";
@@ -46,6 +47,9 @@ const VALUES: { name: string; text: string }[] = [
     text: "We are committed to supporting transformative political, social and economic change to build a more equitable world.",
   },
 ];
+
+// Which part of the hero photo to keep when it is cropped (across, down).
+const HERO_FOCUS = { "--hero-focus": "62% 40%" } as CSSProperties;
 
 function Arrow() {
   return <ArrowRight className="site-arrow" size={18} strokeWidth={2.25} aria-hidden />;
@@ -96,17 +100,19 @@ export async function HomePage() {
               </p>
             </div>
             <div className="home-hero-photo">
-              <div className="home-hero-frame">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/site/home/speakers-at-sunset-800.webp"
-                  srcSet="/site/home/speakers-at-sunset-800.webp 800w, /site/home/speakers-at-sunset-1600.webp 1600w"
-                  sizes="(min-width: 900px) 44vw, 100vw"
-                  width={1600}
-                  height={1200}
-                  alt="Two PA speakers on stands and clusters of balloons against a sunset sky."
-                  fetchPriority="high"
-                />
+              <div className="home-hero-frame" data-next={nextUp ? "" : undefined}>
+                <div className="home-hero-shot" style={HERO_FOCUS}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/site/home/moral-monday-800.webp"
+                    srcSet="/site/home/moral-monday-800.webp 800w, /site/home/moral-monday-1600.webp 1600w"
+                    sizes="(min-width: 900px) 44vw, 100vw"
+                    width={1600}
+                    height={1200}
+                    alt="A crowd holding signs gathers around a small stage and a PA speaker at a Moral Monday rally, with the Washington Monument behind."
+                    fetchPriority="high"
+                  />
+                </div>
                 {nextUp && (
                   <div className="home-next">
                     <p className="home-next-kicker">
