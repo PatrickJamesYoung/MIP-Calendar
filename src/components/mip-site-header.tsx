@@ -87,8 +87,8 @@ const NAV: NavItem[] = [
   },
 ];
 
-const LOGO_SRC =
-  "https://images.squarespace-cdn.com/content/v1/65933fec321af07a2e0932d7/6b4e75e4-9bdc-4a92-9202-823e3f4fcffd/MovementInfrastructureProject-02.png?format=1500w";
+// Served from this app so the header does not depend on Squarespace.
+const LOGO_SRC = "/brand/mip-logo.png";
 
 export function MipSiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -112,8 +112,8 @@ export function MipSiteHeader() {
           <img
             src={LOGO_SRC}
             alt="Movement Infrastructure Project"
-            width={155}
-            height={87}
+            width={89}
+            height={50}
             className="block h-[50px] w-auto"
             loading="eager"
           />

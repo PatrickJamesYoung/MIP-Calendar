@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateBadge, formatTimeRange } from "@/lib/utils";
 import type { CalendarEvent } from "@/lib/types";
+import { SmartImg } from "@/components/ui/smart-img";
 
 // Featured-events embed. Renders only events flagged is_featured=true whose
 // featured_until has not passed. Two layouts:
@@ -119,13 +120,12 @@ function ListCard({ event }: { event: CalendarEvent }) {
       style={{ borderRadius: "var(--radius-button)" }}
     >
       {event.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <SmartImg
           src={event.image_url}
           alt=""
+          sizes="80px"
           className="shrink-0 w-20 h-20 object-cover"
           style={{ borderRadius: "var(--radius-button)" }}
-          loading="lazy"
         />
       ) : (
         <div
@@ -214,13 +214,12 @@ function StripCard({ event }: { event: CalendarEvent }) {
       style={{ borderRadius: "var(--radius-button)" }}
     >
       {event.image_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <SmartImg
           src={event.image_url}
           alt=""
+          sizes="56px"
           className="shrink-0 w-14 h-14 object-cover"
           style={{ borderRadius: "var(--radius-button)" }}
-          loading="lazy"
         />
       ) : (
         <div

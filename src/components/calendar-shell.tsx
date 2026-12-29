@@ -14,6 +14,8 @@ import { todayYmd } from "@/lib/calendar-utils";
 interface CalendarShellProps {
   events: CalendarEvent[];
   overlays: OverlayCalendar[];
+  /** Passed to FeaturedBar; pages with their own h1 pass 2. */
+  featuredHeadingLevel?: 1 | 2;
 }
 
 type ViewMode = "feed" | "3day" | "week" | "month";
@@ -22,7 +24,11 @@ type ViewMode = "feed" | "3day" | "week" | "month";
  * Client wrapper that owns filter + view state and passes filtered events
  * down to the featured bar and the currently selected view.
  */
-export function CalendarShell({ events, overlays }: CalendarShellProps) {
+export function CalendarShell({
+  events,
+  overlays,
+  featuredHeadingLevel = 1,
+}: CalendarShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -120,7 +126,7 @@ export function CalendarShell({ events, overlays }: CalendarShellProps) {
 
   return (
     <>
-      <FeaturedBar events={featuredEvents} />
+      <FeaturedBar events={featuredEvents} headingLevel={featuredHeadingLevel} />
 
       <main
         className="calendar-scaled flex-1 mx-auto w-full px-6 py-6"

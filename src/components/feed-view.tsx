@@ -35,6 +35,9 @@ export function FeedView({ events }: FeedViewProps) {
         const monthShort = displayDate.toLocaleDateString("en-US", {
           month: "short",
         });
+        const monthLong = displayDate.toLocaleDateString("en-US", {
+          month: "long",
+        });
 
         return (
           <section key={dayKey} aria-labelledby={`day-${dayKey}`}>
@@ -56,13 +59,18 @@ export function FeedView({ events }: FeedViewProps) {
                       {monthShort}
                     </span>
                   </div>
-                  <div
+                  {/* A real heading so screen-reader users can jump from
+                      day to day; event titles below are h3. */}
+                  <h2
                     className="text-sm font-semibold mt-0 md:mt-1"
                     style={{ color: "var(--color-mip-purple)" }}
                     id={`day-${dayKey}`}
+                    aria-label={`${
+                      isToday ? "Today, " : isTomorrow ? "Tomorrow, " : ""
+                    }${weekday}, ${monthLong} ${dayNumber}`}
                   >
                     {isToday ? "Today" : isTomorrow ? "Tomorrow" : weekday}
-                  </div>
+                  </h2>
                 </div>
               </div>
 

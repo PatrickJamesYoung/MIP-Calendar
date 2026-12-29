@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Minus, Plus, ShoppingCart, Search, X } from "lucide-react";
+import { SmartImg } from "@/components/ui/smart-img";
 
 interface Item {
   id: string;
@@ -185,6 +186,7 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
             />
           </div>
           <select
+            aria-label="Filter by category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             className="rounded-md border border-mip-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-mip-purple/40"
@@ -242,10 +244,10 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
                     }`}
                   >
                     {it.photo_url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <SmartImg
                         src={it.photo_url}
                         alt={it.name}
+                        sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
                         className="w-full aspect-[4/3] object-cover bg-mip-gray-100"
                       />
                     )}
@@ -443,10 +445,10 @@ function ItemModal({
 
         <div className="max-h-[70vh] overflow-y-auto">
           {item.photo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <SmartImg
               src={item.photo_url}
               alt={item.name}
+              sizes="(min-width: 640px) 640px, 100vw"
               className="w-full aspect-[4/3] object-cover bg-mip-gray-100"
             />
           )}
