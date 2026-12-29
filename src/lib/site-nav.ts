@@ -82,7 +82,6 @@ export const ABOUT_GROUP: NavGroup = {
   label: "About",
   links: [
     { label: "About MIP", href: content("/about") },
-    { label: "Organizing Partners", href: content("/organizing-partners") },
     { label: "Updates", href: content("/updates") },
     { label: "Music", href: content("/music") },
     { label: "Contact", href: content("/contact") },
