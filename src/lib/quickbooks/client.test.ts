@@ -1,23 +1,16 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-const mocks = vi.hoisted(() => ({
-  row: {} as Record<string, unknown>, failUpdate: false, busy: false, order: [] as string[],
-}));
+const m = vi.hoisted(() => ({ acquired: true, rpc: vi.fn(), released: [] as unknown[][] }));
 vi.mock("@/lib/supabase/admin", () => ({
   createAdminClient: () => ({
-    rpc: async () => ({ data: !mocks.busy, error: null }),
+    rpc: m.rpc,
     from: (table: string) => {
-      let patch: Record<string, unknown> | undefined;
+      const filters: unknown[] = [table];
       const chain = {
-        select: () => chain, eq: () => chain, delete: () => chain,
-        update: (v: Record<string, unknown>) => { patch = v; return chain; },
-        maybeSingle: async () => ({ data: structuredClone(mocks.row), error: null }),
+        delete: () => chain,
+        eq: (column: string, value: unknown) => { filters.push(column, value); return chain; },
         then: (resolve: (r: unknown) => unknown) => {
-          if (table === "qbo_connection" && patch) {
-            if (mocks.failUpdate) return Promise.resolve(resolve({ error: { message: "unavailable" } }));
-            mocks.order.push(patch.tokens_encrypted === "" ? "clear" : "disable");
-            Object.assign(mocks.row, patch);
-          }
+          m.released.push(filters);
           return Promise.resolve(resolve({ error: null }));
         },
       };
@@ -25,70 +18,30 @@ vi.mock("@/lib/supabase/admin", () => ({
     },
   }),
 }));
-import { disconnectCompany, encryptTokens, qbo } from "./client";
+import { withLock } from "./client";
 
 beforeEach(() => {
-  vi.stubEnv("QBO_CLIENT_ID", "test-client");
-  vi.stubEnv("QBO_CLIENT_SECRET", "test-secret");
-  vi.stubEnv("QBO_REDIRECT_URI", "https://portal.example/api/quickbooks/callback");
-  vi.stubEnv("QBO_ENVIRONMENT", "sandbox");
-  vi.stubEnv("QBO_TOKEN_ENCRYPTION_KEY", Buffer.alloc(32, 1).toString("base64"));
-  mocks.failUpdate = false; mocks.busy = false; mocks.order = [];
-  mocks.row = {
-    realm_id: "123", environment: "sandbox", company_name: "Test Company",
-    tokens_encrypted: encryptTokens({ access_token: "test-access", refresh_token: "test-refresh", expires_in: 3600 }),
-    access_expires_at: new Date(Date.now() + 3600000).toISOString(),
-    enabled: true, auto_send_disabled_confirmed: true,
-  };
-  vi.stubGlobal("fetch", vi.fn(async () => {
-    mocks.order.push("revoke");
-    return new Response("{}", { status: 200 });
-  }));
+  m.acquired = true; m.released = [];
+  m.rpc.mockReset().mockImplementation(async () => ({ data: m.acquired, error: null }));
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-describe("QuickBooks disconnect and request boundary", () => {
-  it("disables, revokes, then removes local credentials without losing company identity", async () => {
-    await disconnectCompany("123");
-    expect(mocks.order).toEqual(["disable", "revoke", "clear"]);
-    expect(mocks.row).toMatchObject({ enabled: false, auto_send_disabled_confirmed: false,
-      tokens_encrypted: "", realm_id: "123" });
-    const [url, init] = vi.mocked(fetch).mock.calls[0];
-    expect(url).toBe("https://developer.api.intuit.com/v2/oauth2/tokens/revoke");
-    expect(JSON.parse(String(init?.body))).toEqual({ token: "test-refresh" });
+describe("invoice lock", () => {
+  it("runs the work under a qbo_locks lock and releases only its own lock", async () => {
+    await expect(withLock("invoice:1", async () => "done")).resolves.toBe("done");
+    const [name, args] = m.rpc.mock.calls[0];
+    expect(name).toBe("qbo_acquire_lock");
+    expect(args.p_resource).toBe("invoice:1");
+    expect(m.released).toEqual([["qbo_locks", "resource", "invoice:1", "owner", args.p_owner]]);
   });
-  it("retains retryable credentials but disables invoicing on an ambiguous timeout", async () => {
-    vi.mocked(fetch).mockRejectedValueOnce(new Error("timeout"));
-    await expect(disconnectCompany("123")).rejects.toThrow("could not be confirmed");
-    expect(mocks.row.enabled).toBe(false);
-    expect(mocks.row.tokens_encrypted).not.toBe("");
+  it("releases the lock when the work fails", async () => {
+    await expect(withLock("invoice:1", async () => { throw new Error("boom"); })).rejects.toThrow("boom");
+    expect(m.released).toHaveLength(1);
   });
-  it("does not claim success on provider rejection", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(new Response("{}", { status: 401 }));
-    await expect(disconnectCompany("123")).rejects.toThrow("not confirmed");
-    expect(mocks.row.tokens_encrypted).not.toBe("");
-  });
-  it("blocks wrong-company and concurrent requests before any change", async () => {
-    await expect(disconnectCompany("999")).rejects.toThrow("Company changed");
-    mocks.busy = true;
-    await expect(disconnectCompany("123")).rejects.toThrow("Another invoice");
-    expect(fetch).not.toHaveBeenCalled();
-  });
-  it("does not revoke if local disabling fails", async () => {
-    mocks.failUpdate = true;
-    await expect(disconnectCompany("123")).rejects.toThrow("Could not disable");
-    expect(fetch).not.toHaveBeenCalled();
-  });
-  it("makes repeat disconnect idempotent", async () => {
-    await disconnectCompany("123");
-    await disconnectCompany("123");
-    expect(fetch).toHaveBeenCalledTimes(1);
-  });
-  it("refuses reads and writes after disconnect", async () => {
-    await disconnectCompany("123");
-    vi.mocked(fetch).mockClear();
-    await expect(qbo("query")).rejects.toThrow("disconnected");
-    await expect(qbo("invoice", {})).rejects.toThrow("disabled");
-    expect(fetch).not.toHaveBeenCalled();
+  it("does not run the work when another operation holds the lock", async () => {
+    m.acquired = false;
+    const work = vi.fn();
+    await expect(withLock("invoice:1", work)).rejects.toThrow("Another invoice operation");
+    expect(work).not.toHaveBeenCalled();
+    expect(m.released).toHaveLength(0);
   });
 });

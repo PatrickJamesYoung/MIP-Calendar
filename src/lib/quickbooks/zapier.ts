@@ -13,14 +13,12 @@ import type { InvoiceDraft, InvoiceSnapshot, ReservationKind } from "./model";
  * invoice exists. The portal marks an invoice created only after the
  * authenticated callback reports the QuickBooks invoice ID.
  */
-export function zapierEnabled(): boolean {
-  return !!process.env.ZAPIER_INVOICE_WEBHOOK_URL;
-}
-
 export function zapierConfiguration() {
   const webhookUrl = process.env.ZAPIER_INVOICE_WEBHOOK_URL || "";
   const callbackSecret = process.env.ZAPIER_INVOICE_CALLBACK_SECRET || "";
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://app.movementinfrastructureproject.org").replace(/\/$/, "");
+  if (!webhookUrl)
+    throw new Error("Invoicing is not set up: Zapier is not configured. Set ZAPIER_INVOICE_WEBHOOK_URL and ZAPIER_INVOICE_CALLBACK_SECRET (see docs/quickbooks-invoicing.md).");
   let host = "";
   try { host = new URL(webhookUrl).hostname; } catch { /* handled below */ }
   if (!webhookUrl.startsWith("https://") || !/(^|\.)zapier\.com$/.test(host))

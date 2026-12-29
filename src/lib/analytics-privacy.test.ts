@@ -7,9 +7,9 @@ describe("analytics privacy boundary", () => {
       .toBe("https://mip.example/gear");
   });
   it.each([
-    "/admin", "/admin/quickbooks", "/admin/invoices/gear/G-123",
+    "/admin", "/admin/ingestion", "/admin/invoices/gear/G-123",
     "/admin/login?next=private", "/auth/callback?code=secret",
-    "/api/quickbooks/callback?code=secret", "/gear/reserve?answers=private",
+    "/api/zapier/invoice-callback?code=secret", "/gear/reserve?answers=private",
     "/spaces/reserve", "/gear/thanks/G-123", "/unknown",
   ])("blocks private or unknown path %s", path => {
     expect(safeAnalyticsUrl(`https://mip.example${path}`)).toBeNull();
