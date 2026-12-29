@@ -65,7 +65,7 @@ def main() -> int:
     skipped = (post_response.get("skipped_count") or 0) if post_response else 0
     needs_review = (post_response.get("needs_review_count") or 0) if post_response else 0
 
-    subject_suffix = f"{total_new} new"
+    subject_suffix = f"{total_new} candidates"
     if inserted is not None:
         subject_suffix += f" \u00b7 {inserted} submitted"
     if needs_review:

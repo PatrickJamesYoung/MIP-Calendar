@@ -9,8 +9,7 @@ classified as "Submit" have `submit == "Submit"` and the rest stay
 "Don't Submit".
 
 Batching cuts the number of Sonar calls by ~10-15x on a typical day
-(10-20 candidates per run). We keep a small per-event fallback for the
-rare case where the batch response can't be parsed.
+(10-20 candidates per run). Retry at most once per batch.
 
 Reads env:
     PPLX_API_KEY  — Perplexity API key for Sonar (optional; if unset, this
@@ -25,6 +24,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import time
 from datetime import datetime
 from source_state import load, save, today
 import os
@@ -193,62 +193,24 @@ def _parse_batch_response(text: str, expected: int) -> list[str] | None:
 # ---------------------------------------------------------------------------
 
 
-def _classify_one_fallback(ev: dict) -> str:
-    """Per-event fallback when the batch parse fails. Same shape as before."""
-    payload = {
-        "model": "sonar",
-        "messages": [
-            {
-                "role": "system",
-                "content": POLICY + (
-                    "Given an event title and description, decide if this is a "
-                    "progressive movement / political / activist / social-justice / "
-                    "community-organizing event. Output ONLY 'Submit' or 'Don't Submit'."
-                ),
-            },
-            {
-                "role": "user",
-                "content": (
-                    f"Title: {ev.get('title', '')}\n"
-                    f"Description: {(ev.get('description') or '')[:DESC_MAX_CHARS]}"
-                ),
-            },
-        ],
-        "max_tokens": 40,
-        "temperature": 0,
-    }
-    try:
-        text = _sonar_call(payload)
-    except Exception as e:  # noqa: BLE001
-        print(f"  [llm] fallback failed for {ev.get('title')!r}: {e}", file=sys.stderr)
-        return ""
-    return _parse_verdict(text)
-
-
 def classify_batch(events: list[dict]) -> list[str]:
-    """
-    Classify a batch of up to BATCH_SIZE events in one Sonar call.
-    On parse or transport failure, fall back to per-event calls.
-    """
+    """Bound requests even if a whole batch fails. Empty verdicts stay retryable."""
     if not events:
         return []
     payload = _build_batch_payload(events)
-    try:
-        text = _sonar_call(payload)
-    except Exception as e:  # noqa: BLE001
-        print(f"  [llm] batch call failed ({len(events)} events): {e}", file=sys.stderr)
-        return [""] * len(events)
-
-    parsed = _parse_batch_response(text, len(events))
-    if parsed is not None:
-        return parsed
-
-    print(
-        f"  [llm] batch response unparseable ({len(events)} events); "
-        f"falling back to per-event calls. Raw head: {text[:200]!r}",
-        file=sys.stderr,
-    )
-    return [_classify_one_fallback(ev) for ev in events]
+    for attempt in range(2):
+        if attempt:
+            time.sleep(6)
+        try:
+            parsed = _parse_batch_response(_sonar_call(payload), len(events))
+            if parsed is not None and all(parsed):
+                return parsed
+            print("[llm] incomplete batch", file=sys.stderr)
+        except Exception as error:
+            print(f"[llm] batch failed: {error}", file=sys.stderr)
+            if isinstance(error, urllib.error.HTTPError) and error.code in (400, 401, 403):
+                break
+    return [""] * len(events)
 
 
 def _chunks(seq: list[dict], size: int) -> Iterable[list[dict]]:

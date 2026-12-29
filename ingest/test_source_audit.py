@@ -13,6 +13,11 @@ from cross_source_dedup import dedupe
 
 
 class AuditTest(unittest.TestCase):
+    def test_bounded_retry(self):
+        with patch.object(c.time, "sleep"), patch.object(c, "_sonar_call", return_value="bad") as call:
+            self.assertEqual(c.classify_batch([{}]*20), [""]*20)
+            self.assertEqual(call.call_count, 2)
+
     def test_verdict_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
