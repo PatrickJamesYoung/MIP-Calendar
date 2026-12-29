@@ -34,6 +34,10 @@ export const NAV: NavEntry[] = [
     leaf: { href: "/admin/wiki", label: "Wiki" },
   },
   {
+    kind: "link",
+    leaf: { href: "/admin/site", label: "Website" },
+  },
+  {
     kind: "group",
     group: {
       label: "Calendar",

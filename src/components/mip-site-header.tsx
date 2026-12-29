@@ -159,6 +159,8 @@ function LegacyMipSiteHeader() {
           )}
 
           {/* Persistent Subscribe CTA — always visible top-right on desktop */}
+          {/* This header uses plain links throughout, like the Squarespace one it mirrors. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a
             href="/subscribe"
             className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-mip-purple px-4 py-2 text-[14px] font-medium text-white hover:opacity-90 transition-opacity"
@@ -190,6 +192,7 @@ function LegacyMipSiteHeader() {
             style={{ maxWidth: "1200px" }}
           >
             {/* Persistent Subscribe CTA at top of mobile drawer */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/subscribe"
               className="mb-3 inline-flex items-center justify-center gap-2 rounded-full bg-mip-purple px-4 py-3 text-[15px] font-medium text-white"

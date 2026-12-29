@@ -151,6 +151,8 @@ export function AdminMobileNav({ role, email }: Props) {
               <div className="text-xs text-mip-gray-500 truncate" title={email}>
                 {email}
               </div>
+              {/* Signing out is a server route, not a page, so it needs a full request. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a
                 href="/admin/logout"
                 className="block w-full text-center px-3 py-2 mip-button-text text-sm border border-mip-gray-300 hover:bg-mip-gray-100"

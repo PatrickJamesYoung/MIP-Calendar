@@ -85,6 +85,19 @@ Shown only when `NEXT_PUBLIC_NEW_SITE=1`, or on Vercel previews of branches name
 - Steps: press Tab once, then Enter; desktop: open DC Resources and About by click, press Escape, click outside; phone: tap Menu, press Escape, tap a quick link
 - Expect: the first Tab stop is "Skip to content" and Enter moves focus past the header; menus open on click only, report open and closed, and Escape returns focus to the button that opened them; Calendar, Gear, Space, and Donate stay visible on a phone without opening the menu; the page you are on is marked in the header; the footer lists every destination; `/embed` pages show neither header nor footer; no sideways scrolling from 320px to 1280px
 
+## Website pages and updates: writing and publishing (admin)
+Admin only, under Website in the admin menu. Uses the tables from migrations 0400 and 0401.
+- Start: `/admin/site`
+- Steps: New page; pick Page or Update; type a title (the address fills in); Create draft; write text with headings, a list, a link, and an image; Save draft; Preview; Publish; change the title and Save draft; Publish changes; change it again, Save draft, then Discard unpublished changes; Unpublish; Archive; Restore as draft
+- Expect: a new item starts as a draft; an address already used by another part of the site (for example `/gear`) is refused for pages; an image cannot be added without a description, and Publish is refused while any image lacks one; Save draft on a published page leaves the public version untouched, shows "Published, with unpublished changes", and Preview shows the draft under a yellow bar; Publish changes replaces the public version; Discard returns the editor to the published text; Unpublish and Archive take the page off the public site; Delete is offered only for an item that has never been published; "Unsaved changes" shows until saved and the browser warns before leaving
+- Page settings (address, summary, lead image, search title and description, hide from search engines) apply as soon as Save settings is pressed, including on a published page; a lead image needs a description; changing the address of a page that has been published adds a permanent redirect row from the old address
+
+## Website pages and updates: public view (preview switch on)
+Answer 404 unless `NEXT_PUBLIC_NEW_SITE=1` or a Vercel preview of a `site-…` branch.
+- Start: `/<address>` for a published page, `/updates`, `/updates/<address>`
+- Steps: load each; load an address that does not exist; load a draft's address
+- Expect: the title is the only top-level heading; body images load at screen size with their descriptions; wide tables scroll inside themselves; an update shows its date and a link back to Updates; `/updates` lists published updates newest first, or "Nothing posted yet"; unknown, draft, and archived addresses answer 404; nothing a script could run appears in the page, whatever was stored
+
 ## Old calendar host redirects
 - Start: `https://calendar.movementinfrastructureproject.org/<any path>`
 - Steps: load the address
