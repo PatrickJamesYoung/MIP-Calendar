@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, X, Users } from "lucide-react";
+import { SmartImg } from "@/components/ui/smart-img";
 
 interface Space {
   id: string;
@@ -220,10 +221,10 @@ export function SpacesBrowser({
                       className="block aspect-video bg-mip-gray-100 overflow-hidden"
                       aria-label={`View details for ${sp.name}`}
                     >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <SmartImg
                         src={sp.photo_url}
                         alt={sp.name}
+                        sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
                         className="w-full h-full object-cover"
                       />
                     </button>
@@ -365,10 +366,10 @@ export function SpacesBrowser({
               </div>
               {openSpace.photo_url && (
                 <div className="mt-4 aspect-video bg-mip-gray-100 rounded-md overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <SmartImg
                     src={openSpace.photo_url}
                     alt={openSpace.name}
+                    sizes="(min-width: 768px) 720px, 100vw"
                     className="w-full h-full object-cover"
                   />
                 </div>

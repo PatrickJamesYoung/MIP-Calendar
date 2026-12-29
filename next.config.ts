@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { RESIZABLE_IMAGE_HOSTS } from "./src/lib/image-hosts";
 
 const nextConfig: NextConfig = {
   // Share-card images read their fonts from disk at request time; make sure
@@ -6,6 +7,21 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/e/[slug]/og.png": ["./src/app/og/fonts/*.ttf"],
     "/og/[card]": ["./src/app/og/fonts/*.ttf"],
+  },
+  images: {
+    // Only the hosts listed in src/lib/image-hosts.ts go through the image
+    // optimizer; everything else is served from its original address.
+    remotePatterns: RESIZABLE_IMAGE_HOSTS.map((h) => ({
+      protocol: "https" as const,
+      hostname: h.hostname,
+      pathname: `${h.pathPrefix}**`,
+    })),
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [96, 160, 256, 384],
+    qualities: [75],
+    // Uploaded photos never change in place (each upload gets a new path),
+    // so resized copies can be cached for a month.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
   },
   experimental: {
     serverActions: {

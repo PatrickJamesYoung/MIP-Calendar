@@ -16,7 +16,8 @@
   --color-mip-gray-100: #f4f4f5;
   --color-mip-gray-200: #e4e4e7;
   --color-mip-gray-300: #d4d4d8;
-  --color-mip-gray-500: #71717a;
+  /* Darkened from #71717a so small grey text passes 4.5:1 on gray-50 and gray-100 too. */
+  --color-mip-gray-500: #6b6b74;
   --color-mip-gray-700: #3f3f46;
   --color-mip-gray-900: #18181b;
 

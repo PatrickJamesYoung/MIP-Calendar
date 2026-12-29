@@ -36,6 +36,8 @@ import {
 } from "@/lib/seo/event";
 import { OVERLAY_LANDING_PAGES, SITE_NAME, jsonLdScript } from "@/lib/seo/site";
 import { TrackView } from "./track-view";
+import { SmartImg } from "@/components/ui/smart-img";
+import { chipTextColor } from "@/lib/color";
 
 export const dynamic = "force-dynamic";
 
@@ -202,7 +204,7 @@ export default async function EventDetailPage({ params }: Props) {
                     <span
                       className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-bold px-2.5 py-1"
                       style={{
-                        color: overlay.color,
+                        color: chipTextColor(overlay.color),
                         backgroundColor: `${overlay.color}18`,
                         borderRadius: "var(--radius-button)",
                       }}
@@ -293,12 +295,13 @@ export default async function EventDetailPage({ params }: Props) {
             {/* Main column */}
             <article>
               {resolved.image_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <SmartImg
                   src={resolved.image_url}
                   alt=""
+                  sizes="(min-width: 1024px) 900px, 100vw"
                   className="max-w-full max-h-[480px] w-auto h-auto object-contain mb-8"
                   style={{ borderRadius: "var(--radius-button)" }}
+                  priority
                 />
               )}
 
@@ -362,66 +365,60 @@ export default async function EventDetailPage({ params }: Props) {
                   Event details
                 </h3>
 
+                {/* dt and dd sit directly inside each group so the list is valid;
+                    the icon spans both rows of the two-column grid. */}
                 <dl className="space-y-4 text-sm">
-                  <div className="flex items-start gap-3">
-                    <CalendarIcon className="w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
-                    <div className="min-w-0">
-                      <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
-                        When
-                      </dt>
-                      <dd className="text-mip-gray-900">
-                        {badge.weekday}, {badge.month} {badge.day}
-                        <br />
-                        <span className="text-mip-gray-700">{time}</span>
-                      </dd>
-                    </div>
+                  <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+                    <CalendarIcon className="row-span-2 w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
+                    <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
+                      When
+                    </dt>
+                    <dd className="text-mip-gray-900">
+                      {badge.weekday}, {badge.month} {badge.day}
+                      <br />
+                      <span className="text-mip-gray-700">{time}</span>
+                    </dd>
                   </div>
 
                   {resolved.location_text && (
-                    <div className="flex items-start gap-3">
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
                       {resolved.location_type === "online" ? (
-                        <Video className="w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
+                        <Video className="row-span-2 w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
                       ) : (
-                        <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
+                        <MapPin className="row-span-2 w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
                       )}
-                      <div className="min-w-0">
-                        <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
-                          {resolved.location_type === "online"
-                            ? "Online"
-                            : resolved.location_type === "hybrid"
-                              ? "Hybrid"
-                              : "Location"}
-                        </dt>
-                        <dd className="text-mip-gray-900 break-words">
-                          {resolved.location_text}
-                        </dd>
-                      </div>
+                      <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
+                        {resolved.location_type === "online"
+                          ? "Online"
+                          : resolved.location_type === "hybrid"
+                            ? "Hybrid"
+                            : "Location"}
+                      </dt>
+                      <dd className="text-mip-gray-900 break-words">
+                        {resolved.location_text}
+                      </dd>
                     </div>
                   )}
 
                   {resolved.cost && (
-                    <div className="flex items-start gap-3">
-                      <DollarSign className="w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
-                      <div>
-                        <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
-                          Cost
-                        </dt>
-                        <dd className="text-mip-gray-900">{resolved.cost}</dd>
-                      </div>
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+                      <DollarSign className="row-span-2 w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
+                      <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
+                        Cost
+                      </dt>
+                      <dd className="text-mip-gray-900">{resolved.cost}</dd>
                     </div>
                   )}
 
                   {resolved.host_org && (
-                    <div className="flex items-start gap-3">
-                      <Users className="w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
-                      <div className="min-w-0">
-                        <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
-                          Hosted by
-                        </dt>
-                        <dd className="text-mip-gray-900 break-words">
-                          {resolved.host_org}
-                        </dd>
-                      </div>
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+                      <Users className="row-span-2 w-4 h-4 mt-0.5 shrink-0 text-mip-gray-500" />
+                      <dt className="text-[10px] uppercase tracking-wider font-semibold text-mip-gray-500 mb-0.5">
+                        Hosted by
+                      </dt>
+                      <dd className="text-mip-gray-900 break-words">
+                        {resolved.host_org}
+                      </dd>
                     </div>
                   )}
                 </dl>

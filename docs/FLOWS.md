@@ -1,0 +1,85 @@
+# Main flows
+
+What a visitor can do on the public site, and what they should see when it
+works. Replay this list in a real browser, at desktop width and at 375 px,
+after any change to public pages. Admin flows are not covered here.
+
+Do not submit the public forms against the production database while
+testing. Fill them in and stop before the final button unless you are on a
+test project.
+
+## Root address goes to the calendar
+- Start: `/`
+- Steps: load the page
+- Expect: lands on `/calendar`
+
+## Calendar loads with featured actions and the feed
+- Start: `/calendar`
+- Steps: load the page
+- Expect: heading "Movement Calendar"; "Subscribe to calendar" and "Submit an event" buttons; "Upcoming Events" with featured cards when any are featured; a day-by-day list of events
+
+## Calendar views switch
+- Start: `/calendar`
+- Steps: choose 3 Day, Week, Month, then Feed in the view switcher
+- Expect: each view draws events; the address gains `?view=`; Feed returns the day-by-day list
+
+## Calendar filters and search
+- Start: `/calendar`
+- Steps: untick an overlay calendar in the left column (phones: open Filters); type a word in the search box
+- Expect: events from that calendar disappear; the list narrows to matches
+
+## Event page opens from the calendar
+- Start: `/calendar`
+- Steps: click any event title
+- Expect: `/e/<slug>` with the event title as the heading, a "When" row, and "Add to calendar" links; the back link returns to the calendar
+
+## Submit an event form
+- Start: `/submit`
+- Steps: load the page; tab through the fields
+- Expect: heading "Submit an event"; sections "About you" and the event details; every field announces its label; the Turnstile check appears above the submit button
+
+## Subscribe page
+- Start: `/subscribe`
+- Steps: load the page; click Copy next to the subscription address
+- Expect: heading "Subscribe to the calendar"; Google, Apple, Outlook, and Fantastical instructions; the button confirms the copy
+
+## Gear library browse and request
+- Start: `/gear`
+- Steps: search for "speaker"; pick a category; change the sliding-scale tier; open an item; add it; choose "Review request"
+- Expect: heading "Gear Library"; the item count and prices change; the item dialog shows a photo and description; `/gear/reserve` shows "Review your request" with the item listed
+
+## Space reservations browse and request
+- Start: `/spaces`
+- Steps: open a space; select it; continue
+- Expect: heading "Space Reservations"; the space dialog shows a photo; `/spaces/reserve` shows "Review your request"
+
+## Daybook page and archive
+- Start: `/daybook`
+- Steps: load the page; open a past date
+- Expect: the latest Daybook, a sign-up form, and an archive list; `/daybook/<date>` shows that day's edition
+- Note: needs the server-side database key, so test on a Vercel preview rather than a bare local copy
+
+## Schedules
+- Start: `/congressional-schedule` and `/supreme-court`
+- Steps: load each page
+- Expect: headings "2027 Congressional Schedule" and "Supreme Court Argument Calendar" with dated entries
+
+## Reservation policies
+- Start: `/reservations/privacy` and `/reservations/terms`
+- Steps: load each page
+- Expect: headings "Privacy Policy" and "Terms of Use"
+
+## Embeds still work inside Squarespace
+- Start: `/embed`, `/embed/featured`, `/embed/spaces`
+- Steps: load each page
+- Expect: no site header or footer; "Upcoming Events" on `/embed`; the pages may be framed by movementinfrastructureproject.org and nowhere else
+
+## Site header
+- Start: any public page
+- Steps: desktop: open About and DC Resources; phone: open the menu button
+- Expect: every link listed opens; the logo loads from this site; the menu button reports open and closed
+
+## Old calendar host redirects
+- Start: `https://calendar.movementinfrastructureproject.org/<any path>`
+- Steps: load the address
+- Expect: lands on the same path at `app.movementinfrastructureproject.org`

@@ -5,6 +5,8 @@ import { MapPin, Globe, Users, Star } from "lucide-react";
 import type { CalendarEvent } from "@/lib/types";
 import { formatTimeRange } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { SmartImg } from "@/components/ui/smart-img";
+import { chipTextColor } from "@/lib/color";
 
 interface EventCardProps {
   event: CalendarEvent;
@@ -105,7 +107,7 @@ export function EventCard({ event, layout = "feed" }: EventCardProps) {
                   className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 inline-flex items-center gap-1"
                   style={{
                     backgroundColor: `${overlay.color}18`,
-                    color: overlay.color,
+                    color: chipTextColor(overlay.color),
                     borderRadius: "999px",
                   }}
                 >
@@ -134,13 +136,12 @@ export function EventCard({ event, layout = "feed" }: EventCardProps) {
 
         {/* Right-side square thumbnail */}
         {event.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <SmartImg
             src={event.image_url}
             alt=""
+            sizes="(min-width: 768px) 128px, 96px"
             className="shrink-0 object-cover w-24 h-24 md:w-32 md:h-32 group-hover:opacity-95 transition-opacity"
             style={{ borderRadius: "8px" }}
-            loading="lazy"
           />
         ) : (
           <div

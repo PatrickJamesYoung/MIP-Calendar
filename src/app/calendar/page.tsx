@@ -83,10 +83,11 @@ export default async function CalendarPage() {
 
       {/* Intro copy — mirrors the intro on movementinfrastructureproject.org/calendar */}
       <section
+        aria-labelledby="calendar-title"
         className="mx-auto w-full px-6 pt-10 pb-6"
         style={{ maxWidth: "1200px" }}
       >
-        <h1 className="mip-heading text-3xl md:text-4xl mb-4" style={{ color: "var(--color-mip-purple)" }}>
+        <h1 id="calendar-title" className="mip-heading text-3xl md:text-4xl mb-4" style={{ color: "var(--color-mip-purple)" }}>
           Movement Calendar
         </h1>
         <div className="space-y-4 max-w-3xl text-[16px] leading-relaxed text-mip-gray-900">
@@ -150,6 +151,7 @@ export default async function CalendarPage() {
 
       {/* Conspicuous action bar — subscribe + submit, above the calendar */}
       <section
+        aria-label="Subscribe or submit an event"
         className="mx-auto w-full px-6 pb-6"
         style={{ maxWidth: "1200px" }}
       >
@@ -176,7 +178,11 @@ export default async function CalendarPage() {
         </div>
       </section>
 
-      <CalendarShell events={displayEvents} overlays={displayOverlays} />
+      <CalendarShell
+        events={displayEvents}
+        overlays={displayOverlays}
+        featuredHeadingLevel={2}
+      />
       <SiteFooter />
     </div>
   );

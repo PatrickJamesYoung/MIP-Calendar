@@ -538,11 +538,19 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mip-input-label block mb-1">
-        {label}
-        {required && <span className="text-red-600 ml-1">*</span>}
+      {/* The label wraps its control so the two are tied together for
+          screen readers and a tap on the text focuses the field. */}
+      <label className="block">
+        <span className="mip-input-label block mb-1">
+          {label}
+          {required && (
+            <span className="text-red-600 ml-1" aria-hidden>
+              *
+            </span>
+          )}
+        </span>
+        {children}
       </label>
-      {children}
       {hint && !error && (
         <p className="mt-1 text-xs text-mip-gray-500">{hint}</p>
       )}

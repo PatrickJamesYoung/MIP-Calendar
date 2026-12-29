@@ -1,9 +1,15 @@
 import Link from "next/link";
 import type { CalendarEvent } from "@/lib/types";
 import { formatDateBadge, formatTimeRange } from "@/lib/utils";
+import { SmartImg } from "@/components/ui/smart-img";
 
 interface FeaturedBarProps {
   events: CalendarEvent[];
+  /**
+   * Level of the "Upcoming Events" heading. The iframe embed has no other
+   * heading, so it stays h1 there; pages with their own h1 pass 2.
+   */
+  headingLevel?: 1 | 2;
 }
 
 /**
@@ -14,8 +20,9 @@ interface FeaturedBarProps {
  * Auto-hides when there are no active featured events.
  * Shows up to 6 events. Grid: 3-across on desktop, 2 on tablet, 1 on mobile.
  */
-export function FeaturedBar({ events }: FeaturedBarProps) {
+export function FeaturedBar({ events, headingLevel = 1 }: FeaturedBarProps) {
   if (events.length === 0) return null;
+  const Heading = headingLevel === 1 ? "h1" : "h2";
 
   const featured = events.slice(0, 6);
 
@@ -31,12 +38,12 @@ export function FeaturedBar({ events }: FeaturedBarProps) {
       >
         <div className="text-center mb-8 md:mb-10">
           <div className="mip-eyebrow mb-3">Movement Infrastructure Project</div>
-          <h1
+          <Heading
             className="mip-display text-4xl md:text-6xl"
             style={{ color: "var(--color-mip-purple)" }}
           >
             Upcoming Events
-          </h1>
+          </Heading>
           <div
             className="mt-4 inline-block px-4 py-1"
             style={{
@@ -58,7 +65,11 @@ export function FeaturedBar({ events }: FeaturedBarProps) {
 
         <div className="grid gap-5 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 items-start">
           {featured.map((event) => (
-            <FeaturedCard key={event.id} event={event} />
+            <FeaturedCard
+              key={event.id}
+              event={event}
+              headingLevel={headingLevel === 1 ? 2 : 3}
+            />
           ))}
         </div>
       </div>
@@ -66,7 +77,14 @@ export function FeaturedBar({ events }: FeaturedBarProps) {
   );
 }
 
-function FeaturedCard({ event }: { event: CalendarEvent }) {
+function FeaturedCard({
+  event,
+  headingLevel,
+}: {
+  event: CalendarEvent;
+  headingLevel: 2 | 3;
+}) {
+  const CardHeading = headingLevel === 2 ? "h2" : "h3";
   const badge = formatDateBadge(event.starts_at, event.timezone);
   const time = formatTimeRange(
     event.starts_at,
@@ -88,12 +106,11 @@ function FeaturedCard({ event }: { event: CalendarEvent }) {
          Height follows the image's natural aspect ratio (no fixed box). */}
       <div className="relative overflow-hidden bg-mip-gray-100">
         {event.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <SmartImg
             src={event.image_url}
             alt={event.title}
+            sizes="(min-width: 1024px) 440px, (min-width: 640px) 50vw, 100vw"
             className="block w-full h-auto transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
           />
         ) : (
           <div
@@ -136,12 +153,12 @@ function FeaturedCard({ event }: { event: CalendarEvent }) {
 
       {/* Card body */}
       <div className="p-4 md:p-5">
-        <h3
+        <CardHeading
           className="mip-heading text-lg md:text-xl leading-tight line-clamp-2 mb-2"
           style={{ color: "var(--color-mip-black)" }}
         >
           {event.title}
-        </h3>
+        </CardHeading>
         <p
           className="text-sm font-medium"
           style={{ color: "var(--color-mip-purple)" }}

@@ -105,6 +105,7 @@ export function SubscribePanel({ siteUrl, overlays }: Props) {
         <div className="flex items-stretch gap-2">
           <input
             readOnly
+            aria-label="Your subscription URL"
             value={feedUrl}
             className="flex-1 mip-input text-sm font-mono"
             onClick={(e) => (e.target as HTMLInputElement).select()}

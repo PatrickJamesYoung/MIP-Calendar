@@ -83,6 +83,12 @@ export default async function SpacesIndexPage() {
         className="mx-auto w-full px-6 py-8 flex-1"
         style={{ maxWidth: "1200px" }}
       >
+        <h1
+          className="mip-heading text-3xl md:text-4xl mb-4"
+          style={{ color: "var(--color-mip-purple)" }}
+        >
+          Space Reservations
+        </h1>
         {/* Admin-editable info panel. HTML comes from spaces_settings and is
             written through a TipTap editor in /admin/spaces/settings, so we
             trust the shape. */}
