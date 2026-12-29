@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { PrivacySafeAnalytics } from "@/components/privacy-safe-analytics";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import "./globals.css";
 import "./site.css";
 
@@ -60,7 +61,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${workSans.variable} ${workSansText.variable}`}
+      className={`${montserrat.variable} ${workSans.variable} ${workSansText.variable}${
+        // Switches the calendar, gear and space pages to the new colors and type (site.css).
+        NEW_SITE_ENABLED ? " site-new" : ""
+      }`}
     >
       <body className="antialiased">
         {/* Suspense: useSearchParams must not opt static pages out of prerendering. */}

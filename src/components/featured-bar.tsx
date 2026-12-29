@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CalendarEvent } from "@/lib/types";
 import { formatDateBadge, formatTimeRange } from "@/lib/utils";
 import { SmartImg } from "@/components/ui/smart-img";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 interface FeaturedBarProps {
   events: CalendarEvent[];
@@ -33,9 +34,12 @@ export function FeaturedBar({ events, headingLevel = 1 }: FeaturedBarProps) {
       style={{ backgroundColor: "var(--color-mip-white)" }}
     >
       <div
-        className="mx-auto px-6 pt-10 pb-8 md:pt-14 md:pb-10"
-        style={{ maxWidth: "var(--max-width-content)" }}
+        className={NEW_SITE_ENABLED ? "site-bar pt-8 pb-8 md:pb-10" : "mx-auto px-6 pt-10 pb-8 md:pt-14 md:pb-10"}
+        style={NEW_SITE_ENABLED ? undefined : { maxWidth: "var(--max-width-content)" }}
       >
+        {NEW_SITE_ENABLED ? (
+          <Heading className="site-hl mb-6">Featured Actions</Heading>
+        ) : (
         <div className="text-center mb-8 md:mb-10">
           <div className="mip-eyebrow mb-3">Movement Infrastructure Project</div>
           <Heading
@@ -62,6 +66,7 @@ export function FeaturedBar({ events, headingLevel = 1 }: FeaturedBarProps) {
             </span>
           </div>
         </div>
+        )}
 
         <div className="grid gap-5 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 items-start">
           {featured.map((event) => (

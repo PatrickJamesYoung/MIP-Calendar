@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { SitePageHead } from "@/components/site/page-shell";
 import { SubmitForm } from "./submit-form";
 
 export const dynamic = "force-dynamic";
@@ -27,20 +29,23 @@ export default async function SubmitPage() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
 
+      {NEW_SITE_ENABLED && <SitePageHead lines={["Submit", "an Event"]} />}
       <main
-        className="flex-1 mx-auto w-full px-6 py-10"
-        style={{ maxWidth: "760px" }}
+        className={NEW_SITE_ENABLED ? "site-bar site-narrow flex-1 py-10" : "flex-1 mx-auto w-full px-6 py-10"}
+        style={NEW_SITE_ENABLED ? undefined : { maxWidth: "760px" }}
       >
-        <h1
-          className="mip-heading text-3xl md:text-4xl mip-double-underline inline-block pb-1"
-          style={{ color: "var(--color-mip-purple)" }}
-        >
-          Submit an event
-        </h1>
+        {!NEW_SITE_ENABLED && (
+          <h1
+            className="mip-heading text-3xl md:text-4xl mip-double-underline inline-block pb-1"
+            style={{ color: "var(--color-mip-purple)" }}
+          >
+            Submit an event
+          </h1>
+        )}
         <p className="mt-4 text-sm text-mip-gray-700 leading-relaxed">
           Have something to add to the Movement Calendar? Fill out this form and
-          an admin will review it within <strong>3 business days</strong>. You'll
-          get an email confirming submission and another when it's approved.
+          an admin will review it within <strong>3 business days</strong>. You&apos;ll
+          get an email confirming submission and another when it&apos;s approved.
         </p>
         <p className="mt-2 text-sm text-mip-gray-500">
           Fields marked * are required.

@@ -5,7 +5,11 @@
    Based on movementinfrastructureproject.org
    ============================================ */
 
-@theme inline {
+/* Colors and shape tokens. Not "inline", so every utility reads the
+   variable. The new website (site.css, html.site-new) overrides a few of
+   these to the December 2026 style guide; the values here are the current
+   look and stay the default. */
+@theme static {
   /* Colors — pulled directly from MIP site CSS */
   --color-mip-purple: #39375b;
   --color-mip-yellow: #c2e812;
@@ -31,15 +35,17 @@
   --color-overlay-scotus: #1e40af;
   --color-overlay-sports: #3b82f6;
 
+  /* Layout tokens */
+  --max-width-content: 1400px;
+  --radius-button: 6.8px;
+}
+
+@theme inline {
   /* Typography */
   --font-sans: var(--font-montserrat), "Montserrat", ui-sans-serif, system-ui, sans-serif;
   /* Display headers (site title, "Upcoming Events" hero, day numbers).
      Currently Work Sans Bold — previously Playfair Display. */
   --font-display: var(--font-work-sans), "Work Sans", ui-sans-serif, system-ui, sans-serif;
-
-  /* Layout tokens */
-  --max-width-content: 1400px;
-  --radius-button: 6.8px;
 
   /* Semantic aliases */
   --color-background: var(--color-mip-white);

@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { GearBrowser } from "./gear-browser";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { SitePageHead, wrapProps } from "@/components/site/page-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -75,17 +77,17 @@ export default async function GearIndexPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <MipSiteHeader />
-      <main
-        className="mx-auto w-full px-6 py-8 flex-1"
-        style={{ maxWidth: "1200px" }}
-      >
+      {NEW_SITE_ENABLED && <SitePageHead lines={["Gear", "Library"]} />}
+      <main {...wrapProps("1200px", "py-8 flex-1")}>
         <section className="mb-8 max-w-3xl space-y-4 text-mip-gray-700">
-          <h1
-            className="mip-heading text-3xl md:text-4xl"
-            style={{ color: "var(--color-mip-purple)" }}
-          >
-            Gear Library
-          </h1>
+          {!NEW_SITE_ENABLED && (
+            <h1
+              className="mip-heading text-3xl md:text-4xl"
+              style={{ color: "var(--color-mip-purple)" }}
+            >
+              Gear Library
+            </h1>
+          )}
           <p>
             Need gear for your action or event? We&rsquo;ve got you covered.
             We have sound equipment, staging, projectors, podiums, megaphones,
