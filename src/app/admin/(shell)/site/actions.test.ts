@@ -129,6 +129,7 @@ vi.mock("@/lib/site-storage", () => ({
 }));
 
 import {
+  changeSitePageFromList,
   changeSitePageStatus,
   createSitePage,
   saveSitePageContent,
@@ -426,6 +427,92 @@ describe("changeSitePageStatus", () => {
     expect(await changeSitePageStatus(undefined, form({ id: page.id as string, op: "nuke" }))).toMatchObject({
       ok: false,
     });
+  });
+});
+
+describe("changeSitePageFromList", () => {
+  const press = (page: Row, op: string) =>
+    changeSitePageFromList(undefined, form({ id: page.id as string, op }));
+
+  it("publishes a draft as saved, names it, and refreshes its public address", async () => {
+    const page = seed({ kind: "update", slug: "newsies", title: "Newsies", body_html: "<p>Saved text</p>" });
+    const result = await press(page, "publish");
+    expect(result).toMatchObject({ ok: true, message: "Published \u201cNewsies\u201d." });
+    expect(page).toMatchObject({ status: "published", body_html: "<p>Saved text</p>", updated_by: "user-1" });
+    expect(page.published_at).toBeTruthy();
+    expect(revalidated).toEqual(expect.arrayContaining(["/admin/site", "/updates/newsies", "/updates"]));
+  });
+
+  it("keeps the original date of a post that already has one", async () => {
+    const page = seed({ kind: "update", slug: "intro", published_at: "2024-03-26T16:00:00Z" });
+    await press(page, "publish");
+    expect(page).toMatchObject({ status: "published", published_at: "2024-03-26T16:00:00Z" });
+  });
+
+  it("will not publish an image without a description, or a page with no title", async () => {
+    const bare = seed({ body_html: `<p>Hi</p><img src="${OUR_IMAGE}">` });
+    const refused = await press(bare, "publish");
+    expect(refused).toMatchObject({ ok: false });
+    expect((refused as { error: string }).error).toContain("one image has no description");
+    expect(bare.status).toBe("draft");
+
+    const untitled = seed({ slug: "untitled", title: " " });
+    expect(await press(untitled, "publish")).toMatchObject({ ok: false });
+    expect(untitled.status).toBe("draft");
+  });
+
+  it("leaves a live page's held-back edits alone, and will not publish an archived page", async () => {
+    const live = seed({ status: "published", published_at: "2026-12-01T00:00:00Z" });
+    db.site_page_drafts.push({ page_id: live.id, title: "Newer", body_html: "<p>Newer</p>" });
+    expect(await press(live, "publish")).toMatchObject({ ok: false });
+    expect(live).toMatchObject({ title: "About us", body_html: "<p>Old text</p>" });
+    expect(db.site_page_drafts).toHaveLength(1);
+
+    const shelved = seed({ slug: "shelved", status: "archived" });
+    expect(await press(shelved, "publish")).toMatchObject({ ok: false });
+    expect(shelved.status).toBe("archived");
+  });
+
+  it("archives a draft and a live page, and restores", async () => {
+    const draft = seed({ title: "Draft one" });
+    const archived = await press(draft, "archive");
+    expect(archived).toMatchObject({ ok: true });
+    expect((archived as { message: string }).message).toContain("\u201cDraft one\u201d");
+    expect(draft.status).toBe("archived");
+
+    const live = seed({ slug: "live", status: "published", published_at: "2026-12-01T00:00:00Z" });
+    const taken = await press(live, "archive");
+    expect((taken as { message: string }).message).toContain("Visitors can no longer open it");
+    expect(live.status).toBe("archived");
+    expect(revalidated).toContain("/live");
+
+    expect(await press(draft, "restore")).toMatchObject({ ok: true, message: "Restored \u201cDraft one\u201d as a draft." });
+    expect(draft.status).toBe("draft");
+  });
+
+  it("reports a database failure instead of claiming success", async () => {
+    const page = seed();
+    failNext = { table: "site_pages", op: "update", message: "connection lost" };
+    const result = await press(page, "publish");
+    expect(result).toMatchObject({ ok: false });
+    expect((result as { error: string }).error).toContain("connection lost");
+    expect(page.status).toBe("draft");
+  });
+
+  it("rejects a missing page, an unknown action, and anyone who is not an admin", async () => {
+    expect(
+      await changeSitePageFromList(undefined, form({ id: "00000000-0000-4000-8000-999999999999", op: "publish" }))
+    ).toMatchObject({ ok: false });
+    expect(await changeSitePageFromList(undefined, form({ id: "not-an-id", op: "publish" }))).toMatchObject({
+      ok: false,
+    });
+    const page = seed();
+    expect(await press(page, "delete")).toMatchObject({ ok: false });
+    expect(db.site_pages).toHaveLength(1);
+
+    signedIn = false;
+    await expect(press(page, "publish")).rejects.toThrow("REDIRECT:/admin/login");
+    expect(page.status).toBe("draft");
   });
 });
 

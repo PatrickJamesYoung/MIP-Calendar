@@ -189,7 +189,7 @@ function useLeaveWarning(active: boolean) {
   }, [active]);
 }
 
-function Notice({ state }: { state: State }) {
+export function Notice({ state }: { state: State }) {
   if (!state) return null;
   return state.ok ? (
     <p
