@@ -83,7 +83,7 @@ test project.
 Shown only when `NEXT_PUBLIC_NEW_SITE=1`, or on Vercel previews of branches named `site-…`. With the switch off, the "Site header" flow above applies unchanged.
 - Start: any public page, desktop and phone
 - Steps: press Tab once, then Enter; desktop: open DC Resources and About by click, press Escape, click outside; phone: tap Menu, press Escape, tap a quick link
-- Expect: the first Tab stop is "Skip to content" and Enter moves focus past the header; menus open on click only, report open and closed, and Escape returns focus to the button that opened them; Calendar, Gear, Space, and Donate stay visible on a phone without opening the menu; the page you are on is marked in the header; the footer lists every destination; `/embed` pages show neither header nor footer; no sideways scrolling from 320px to 1280px
+- Expect: the first Tab stop is "Skip to content" and Enter moves focus past the header; menus open on click only, report open and closed, and Escape returns focus to the button that opened them; Calendar, Gear, Space, and Donate stay visible on a phone without opening the menu; the page you are on is marked in the header; the footer lists every destination, and its last link, "Admin sign in", opens the admin sign-in page (or the admin itself for someone already signed in); `/embed` pages show neither header nor footer; no sideways scrolling from 320px to 1280px
 
 ## Website pages and updates: writing and publishing (admin)
 Admin only, under Website in the admin menu. Uses the tables from migrations 0400 and 0401.
