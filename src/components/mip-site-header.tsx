@@ -81,8 +81,7 @@ const NAV: NavItem[] = [
       },
       {
         label: "DC Movement Daybook",
-        href: "https://buttondown.com/MovementInfrastructureProject/archive/",
-        external: true,
+        href: "/daybook",
       },
     ],
   },

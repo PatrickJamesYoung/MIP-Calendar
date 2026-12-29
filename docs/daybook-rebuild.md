@@ -212,6 +212,43 @@ comment, a highlighted event, a fundraising pitch.
 - Rules live in `src/lib/daybook/note.ts` and `note-admin.ts`; tests in
   `tests/daybook-note.test.ts`.
 
+## Public page
+
+Each edition is also posted on the web, with an archive and a sign-up
+button.
+
+- Where: `/daybook` (latest edition), `/daybook/YYYY-MM-DD` (one edition),
+  and the same two without the site header and footer at `/embed/daybook`
+  and `/embed/daybook/YYYY-MM-DD`, for placing inside the Squarespace site.
+  The embed pages report their height to the parent page (message type
+  `mip-daybook-height`) so the frame can be sized to fit.
+- What is shown: the stored draft itself (`daybook_drafts.rendered_html`),
+  so the page and the email always say the same thing. Nothing is
+  re-fetched or re-written.
+- When an edition appears. All of these must hold (`publishedEditions` in
+  `src/lib/daybook/public.ts`):
+  - its draft passed every pre-send check,
+  - the run that built it started on the edition's own day, Eastern time,
+    so a test or re-run made on another day never shows,
+  - its date is not in the future and not before `WEB_START`.
+
+  Sending is not required. The page posts as soon as the morning draft
+  passes, whether or not the email goes out.
+- If a day has several runs, the newest passing one wins; a later run that
+  fails does not take down a good edition. A manual run started on the
+  same day therefore replaces that day's page, the same as a re-run would.
+- A special note is part of the draft, so it appears on that day's page
+  and stays there in the archive.
+- Safety: before stored HTML is placed on a page, `webHtml` checks it
+  against a short list of tags and attributes the renderer uses. Anything
+  else (scripts, images, forms, event handlers, non-web links, comments)
+  means that edition is withheld and the reason is logged. The latest page
+  then falls back to the previous edition.
+- Reads use the service-role client (`public-data.ts`) because the daybook
+  tables have RLS with no policies. It selects only what the page needs.
+- The sign-up button goes to the Buttondown subscribe page (`SIGNUP_URL`).
+- Tests: `tests/daybook-public.test.ts`.
+
 ## User-preference honoring
 
 - Empty, non-substantive, and failed sections are dropped from the
