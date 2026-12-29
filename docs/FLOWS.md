@@ -84,6 +84,11 @@ test project.
 - Steps: desktop: open About and DC Resources; phone: open the menu button
 - Expect: every link listed opens; the logo loads from this site; the menu button reports open and closed
 
+## Footer link to admin sign-in
+- Start: any public page with a footer, such as `/calendar`
+- Steps: scroll to the footer; choose "Admin sign in"
+- Expect: the link is the last one in the footer's legal row; someone not signed in lands on `/admin/login` with "Continue with Google"; someone already signed in as an admin lands in the admin; `/embed` pages have no footer and so no link
+
 ## Combined-site header and footer (preview switch on)
 Shown only when `NEXT_PUBLIC_NEW_SITE=1`, or on Vercel previews of branches named `site-…`. With the switch off, the "Site header" flow above applies unchanged.
 - Start: any public page, desktop and phone
