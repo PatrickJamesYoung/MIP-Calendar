@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarPlus, Rss, Search } from "lucide-react";
+import { CalendarPlus, Rss } from "lucide-react";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { NewSiteHeader } from "@/components/site/site-header";
 
 export function SiteHeader() {
+  if (NEW_SITE_ENABLED) return <NewSiteHeader />;
   return (
     <header className="sticky top-0 z-40 w-full bg-mip-white/95 backdrop-blur border-b border-mip-gray-200">
       <div
