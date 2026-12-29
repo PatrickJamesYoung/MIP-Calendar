@@ -30,12 +30,6 @@ export type InvoiceSnapshot = {
   cc: string; bcc: string; invoiceDate: string; customerName: string; memo: string;
   lines: { description: string; amount: number }[];
 };
-/** JSONB changes object key order; compare a canonical representation instead. */
-export function reviewFingerprint(s: InvoiceSnapshot): string {
-  return JSON.stringify([s.id, s.number, s.syncToken, s.total, s.balance, s.dueDate,
-    s.email, s.emailStatus, s.currency, s.cc, s.bcc, s.invoiceDate, s.customerName,
-    s.memo, s.lines.map(l => [l.description, l.amount])]);
-}
 export function etDate(date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
@@ -63,18 +57,6 @@ export function allocateCents(weights: number[], total: number): number[] {
   const order = raw.map((v, i) => ({ i, part: v - amounts[i] })).sort((a, b) => b.part - a.part);
   for (let i = 0; i < remainder; i++) amounts[order[i].i]++;
   return amounts.map(c => c / 100);
-}
-
-export function salesLines(draft: InvoiceDraft, itemId: string, taxCode: string) {
-  return draft.lines.map(l => ({
-    DetailType: "SalesItemLineDetail",
-    Description: l.description,
-    Amount: l.amount,
-    SalesItemLineDetail: {
-      ItemRef: { value: itemId }, TaxCodeRef: { value: taxCode },
-      Qty: l.quantity, UnitPrice: Number((l.amount / l.quantity).toFixed(7)),
-    },
-  }));
 }
 
 const usd = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);

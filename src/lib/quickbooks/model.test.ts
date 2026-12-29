@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allocateCents, draftSchema, etDate, plusDays, reviewFingerprint, salesLines, slidingScale, type InvoiceSnapshot } from "./model";
+import { allocateCents, draftSchema, etDate, plusDays, slidingScale } from "./model";
 
 const draft = {
   customerId: "", customerName: "Test organization", email: "billing@example.org",
@@ -38,24 +38,6 @@ describe("reservation invoice amounts and dates", () => {
       { ...draft, lines: [{ ...draft.lines[0], amount: -1 }] },
       { ...draft, lines: [{ ...draft.lines[0], amount: 1.001 }] },
     ]) expect(draftSchema.safeParse(value).success).toBe(false);
-  });
-  it("retains a correct unit price when adjusted total is not divisible by quantity", () => {
-    const line = salesLines(draft, "8", "NON")[0];
-    expect(line.Amount).toBe(10);
-    expect(Math.round(line.SalesItemLineDetail.UnitPrice * 3 * 100)).toBe(1000);
-    expect(line.SalesItemLineDetail.ItemRef.value).toBe("8");
-  });
-  it("compares reviews independently of JSONB key ordering and detects amount/recipient changes", () => {
-    const s: InvoiceSnapshot = {
-      id: "1", number: "1001", syncToken: "0", total: 10, balance: 10,
-      dueDate: "2026-10-20", email: "a@example.org", emailStatus: "NotSet",
-      currency: "USD", cc: "", bcc: "", invoiceDate: "2026-10-05",
-      customerName: "Test", memo: "Test", lines: [{ description: "Gear", amount: 10 }],
-    };
-    const reordered = Object.fromEntries(Object.entries(s).reverse()) as InvoiceSnapshot;
-    expect(reviewFingerprint(s)).toBe(reviewFingerprint(reordered));
-    expect(reviewFingerprint(s)).not.toBe(reviewFingerprint({ ...s, total: 11 }));
-    expect(reviewFingerprint(s)).not.toBe(reviewFingerprint({ ...s, bcc: "other@example.org" }));
   });
 });
 

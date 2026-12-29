@@ -41,13 +41,11 @@ export const NAV: NavEntry[] = [
         "/admin/events",
         "/admin/submissions",
         "/admin/overlays",
-        "/admin/import",
       ],
       items: [
         { href: "/admin/events", label: "Events" },
         { href: "/admin/submissions", label: "Submissions" },
         { href: "/admin/overlays", label: "Calendars" },
-        { href: "/admin/import", label: "Import", superOnly: true },
       ],
     },
   },
@@ -92,10 +90,9 @@ export const NAV: NavEntry[] = [
     kind: "group",
     group: {
       label: "Admin",
-      activePrefixes: ["/admin/admins", "/admin/ingestion", "/admin/audit", "/admin/quickbooks"],
+      activePrefixes: ["/admin/admins", "/admin/ingestion", "/admin/audit"],
       items: [
         { href: "/admin/admins", label: "Admins" },
-        { href: "/admin/quickbooks", label: "QuickBooks", superOnly: true },
         { href: "/admin/ingestion", label: "Ingestion", superOnly: true },
         { href: "/admin/audit", label: "Audit" },
       ],

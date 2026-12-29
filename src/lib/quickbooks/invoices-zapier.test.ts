@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-const m = vi.hoisted(() => ({ row: {} as Record<string, unknown>, audits: [] as string[] }));
+const m = vi.hoisted(() => ({ row: {} as Record<string, unknown>, audits: [] as string[], busy: false }));
 vi.mock("./client", () => ({
-  QuickBooksError: class extends Error {}, connection: vi.fn(), qbo: vi.fn(), queryLiteral: (s: string) => s,
-  withLock: async (_r: string, fn: () => Promise<unknown>) => fn(),
+  withLock: async (_r: string, fn: () => Promise<unknown>) => {
+    if (m.busy) throw new Error("Another invoice operation is running");
+    return fn();
+  },
   db: () => ({
     from: (table: string) => {
       let patch: Record<string, unknown> | undefined;
@@ -26,7 +28,7 @@ vi.mock("./client", () => ({
     },
   }),
 }));
-import { applyZapierCallback, createInvoice } from "./invoices";
+import { applyZapierCallback, createInvoice, saveDraft } from "./invoices";
 
 const id = "12345678-1234-4234-8234-123456789abc";
 const fetchMock = vi.fn();
@@ -34,7 +36,7 @@ beforeEach(() => {
   vi.stubEnv("ZAPIER_INVOICE_WEBHOOK_URL", "https://hooks.zapier.com/hooks/catch/1/abc/");
   vi.stubEnv("ZAPIER_INVOICE_CALLBACK_SECRET", "s".repeat(40));
   vi.stubGlobal("fetch", fetchMock);
-  fetchMock.mockReset(); m.audits = [];
+  fetchMock.mockReset(); m.audits = []; m.busy = false;
   m.row = {
     id, revision: 2, status: "draft", gear_reservation_id: "g1", spaces_reservation_id: null,
     qbo_invoice_id: null, create_payload: null, create_request_id: null, snapshot: null,
@@ -84,5 +86,50 @@ describe("Zapier invoice flow", () => {
     await applyZapierCallback({ request_id: rid, status: "created", invoice_id: "146" });
     expect(m.row.qbo_invoice_id).toBe("145");
     expect(String(m.row.last_error)).toMatch(/second QuickBooks invoice/);
+  });
+  it.each([
+    ["ZAPIER_INVOICE_WEBHOOK_URL", /Zapier is not configured/],
+    ["ZAPIER_INVOICE_CALLBACK_SECRET", /ZAPIER_INVOICE_CALLBACK_SECRET/],
+  ])("without %s it fails clearly, sends nothing and leaves the draft untouched", async (name, message) => {
+    vi.stubEnv(name, "");
+    const before = structuredClone(m.row);
+    await expect(createInvoice(id, 2, "a")).rejects.toThrow(message);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(m.row).toEqual(before);
+  });
+  it("blocks a stale draft and concurrent operations before calling Zapier", async () => {
+    await expect(createInvoice(id, 1, "a")).rejects.toThrow("Draft changed");
+    m.busy = true;
+    await expect(createInvoice(id, 2, "a")).rejects.toThrow("Another invoice operation");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(m.row.status).toBe("draft");
+  });
+  it("saves a draft, but refuses stale edits and edits after submission", async () => {
+    const draft = { ...(m.row.draft as object), memo: "updated" };
+    const saved = await saveDraft(id, 2, draft, "a");
+    expect(saved).toMatchObject({ revision: 3, draft: { memo: "updated" } });
+    await expect(saveDraft(id, 2, draft, "a")).rejects.toThrow("Another admin changed");
+    fetchMock.mockResolvedValue(Response.json({ status: "success" }));
+    await createInvoice(id, 3, "a");
+    await expect(saveDraft(id, 3, draft, "a")).rejects.toThrow("locked");
+  });
+  it("does not call Zapier again once an invoice is linked", async () => {
+    Object.assign(m.row, { status: "created", qbo_invoice_id: "145" });
+    expect((await createInvoice(id, 2, "a")).qbo_invoice_id).toBe("145");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("records a reported Zapier failure and keeps the request ready to resend", async () => {
+    fetchMock.mockResolvedValue(Response.json({ status: "success" }));
+    const row = await createInvoice(id, 2, "a");
+    await applyZapierCallback({ request_id: row.create_request_id!, status: "failed", error: "no item" });
+    expect(m.row).toMatchObject({ status: "creating", create_request_id: row.create_request_id });
+    expect(String(m.row.last_error)).toContain("no item");
+  });
+  it("records an invoice QuickBooks emailed on creation as sent", async () => {
+    fetchMock.mockResolvedValue(Response.json({ status: "success" }));
+    const row = await createInvoice(id, 2, "a");
+    await applyZapierCallback({ request_id: row.create_request_id!, status: "created", invoice_id: "145", email_status: "EmailSent" });
+    expect(m.row.status).toBe("sent");
+    expect(m.row.sent_at).toBeTruthy();
   });
 });

@@ -9,7 +9,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
  *
  * Use cases:
  *  - Bootstrapping the first admin
- *  - Bulk imports (Trumba migration, CSV upload)
+ *  - Bulk data loads
  *  - Cross-user admin operations that RLS can't express cleanly
  */
 export function createAdminClient() {

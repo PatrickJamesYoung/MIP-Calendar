@@ -93,7 +93,7 @@ After this you can log in at `/admin` and invite other admins from the UI.
 
 ## Step 7 — Embed in Squarespace (comes in Milestone 3)
 
-Once M3 is complete, replace the Trumba embed on the Squarespace `/calendar` page with:
+Once M3 is complete, replace the existing calendar embed on the Squarespace `/calendar` page with:
 
 ```html
 <iframe
