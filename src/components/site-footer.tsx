@@ -26,6 +26,12 @@ export function SiteFooter() {
         <nav aria-label="Legal" className="mt-3 flex flex-wrap gap-4">
           <Link className="underline" href="/reservations/privacy">Reservations Privacy Policy</Link>
           <Link className="underline" href="/reservations/terms">Reservations Terms of Use</Link>
+          {/* The way in for MIP admins. It opens the sign-in page for anyone
+              not signed in. Not prefetched: that would send every visitor's
+              browser to the sign-in redirect. */}
+          <Link className="underline" href="/admin" prefetch={false} rel="nofollow">
+            Admin sign in
+          </Link>
         </nav>
       </div>
     </footer>
