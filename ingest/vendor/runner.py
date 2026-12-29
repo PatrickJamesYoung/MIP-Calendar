@@ -7,7 +7,7 @@ import json
 import re
 import html
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from bs4 import BeautifulSoup
 from difflib import SequenceMatcher
@@ -33,7 +33,7 @@ else:
     RUN_DIR = _cron_dir / ('run_' + datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S') + '_auto')
     RUN_DIR.mkdir(parents=True, exist_ok=True)
 print(f'[runner] RUN_DIR = {RUN_DIR}', file=sys.stderr)
-ET = timezone(timedelta(hours=-4))  # EDT
+from dc_timezone import ET  # noqa: E402
 NOW = datetime.now(ET)
 TODAY = NOW.date()
 RUN_DATE_ISO = NOW.strftime('%Y-%m-%dT%H:%M ET')
