@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { CalendarPlus, ChevronDown, Menu, X } from "lucide-react";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { NewSiteHeader } from "@/components/site/site-header";
 
 /**
  * Header that mirrors movementinfrastructureproject.org so this app feels
@@ -91,6 +93,13 @@ const NAV: NavItem[] = [
 const LOGO_SRC = "/brand/mip-logo.png";
 
 export function MipSiteHeader() {
+  // The switch is fixed at build time, so the hooks below still run in the
+  // same order on every render of a given build.
+  if (NEW_SITE_ENABLED) return <NewSiteHeader />;
+  return <LegacyMipSiteHeader />;
+}
+
+function LegacyMipSiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   // Track which desktop dropdown is open (label) so hover/focus works with
   // keyboard too. null = none open.
