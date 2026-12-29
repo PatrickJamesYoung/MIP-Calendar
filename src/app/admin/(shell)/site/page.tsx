@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { changeSitePageFromList } from "./actions";
 import { SitePageList, type SiteListFilter, type SiteListRow } from "./site-page-list";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,9 @@ export default async function AdminSiteIndexPage({
 
   return (
     <SitePageList
+      // A fresh list per tab, so a message about one tab does not linger.
+      key={filter}
+      action={changeSitePageFromList}
       all={all}
       filter={filter}
       loadError={error?.message}

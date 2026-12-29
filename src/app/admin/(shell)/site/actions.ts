@@ -334,6 +334,83 @@ export async function changeSitePageStatus(
   return failed("Unknown action.");
 }
 
+// ---------- LIST: publish, archive, restore without opening the page ----------
+
+/**
+ * The buttons on the /admin/site list. Publishing here makes the saved
+ * text public as it stands, under the same checks as the editor's Publish
+ * button; the text itself is not rewritten. Only a draft can be published
+ * this way: a live page with held-back edits has to be opened, so nobody
+ * publishes changes they have not looked at.
+ */
+export async function changeSitePageFromList(
+  _prev: SiteActionState | undefined,
+  formData: FormData
+): Promise<SiteActionState> {
+  const admin = await requireAdmin();
+  const supabase = await createClient();
+
+  const id = String(formData.get("id") ?? "");
+  const op = String(formData.get("op") ?? "");
+  const { data } = /^[0-9a-f-]{36}$/i.test(id)
+    ? await supabase
+        .from("site_pages")
+        .select("id,kind,slug,status,title,body_html")
+        .eq("id", id)
+        .maybeSingle()
+    : { data: null };
+  const page = data as (Omit<PageRow, "published_at"> & { title: string; body_html: string }) | null;
+  if (!page) return failed("This page no longer exists. Reload the list.");
+  const name = `\u201c${page.title}\u201d`;
+
+  if (op === "publish") {
+    if (page.status === "published") {
+      return failed(`${name} is already published. Open it to publish any changes.`);
+    }
+    if (page.status === "archived") {
+      return failed(`${name} is archived. Restore it before publishing.`);
+    }
+    const content = pageContentSchema.safeParse({ title: page.title, body_html: page.body_html });
+    if (!content.success) {
+      return failed(`${name} cannot be published yet: ${content.error.issues[0].message}. Open it to fix this.`);
+    }
+    const missing = imagesMissingAlt(page.body_html);
+    if (missing > 0) {
+      return failed(
+        missing === 1
+          ? `${name} was not published: one image has no description. Open it and add one.`
+          : `${name} was not published: ${missing} images have no description. Open it and add them.`
+      );
+    }
+    // Only a row that is still a draft, in case it changed since the list loaded.
+    const { data: changed, error } = await supabase
+      .from("site_pages")
+      .update({ status: "published", updated_by: admin.user_id })
+      .eq("id", page.id)
+      .eq("status", "draft")
+      .select("id");
+    if (error) return failed(`Could not publish ${name}: ${error.message}`);
+    if (!changed || changed.length === 0) {
+      return failed(`${name} was changed a moment ago and was not published. Reload the list.`);
+    }
+    refresh(page);
+    return done(`Published ${name}.`);
+  }
+
+  if (op === "archive" || op === "restore") {
+    const result = await changeSitePageStatus(undefined, formData);
+    if (!result.ok) return result;
+    if (op === "restore") return done(`Restored ${name} as a draft.`);
+    return done(
+      page.status === "published"
+        ? `Archived ${name}. Visitors can no longer open it.`
+        : `Archived ${name}. It is under Archived if you need it back.`
+    );
+  }
+
+  return failed("Unknown action.");
+}
+
 // ---------- IMAGE UPLOAD ----------
 
 export type SiteImageUploadResult = { ok: true; url: string } | { ok: false; error: string };
