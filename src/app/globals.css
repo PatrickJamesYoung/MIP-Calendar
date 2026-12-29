@@ -593,3 +593,202 @@ textarea.mip-input {
 .daybook-edition a {
   text-decoration: underline;
 }
+
+/* ============================================
+   Combined-site header and footer
+   (src/components/site). Shown only when the new-site switch is on.
+   ============================================ */
+.site-skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 60;
+  padding: 0.6rem 1rem;
+  background: var(--color-mip-purple);
+  color: var(--color-mip-white);
+  font-weight: 600;
+  border-radius: var(--radius-button);
+}
+.site-skip-link:focus {
+  top: 0.5rem;
+  outline: 2px solid var(--color-mip-yellow);
+  outline-offset: 2px;
+}
+
+/* Text links and menu buttons in the desktop bar. 44px tall so they are
+   easy to hit; the underline marks the page you are on. These classes set
+   no `display`, so the show/hide utilities on each element decide that. */
+.site-nav-link {
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--color-mip-gray-900);
+  border-radius: var(--radius-button);
+  text-decoration: underline transparent;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 8px;
+  transition: color 150ms ease, text-decoration-color 150ms ease, background-color 150ms ease;
+}
+.site-nav-link:hover,
+.site-nav-link[aria-expanded="true"] {
+  color: var(--color-mip-purple);
+  background: var(--color-mip-gray-100);
+}
+.site-nav-link[aria-current="page"],
+.site-nav-link[data-current="true"] {
+  color: var(--color-mip-purple);
+  text-decoration-color: var(--color-mip-purple);
+}
+
+.site-nav-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 50;
+  width: 19rem;
+  padding: 0.5rem;
+  background: var(--color-mip-white);
+  border: 1px solid var(--color-mip-gray-200);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px -8px rgba(57, 55, 91, 0.25);
+}
+.site-panel-link,
+.site-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-mip-gray-900);
+  border-radius: var(--radius-button);
+}
+.site-menu-link {
+  padding-left: 0;
+  font-size: 1rem;
+  border-bottom: 1px solid var(--color-mip-gray-100);
+  border-radius: 0;
+}
+.site-panel-link:hover {
+  background: var(--color-mip-gray-100);
+  color: var(--color-mip-purple);
+}
+.site-menu-link:hover {
+  color: var(--color-mip-purple);
+}
+.site-panel-link[aria-current="page"],
+.site-menu-link[aria-current="page"] {
+  color: var(--color-mip-purple);
+  font-weight: 700;
+}
+.site-menu-heading {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--color-mip-purple);
+}
+
+/* Donate: the one filled, coloured control in the header. Chartreuse is
+   only ever used behind purple text (7.9:1), never as text on white. */
+.site-donate {
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  font-family: var(--font-display);
+  font-size: 0.975rem;
+  font-weight: 700;
+  color: var(--color-mip-purple);
+  background: var(--color-mip-yellow);
+  border: 2px solid var(--color-mip-purple);
+  border-radius: 999px;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.site-donate:hover {
+  background: var(--color-mip-purple);
+  color: var(--color-mip-yellow);
+}
+.site-outline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  font-family: var(--font-display);
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--color-mip-purple);
+  border: 2px solid var(--color-mip-purple);
+  border-radius: 999px;
+}
+.site-outline-button:hover {
+  background: var(--color-mip-purple);
+  color: var(--color-mip-white);
+}
+.site-menu-button {
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  font-family: var(--font-display);
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--color-mip-purple);
+  border: 2px solid var(--color-mip-purple);
+  border-radius: 999px;
+}
+.site-menu-button[aria-expanded="true"] {
+  background: var(--color-mip-purple);
+  color: var(--color-mip-white);
+}
+
+/* Phone quick-link row */
+.site-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--color-mip-gray-900);
+  box-shadow: inset 0 -3px 0 transparent;
+}
+.site-quick-link[aria-current="page"] {
+  color: var(--color-mip-purple);
+  box-shadow: inset 0 -3px 0 var(--color-mip-purple);
+}
+.site-quick-donate {
+  color: var(--color-mip-purple);
+  font-weight: 700;
+  background: var(--color-mip-yellow);
+}
+
+/* Footer */
+.site-footer-heading {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-mip-yellow);
+}
+.site-footer-link {
+  color: var(--color-mip-white);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+}
+.site-footer-link:hover {
+  color: var(--color-mip-yellow);
+  text-decoration-color: var(--color-mip-yellow);
+}
+.site-footer *:focus-visible {
+  outline-color: var(--color-mip-yellow);
+}
