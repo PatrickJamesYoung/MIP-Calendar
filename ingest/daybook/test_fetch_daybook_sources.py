@@ -75,14 +75,47 @@ def test_parses_utc_event_inside_window():
     assert it["url"] == "https://example.org/rally"
 
 
-def test_filters_out_events_outside_the_window():
+def test_window_daily_span_extends_the_daybook_only():
+    start, end = _window_et("2026-09-22", "daybook", daily_span=2)
+    assert start.isoformat() == "2026-09-22T04:00:00+00:00"
+    assert end.isoformat() == "2026-09-24T04:00:00+00:00"
+    # The weekly edition is seven days whatever the daily span is.
+    w_start, w_end = _window_et("2026-09-22", "weekly", daily_span=2)
+    assert (w_end - w_start).days == 7
+
+
+def test_daybook_calendar_covers_today_and_tomorrow_only():
     ics = _ics(
         _vevent(UID="a@test", SUMMARY="Yesterday", DTSTART="20260921T170000Z"),
         _vevent(UID="b@test", SUMMARY="Today", DTSTART="20260922T170000Z"),
         _vevent(UID="c@test", SUMMARY="Tomorrow", DTSTART="20260923T170000Z"),
+        _vevent(UID="d@test", SUMMARY="Day after", DTSTART="20260924T170000Z"),
     )
     items = _parse_ics(ics, publication_date="2026-09-22", edition="daybook")
-    assert [it["title"] for it in items] == ["Today"]
+    assert [it["title"] for it in items] == ["Today", "Tomorrow"]
+
+
+def test_daybook_calendar_window_uses_eastern_midnight():
+    ics = _ics(
+        # 11:30 PM ET tomorrow: still tomorrow.
+        _vevent(UID="a@test", SUMMARY="Late tomorrow", DTSTART="20260924T033000Z"),
+        # 12:30 AM ET the day after: out.
+        _vevent(UID="b@test", SUMMARY="After midnight", DTSTART="20260924T043000Z"),
+        # 11:30 PM ET yesterday: out.
+        _vevent(UID="c@test", SUMMARY="Late yesterday", DTSTART="20260922T033000Z"),
+    )
+    items = _parse_ics(ics, publication_date="2026-09-22", edition="daybook")
+    assert [it["title"] for it in items] == ["Late tomorrow"]
+    assert items[0]["start"] == "2026-09-23T23:30:00-04:00"
+
+
+def test_daybook_calendar_includes_all_day_event_tomorrow():
+    ics = _ics(
+        _vevent(UID="a@test", SUMMARY="All day tomorrow", **{"DTSTART;VALUE=DATE": "20260923"}),
+        _vevent(UID="b@test", SUMMARY="All day after", **{"DTSTART;VALUE=DATE": "20260924"}),
+    )
+    items = _parse_ics(ics, publication_date="2026-09-22", edition="daybook")
+    assert [it["title"] for it in items] == ["All day tomorrow"]
 
 
 def test_weekly_edition_expands_to_seven_days():

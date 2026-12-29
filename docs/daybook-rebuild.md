@@ -52,7 +52,7 @@ Sections appear in this order. A section with no items is left out.
 | Section in the email | Source key | Where it comes from |
 |---|---|---|
 | Weather (daily edition only) | `weather` | National Weather Service forecast and active alerts for DC (api.weather.gov, no key) |
-| Movement Calendar | `mip_calendar` | MIP calendar ICS feed (hard-required) |
+| Movement Calendar | `mip_calendar` | MIP calendar ICS feed (hard-required). The daily edition lists today and tomorrow under "Today" and "Tomorrow" headings; a day with no events gets no heading. The weekly edition lists the week by day. |
 | AlertDC | `alert_dc` | AlertDC list page; crime alerts skipped; publication day plus the day before |
 | Congressional Press Pool | `ebbs` | Senate EBBS "Upcoming Schedule" (ebbs.senate.gov) |
 | Congressional Committee Schedule | `congress` | api.congress.gov committee meetings |
