@@ -28,7 +28,9 @@ export const reserveSpaceMetadata = {
   title: "Review Your Space Request | Movement Infrastructure Project",
   description:
     "Check the rooms you picked, choose your dates and send your space request to the Movement Infrastructure Project.",
-  ...(NEW_SITE_ENABLED ? { robots: { index: false, follow: true } } : {}),
+  ...(NEW_SITE_ENABLED
+    ? { robots: { index: false, follow: true }, alternates: { canonical: "/space/reserve" } }
+    : {}),
 };
 
 export type ReserveSpaceSearchParams = Promise<{ spaces?: string; tier?: string }>;

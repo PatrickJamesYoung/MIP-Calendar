@@ -33,7 +33,9 @@ export const metadata = {
   title: "Review Your Gear Request | Movement Infrastructure Project",
   description:
     "Check the gear on your list, pick your dates and send your request to the Movement Infrastructure Project.",
-  ...(NEW_SITE_ENABLED ? { robots: { index: false, follow: true } } : {}),
+  ...(NEW_SITE_ENABLED
+    ? { robots: { index: false, follow: true }, alternates: { canonical: "/gear/reserve" } }
+    : {}),
 };
 
 type Tier = "full" | "mid" | "low";

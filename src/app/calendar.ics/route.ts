@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createEvents, type EventAttributes } from "ics";
 import { createClient } from "@/lib/supabase/server";
 import type { CalendarEvent } from "@/lib/types";
+import { absoluteUrl } from "@/lib/seo/site";
 
 // Never cache the feed at the framework level — calendar clients cache on
 // their own schedule and we always want them to see the current state.
@@ -187,9 +188,7 @@ function buildDescription(event: CalendarEvent): string {
   if (event.host_org) parts.push(`Host: ${event.host_org}`);
   if (event.cost) parts.push(`Cost: ${event.cost}`);
   if (event.slug) {
-    const siteUrl =
-      process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.movementinfrastructureproject.org";
-    parts.push(`More info: ${siteUrl}/e/${event.slug}`);
+    parts.push(`More info: ${absoluteUrl(`/e/${event.slug}`)}`);
   }
   return parts.join("\n\n");
 }
