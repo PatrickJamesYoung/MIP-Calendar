@@ -76,7 +76,7 @@ export interface NavGroup {
 export const PRIMARY_LINKS: NavLink[] = [
   { label: "Calendar", href: "/calendar" },
   { label: "Gear Library", short: "Gear", href: "/gear" },
-  { label: "Use Our Space", short: "Space", href: SPACE_HREF },
+  { label: "Reserve Space", short: "Space", href: SPACE_HREF },
 ];
 
 export const RESOURCES_GROUP: NavGroup = {

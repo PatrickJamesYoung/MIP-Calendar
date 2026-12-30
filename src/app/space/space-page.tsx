@@ -104,7 +104,7 @@ export async function SpacePage() {
   return (
     <div className="site-tool min-h-screen flex flex-col">
       <MipSiteHeader />
-      {NEW_SITE_ENABLED && <SitePageHead lines={["Space", "Reservations"]} />}
+      {NEW_SITE_ENABLED && <SitePageHead lines={["Reserve", "Space"]} />}
       <main {...wrapProps("1200px", "py-8 flex-1")}>
         {!NEW_SITE_ENABLED && (
           <h1
