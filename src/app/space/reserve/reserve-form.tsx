@@ -1,7 +1,7 @@
 "use client";
 import { ReservationPolicyConsent } from "@/components/reservation-policy-consent";
 
-import { useState, useTransition, useEffect, useMemo, useRef } from "react";
+import { useId, useState, useTransition, useEffect, useMemo, useRef } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2, Users } from "lucide-react";
@@ -81,6 +81,7 @@ export function ReserveSpacesForm({
 }: Props) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [pending, startTransition] = useTransition();
+  const descriptionId = useId();
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
@@ -477,10 +478,11 @@ export function ReserveSpacesForm({
             />
           </div>
           <div className="mt-4">
-            <label className="block text-sm text-mip-gray-700 mb-1">
-              What is this space for? <span className="text-mip-purple">*</span>
+            <label htmlFor={descriptionId} className="block text-sm text-mip-gray-700 mb-1">
+              What is this space for? <RequiredMark />
             </label>
             <textarea
+              id={descriptionId}
               name="event_description"
               required
               rows={4}
@@ -638,6 +640,18 @@ export function ReserveSpacesForm({
   );
 }
 
+/**
+ * The star beside a required field. Hidden from screen readers, which
+ * already announce "required" from the field itself.
+ */
+function RequiredMark() {
+  return (
+    <span className="text-mip-purple" aria-hidden="true">
+      *
+    </span>
+  );
+}
+
 function TextField({
   label,
   name,
@@ -655,13 +669,20 @@ function TextField({
   maxLength?: number;
   placeholder?: string;
 }) {
+  const id = useId();
   return (
     <div>
-      <label className="block text-sm text-mip-gray-700 mb-1">
+      <label htmlFor={id} className="block text-sm text-mip-gray-700 mb-1">
         {label}
-        {required && <span className="text-mip-purple"> *</span>}
+        {required && (
+          <>
+            {" "}
+            <RequiredMark />
+          </>
+        )}
       </label>
       <input
+        id={id}
         type={type}
         name={name}
         required={required}
@@ -687,12 +708,16 @@ function TimeField({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const id = useId();
+  const hintId = `${id}-hint`;
   return (
     <div>
-      <label className="block text-sm text-mip-gray-700 mb-1">
-        {label} <span className="text-mip-purple">*</span>
+      <label htmlFor={id} className="block text-sm text-mip-gray-700 mb-1">
+        {label} <RequiredMark />
       </label>
       <input
+        id={id}
+        aria-describedby={hintId}
         type="datetime-local"
         name={name}
         value={value}
@@ -700,7 +725,9 @@ function TimeField({
         required
         className="w-full px-3 py-2 rounded-md border border-mip-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-mip-purple/30"
       />
-      <p className="mt-1 text-xs text-mip-gray-500">{hint}</p>
+      <p id={hintId} className="mt-1 text-xs text-mip-gray-500">
+        {hint}
+      </p>
     </div>
   );
 }
