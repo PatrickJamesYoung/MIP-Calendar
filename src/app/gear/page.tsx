@@ -29,9 +29,9 @@ interface Setting {
 }
 
 export const metadata = {
-  title: "Gear Library — Movement Infrastructure Project",
+  title: "Gear Library: Event Equipment Loans in DC | Movement Infrastructure Project",
   description:
-    "Free equipment loans for grassroots events in DC: mics, speakers, radios, mult boxes, and more.",
+    "Borrow sound systems, staging, projectors, tents, tables and marshal vests for actions and events in Washington, DC. Each item lists a suggested contribution.",
   // Only the new site declares a canonical address; the live page is
   // left exactly as it was.
   ...(NEW_SITE_ENABLED ? { alternates: { canonical: "/gear" } } : {}),

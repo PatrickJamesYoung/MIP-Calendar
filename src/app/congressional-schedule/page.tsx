@@ -87,7 +87,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { years } = await getSchedule();
   const prefix = years ? `${years} ` : "";
   return landingMetadata({
-    title: `${prefix}Congressional Schedule: House and Senate Session Days | MIP Movement Calendar`,
+    title: `${prefix}Congressional Schedule: House and Senate Session Days | Movement Infrastructure Project`,
     shareTitle: `${prefix}Congressional Schedule`,
     description: `Days the U.S. House and Senate are scheduled to be in session${years ? ` in ${years}` : ""}, month by month, with a calendar feed you can subscribe to. Compiled by the Movement Infrastructure Project.`,
     path: PATH,

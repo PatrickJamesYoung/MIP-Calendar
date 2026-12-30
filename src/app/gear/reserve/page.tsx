@@ -26,8 +26,14 @@ interface Setting {
   value: unknown;
 }
 
+// A step in making a request, not a page to land on from search. The new
+// site also asks search engines to leave it out; the current site's robots
+// tag is left as it was.
 export const metadata = {
-  title: "Review your gear request — MIP Gear Library",
+  title: "Review Your Gear Request | Movement Infrastructure Project",
+  description:
+    "Check the gear on your list, pick your dates and send your request to the Movement Infrastructure Project.",
+  ...(NEW_SITE_ENABLED ? { robots: { index: false, follow: true } } : {}),
 };
 
 type Tier = "full" | "mid" | "low";

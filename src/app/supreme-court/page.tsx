@@ -21,7 +21,7 @@ const FEED = "/calendar.ics?overlay=scotus";
 const OFFICIAL_CALENDARS = "https://www.supremecourt.gov/oral_arguments/calendarsandlists.aspx";
 
 export const metadata: Metadata = landingMetadata({
-  title: "Supreme Court Argument Calendar: Upcoming Oral Arguments | MIP Movement Calendar",
+  title: "Supreme Court Argument Calendar | Movement Infrastructure Project",
   shareTitle: "Supreme Court Argument Calendar",
   description:
     "Upcoming U.S. Supreme Court oral arguments with case names, dates, and docket links, plus conference days and recently argued cases. Compiled by the Movement Infrastructure Project.",
