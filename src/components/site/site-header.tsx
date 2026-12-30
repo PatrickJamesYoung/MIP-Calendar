@@ -17,6 +17,7 @@ import {
 /**
  * Header for the combined MIP website.
  *
+ * A Royal Violet bar with the small MIP mark (Stacked design concept).
  * Desktop: the three main destinations are plain links; DC Resources and
  * About open on click (not hover) and close on Escape or a click elsewhere.
  * Phone: Calendar, Gear, Space, and Donate stay visible in a row under the
@@ -60,13 +61,13 @@ export function NewSiteHeader() {
   return (
     <header
       ref={headerRef}
-      className="site-header relative z-40 w-full border-b border-mip-gray-200 bg-mip-white"
+      className="site-header relative z-40 w-full"
     >
       <a href="#content" className="site-skip-link">
         Skip to content
       </a>
 
-      <div className="mx-auto flex max-w-[1200px] items-center gap-6 px-4 py-3 sm:px-6">
+      <div className="site-bar flex items-center gap-6 py-3">
         <Link
           href="/"
           onClick={closeAll}
@@ -75,11 +76,11 @@ export function NewSiteHeader() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/mip-logo.png"
+            src="/brand/mip-mark-chartreuse-violet.svg"
             alt=""
-            width={89}
-            height={50}
-            className="block h-[46px] w-auto sm:h-[50px]"
+            width={98}
+            height={40}
+            className="block h-10 w-auto"
           />
         </Link>
 
@@ -142,7 +143,7 @@ export function NewSiteHeader() {
       {/* Phone and tablet: the main destinations never hide behind the menu. */}
       <nav
         aria-label="Quick links"
-        className="border-t border-mip-gray-200 lg:hidden"
+        className="border-t border-white/25 lg:hidden"
       >
         <ul className="mx-auto flex max-w-[1200px] items-stretch px-2 sm:px-4">
           {PRIMARY_LINKS.map((link) => {
@@ -173,11 +174,11 @@ export function NewSiteHeader() {
       <div
         id={menuId}
         hidden={!menuOpen}
-        className="border-t border-mip-gray-200 bg-mip-white lg:hidden"
+        className="site-menu border-t border-white/25 lg:hidden"
       >
         <nav
           aria-label="More pages"
-          className="mx-auto grid max-w-[1200px] gap-x-8 gap-y-6 px-4 py-6 sm:grid-cols-2 sm:px-6"
+          className="site-bar grid gap-x-8 gap-y-6 py-6 sm:grid-cols-2"
         >
           {NAV_GROUPS.map((group) => (
             <section key={group.label} aria-labelledby={`${menuId}-${group.label}`}>

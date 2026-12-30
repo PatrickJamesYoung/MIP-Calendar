@@ -15,17 +15,17 @@ import {
  */
 export function NewSiteFooter() {
   return (
-    <footer className="site-footer mt-16 w-full bg-mip-purple text-mip-white">
-      <div className="mx-auto grid max-w-[1200px] gap-x-10 gap-y-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <footer className="site-footer mt-16 w-full text-mip-white">
+      <div className="site-bar grid gap-x-10 gap-y-10 py-12 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/mip-logo-white.png"
+            src="/brand/mip-logo-stacked-chartreuse-violet.svg"
             alt="Movement Infrastructure Project"
-            width={125}
-            height={70}
+            width={160}
+            height={90}
             loading="lazy"
-            className="block h-[70px] w-auto"
+            className="block h-[90px] w-auto"
           />
           <address className="mt-5 space-y-1 text-[15px] not-italic leading-relaxed">
             <div>{CONTACT.street}</div>
@@ -44,7 +44,7 @@ export function NewSiteFooter() {
       </div>
 
       <div className="border-t border-white/20">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-6 text-[13px] leading-relaxed text-white/85 sm:px-6">
+        <div className="site-bar flex flex-col gap-3 py-6 text-[13px] leading-relaxed text-white/85">
           <p className="max-w-3xl">
             Unless otherwise stated, MIP did not organize the actions listed on
             the calendar and inclusion is not an endorsement.
