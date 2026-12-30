@@ -8,9 +8,12 @@ import {
   deleteGearItem,
 } from "./actions";
 import { PhotoField } from "./photo-field";
+import { GEAR_DESCRIPTION_MAX } from "./limits";
 import { SubmitButton } from "@/components/submit-button";
 
 export const dynamic = "force-dynamic";
+
+const DESCRIPTION_LABEL = `Short description (up to ${GEAR_DESCRIPTION_MAX.toLocaleString("en-US")} characters)`;
 
 interface Item {
   id: string;
@@ -194,8 +197,9 @@ function NewItemForm() {
         />
 
         <Input
-          label="Short description"
+          label={DESCRIPTION_LABEL}
           name="short_description"
+          maxLength={GEAR_DESCRIPTION_MAX}
           className="sm:col-span-3"
         />
         <Input
@@ -368,8 +372,9 @@ function EditForm({ item }: { item: Item }) {
       />
 
       <Input
-        label="Short description"
+        label={DESCRIPTION_LABEL}
         name="short_description"
+        maxLength={GEAR_DESCRIPTION_MAX}
         defaultValue={item.short_description ?? ""}
         className="sm:col-span-3"
       />
