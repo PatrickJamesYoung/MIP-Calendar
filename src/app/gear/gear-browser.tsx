@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Minus, Plus, ShoppingCart, Search, X } from "lucide-react";
 import { SmartImg } from "@/components/ui/smart-img";
+import { useModalFocus } from "@/components/ui/use-modal-focus";
 
 interface Item {
   id: string;
@@ -255,7 +256,17 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
 
                     <div className="p-4 flex-1 flex flex-col">
                       <h3 className="font-semibold text-mip-gray-900 leading-snug">
-                        {it.name}
+                        {/* The whole card opens the details on click. This
+                            button gives keyboard and screen reader visitors
+                            the same way in; its click reaches the card's
+                            handler, so it needs none of its own. */}
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          className="cursor-pointer text-left active:scale-none active:filter-none"
+                        >
+                          {it.name}
+                        </button>
                       </h3>
 
                       {it.short_description && (
@@ -414,6 +425,8 @@ function ItemModal({
   const adjustedUnit = Number(item.suggested_contribution ?? 0) * multiplier;
   const requiresAnswer = Boolean(item.follow_up_question?.trim());
   const answerMissing = requiresAnswer && answer.trim() === "";
+  const titleId = useId();
+  const panelRef = useModalFocus<HTMLDivElement>(true, onClose);
 
   return (
     <div
@@ -422,10 +435,20 @@ function ItemModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl overflow-hidden rounded-lg bg-white shadow-xl">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="w-full max-w-xl overflow-hidden rounded-lg bg-white shadow-xl"
+      >
         <header className="flex items-center justify-between border-b border-mip-gray-200 px-5 py-3">
           <div>
-            <h3 className="text-base font-semibold text-mip-gray-900">
+            <h3
+              id={titleId}
+              className="text-base font-semibold text-mip-gray-900"
+            >
               {item.name}
             </h3>
             {item.category && (
