@@ -1,0 +1,58 @@
+.layout {
+  display: grid;
+  gap: 2.5rem;
+  padding-block: 2.5rem 4rem;
+}
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 35rem;
+    gap: 4rem;
+    align-items: start;
+  }
+}
+.copy {
+  max-width: 60ch;
+}
+.copy > * + * {
+  margin-top: 1rem;
+}
+.copy h2 {
+  margin-top: 2.5rem;
+}
+.copy ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.copy li + li {
+  margin-top: 0.5rem;
+}
+.copy a:not(:global(.site-btn)),
+.fallback a {
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+/* Givebutter needs 320px, so on phones the form uses the full screen width.
+   The height is held so nothing below moves when the form arrives. */
+.frame {
+  min-height: 40rem;
+}
+@media (max-width: 639px) {
+  .frame {
+    margin-inline: calc(-1 * var(--gutter));
+  }
+}
+.status {
+  padding: 1.25rem;
+  background: var(--mip-pale-tint);
+}
+.fallback {
+  margin-top: 1rem;
+}
+/* The form sits beside the text on wide screens, so no jump is needed. */
+@media (min-width: 1000px) {
+  a.jump:global(.site-btn) {
+    display: none;
+  }
+}
