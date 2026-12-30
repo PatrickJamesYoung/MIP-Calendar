@@ -6,6 +6,8 @@ import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { submitReservationAction } from "./actions";
 import { ReservationPolicyConsent } from "@/components/reservation-policy-consent";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { SEND_FAILED, checkGearDates, earliestStart } from "@/lib/reservation-dates";
 
 interface Line {
   slug: string;
@@ -78,7 +80,7 @@ function nextHourNyDatetimeLocal(offsetHours = 24): string {
 
 type State =
   | { kind: "idle" }
-  | { kind: "error"; message: string }
+  | { kind: "error"; message: string; field?: string }
   | { kind: "success"; humanId: string };
 
 export function ReserveForm(props: Props) {
@@ -98,11 +100,15 @@ export function ReserveForm(props: Props) {
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [pickupDefault, setPickupDefault] = useState<string>("");
   const [returnDefault, setReturnDefault] = useState<string>("");
+  // Earliest pickup the notice rule allows. Set in the browser only, so the
+  // server's clock never disagrees with the visitor's page.
+  const [pickupMin, setPickupMin] = useState<string | undefined>(undefined);
   const [tier, setTier] = useState<"full" | "mid" | "low">(initialTier);
 
   const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
 
+  const problemField = state.kind === "error" ? state.field : undefined;
   const showElectricityWarning = needsBatteryGeneratorWarning(lines);
   const followUpLines = lines.filter(
     (l) => l.followUpAnswer && l.followUpAnswer.trim() !== ""
@@ -129,6 +135,7 @@ export function ReserveForm(props: Props) {
     const noticeOffset = Math.max(24, minNoticeHours);
     setPickupDefault(nextHourNyDatetimeLocal(noticeOffset));
     setReturnDefault(nextHourNyDatetimeLocal(noticeOffset + 24));
+    setPickupMin(earliestStart(minNoticeHours));
   }, [minNoticeHours]);
 
   // Turnstile setup — explicit render so React re-renders can't clobber it.
@@ -203,25 +210,70 @@ export function ReserveForm(props: Props) {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    // Catch a date mix-up here, before anything is sent.
+    const dateProblem = checkGearDates(
+      String(formData.get("pickup_at") ?? ""),
+      String(formData.get("return_at") ?? ""),
+      minNoticeHours
+    );
+    if (dateProblem) {
+      setState({ kind: "error", ...dateProblem });
+      form.querySelector<HTMLInputElement>(`[name="${dateProblem.field}"]`)?.focus();
+      return;
+    }
+
     setState({ kind: "idle" });
-    const formData = new FormData(e.currentTarget);
     if (turnstileToken) formData.set("cf-turnstile-response", turnstileToken);
 
     startTransition(async () => {
-      const result = await submitReservationAction(formData);
-      if (result.ok) {
-        setState({ kind: "success", humanId: result.humanId });
-        // Scroll to top so the confirmation is visible
-        if (typeof window !== "undefined") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+      try {
+        const result = await submitReservationAction(formData);
+        if (result.ok) {
+          setState({ kind: "success", humanId: result.humanId });
+          // Scroll to top so the confirmation is visible
+          if (typeof window !== "undefined") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        } else {
+          setState({ kind: "error", message: result.error });
         }
-      } else {
-        setState({ kind: "error", message: result.error });
+      } catch (err) {
+        // A dropped connection or a server fault. Keep the form and what
+        // was typed rather than letting the error page replace it.
+        console.error("[gear-reserve] send failed:", err);
+        setState({ kind: "error", message: SEND_FAILED });
       }
     });
   }
 
   if (state.kind === "success") {
+    const tentative =
+      tentativeDisclaimer ??
+      "Your reservation is tentative until an organizer confirms.";
+    if (NEW_SITE_ENABLED) {
+      return (
+        <div className="site-callout mt-8">
+          <h2>Request Submitted</h2>
+          <p className="mt-2 text-sm">
+            Your reservation ID is{" "}
+            <code className="bg-white px-1.5 py-0.5 font-mono">
+              {state.humanId}
+            </code>
+            . We just sent a confirmation to your email. An organizer will
+            review the request within 3 business days.
+          </p>
+          <p className="mt-3 text-sm">{tentative}</p>
+          <div className="mt-5 mb-3">
+            <Link href="/gear" className="site-btn">
+              Back to Gear Library
+            </Link>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="mt-8 rounded-lg border border-emerald-200 bg-emerald-50 p-6">
         <div className="flex items-start gap-3">
@@ -238,10 +290,7 @@ export function ReserveForm(props: Props) {
               . We just sent a confirmation to your email. An organizer will
               review the request within 3 business days.
             </p>
-            <p className="mt-3 text-sm text-emerald-900">
-              {tentativeDisclaimer ??
-                "Your reservation is tentative until an organizer confirms."}
-            </p>
+            <p className="mt-3 text-sm text-emerald-900">{tentative}</p>
             <div className="mt-4">
               <Link
                 href="/gear"
@@ -379,6 +428,7 @@ export function ReserveForm(props: Props) {
             <TextField
               label="Your name *"
               name="requester_name"
+              autoComplete="name"
               required
               maxLength={120}
             />
@@ -386,6 +436,7 @@ export function ReserveForm(props: Props) {
               label="Email *"
               name="requester_email"
               type="email"
+              autoComplete="email"
               required
               maxLength={255}
             />
@@ -393,11 +444,13 @@ export function ReserveForm(props: Props) {
               label="Phone (optional)"
               name="requester_phone"
               type="tel"
+              autoComplete="tel"
               maxLength={40}
             />
             <TextField
               label="Organization (optional)"
               name="organization"
+              autoComplete="organization"
               maxLength={200}
               placeholder="e.g. Popular Democracy, DC Justice Lab…"
             />
@@ -453,6 +506,9 @@ export function ReserveForm(props: Props) {
               name="pickup_at"
               type="datetime-local"
               required
+              min={pickupMin}
+              aria-invalid={problemField === "pickup_at" || undefined}
+              aria-describedby={problemField === "pickup_at" ? "gear-date-problem" : undefined}
               defaultValue={pickupDefault}
             />
             <TextField
@@ -460,9 +516,19 @@ export function ReserveForm(props: Props) {
               name="return_at"
               type="datetime-local"
               required
+              min={pickupMin}
+              aria-invalid={problemField === "return_at" || undefined}
+              aria-describedby={problemField === "return_at" ? "gear-date-problem" : undefined}
               defaultValue={returnDefault}
             />
           </div>
+          {/* The same message as above the button, repeated where the
+              keyboard has just been put so it is in view. */}
+          {state.kind === "error" && problemField && (
+            <p id="gear-date-problem" className="mt-1 text-xs text-red-700">
+              {state.message}
+            </p>
+          )}
           <p className="mt-1 text-xs text-mip-gray-500">
             Times are Eastern (America/New_York). We need at least{" "}
             <strong>{minNoticeHours} hours</strong> of notice.
@@ -511,12 +577,16 @@ export function ReserveForm(props: Props) {
           value={lines.map((l) => `${l.slug}:${l.quantity}`).join(",")}
         />
 
-        {state.kind === "error" && (
-          <div className="rounded-md border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900 flex items-start gap-2">
-            <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-            <div>{state.message}</div>
-          </div>
-        )}
+        {/* Always on the page, so a screen reader announces a message the
+            moment one appears. */}
+        <div role="alert">
+          {state.kind === "error" && (
+            <div className="rounded-md border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900 flex items-start gap-2">
+              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>{state.message}</div>
+            </div>
+          )}
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-mip-gray-500 max-w-md">
@@ -526,13 +596,23 @@ export function ReserveForm(props: Props) {
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-md px-5 py-2.5 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
-            style={{ backgroundColor: "var(--color-mip-purple)" }}
+            className={
+              NEW_SITE_ENABLED
+                ? "site-btn disabled:opacity-60"
+                : "rounded-md px-5 py-2.5 text-sm font-semibold text-white shadow-sm disabled:opacity-60"
+            }
+            style={
+              NEW_SITE_ENABLED
+                ? undefined
+                : { backgroundColor: "var(--color-mip-purple)" }
+            }
           >
             {isPending ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin" /> Submitting…
               </span>
+            ) : NEW_SITE_ENABLED ? (
+              "Submit Reservation Request"
             ) : (
               "Submit reservation request"
             )}
