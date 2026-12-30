@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -14,7 +13,6 @@ import {
   Users,
   Video,
 } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { formatDateBadge, formatTimeRange } from "@/lib/utils";
@@ -36,6 +34,7 @@ import {
 } from "@/lib/seo/event";
 import { OVERLAY_LANDING_PAGES, SITE_NAME, jsonLdScript } from "@/lib/seo/site";
 import { TrackView } from "./track-view";
+import { getEvent } from "./get-event";
 import { SmartImg } from "@/components/ui/smart-img";
 import { chipTextColor } from "@/lib/color";
 import { wrapProps } from "@/components/site/page-shell";
@@ -46,18 +45,6 @@ export const dynamic = "force-dynamic";
 interface Props {
   params: Promise<{ slug: string }>;
 }
-
-// Shared by generateMetadata and the page so each request reads the event once.
-const getEvent = cache(async (slug: string): Promise<CalendarEvent | null> => {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("events")
-    .select("*, overlay_calendar:overlay_calendars(*), event_type:event_types(*)")
-    .eq("slug", slug)
-    .eq("status", "published")
-    .maybeSingle();
-  return data as CalendarEvent | null;
-});
 
 /**
  * Per-event title, description, canonical URL, and share preview, so each
@@ -126,6 +113,17 @@ export default async function EventDetailPage({ params }: Props) {
   const googleCalUrl = buildGoogleCalendarUrl(resolved);
   const icsUrl = `/e/${slug}/ics`;
   const cleanDescription = prepareDescription(resolved.description);
+  // Some events arrive with no description, picture or access notes. On the
+  // new site there is then no main column, and the details card takes its
+  // place rather than sitting beside an empty space. The current site keeps
+  // its "No description provided." line until the switch.
+  const hasMainColumn =
+    !NEW_SITE_ENABLED ||
+    Boolean(
+      resolved.image_url ||
+        cleanDescription ||
+        (resolved.accessibility && resolved.accessibility.length > 0)
+    );
 
   // Full weekday + date label ("Tuesday, July 14, 2026")
   const fullDate = new Date(resolved.starts_at).toLocaleDateString("en-US", {
@@ -294,8 +292,13 @@ export default async function EventDetailPage({ params }: Props) {
 
         {/* Body */}
         <div {...wrapProps("var(--max-width-content)", "py-10")}>
-          <div className="grid md:grid-cols-[1fr_320px] gap-10">
+          <div
+            className={
+              hasMainColumn ? "grid md:grid-cols-[1fr_320px] gap-10" : "max-w-xl"
+            }
+          >
             {/* Main column */}
+            {hasMainColumn && (
             <article>
               {resolved.image_url && (
                 <SmartImg
@@ -321,7 +324,7 @@ export default async function EventDetailPage({ params }: Props) {
                     dangerouslySetInnerHTML={{ __html: cleanDescription }}
                   />
                 </>
-              ) : (
+              ) : NEW_SITE_ENABLED ? null : (
                 <p className="text-sm text-mip-gray-500 italic">
                   No description provided.
                 </p>
@@ -353,9 +356,16 @@ export default async function EventDetailPage({ params }: Props) {
                 </div>
               )}
             </article>
+            )}
 
             {/* Sidebar */}
-            <aside className="md:sticky md:top-6 md:self-start space-y-4">
+            <aside
+              className={
+                hasMainColumn
+                  ? "md:sticky md:top-6 md:self-start space-y-4"
+                  : "space-y-4"
+              }
+            >
               {/* Primary details card */}
               <div
                 className="border border-mip-gray-200 p-5 bg-white"

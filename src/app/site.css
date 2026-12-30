@@ -160,7 +160,7 @@ html.site-new .event-title {
   font-weight: 800;
   line-height: 1.45;
   letter-spacing: -0.02em;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 html.site-new .event-title span {
   padding: 0.08em 0.24em 0.1em;
@@ -168,6 +168,13 @@ html.site-new .event-title span {
   color: var(--mip-white);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* One very long word in a heading breaks onto the next line instead of
+   widening the page. Only takes effect when a word cannot fit on a line by
+   itself, so ordinary titles wrap exactly as before. */
+html.site-new main :is(h1, h2, h3, h4) {
+  overflow-wrap: anywhere;
 }
 
 /* Page title band: stacked headline on chartreuse, buttons to the right.
