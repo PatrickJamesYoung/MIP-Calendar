@@ -1,4 +1,4 @@
--- PROPOSED: do not run until Patrick approves it.
+-- Approved by Patrick and applied to production on 2026-12-30.
 --
 -- Messages sent through the Contact page on the combined MIP website.
 -- Adds one new table and changes nothing that already exists. Safe to run
