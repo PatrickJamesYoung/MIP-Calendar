@@ -207,7 +207,12 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
               </option>
             ))}
           </select>
-          <div className="ml-auto text-xs text-mip-gray-500 tabular-nums">
+          {/* Read out by screen readers when a search or filter changes it. */}
+          <div
+            role="status"
+            aria-atomic="true"
+            className="ml-auto text-xs text-mip-gray-500 tabular-nums"
+          >
             {filtered.length} of {items.length} items
           </div>
         </div>

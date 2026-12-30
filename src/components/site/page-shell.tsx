@@ -52,6 +52,24 @@ export function SitePageHead({
   );
   return (
     <div className="site-page-head">
+      {/* The band's background photo is set in the stylesheet, where the
+          browser finds it late. These hints name it up front, one per screen
+          size, matching the two rules for .site-page-head in site.css. React
+          moves them into the page's head. */}
+      <link
+        rel="preload"
+        as="image"
+        href="/site/head-collage-800.webp"
+        media="not all and (min-width: 700px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/site/head-collage-1600.webp"
+        media="(min-width: 700px)"
+        fetchPriority="high"
+      />
       <div className="site-bar site-page-head-in">
         {lede ? (
           <div className="site-page-head-title">
@@ -63,6 +81,19 @@ export function SitePageHead({
         )}
         {children && <div className="site-page-head-actions">{children}</div>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Stands in for a list that is still being read from the database. It holds
+ * most of a screen of height so the footer does not jump when the list
+ * arrives, and tells screen readers that something is on its way.
+ */
+export function ListLoading({ label }: { label: string }) {
+  return (
+    <div role="status" className="min-h-[70vh] text-sm text-mip-gray-500">
+      {label}
     </div>
   );
 }

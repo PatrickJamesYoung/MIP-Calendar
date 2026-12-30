@@ -4,7 +4,7 @@ import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { GearBrowser } from "./gear-browser";
 import { NEW_SITE_ENABLED } from "@/lib/site-nav";
-import { SitePageHead, wrapProps } from "@/components/site/page-shell";
+import { ListLoading, SitePageHead, wrapProps } from "@/components/site/page-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +37,12 @@ export const metadata = {
   ...(NEW_SITE_ENABLED ? { alternates: { canonical: "/gear" } } : {}),
 };
 
-export default async function GearIndexPage() {
+/**
+ * The gear list, read from the database. It sits inside the page's own
+ * waiting boundary, so the header, title band and introduction are sent at
+ * once and the list follows when the database answers.
+ */
+async function GearCatalog() {
   const supabase = await createClient();
 
   const [itemsRes, settingsRes] = await Promise.all([
@@ -78,6 +83,16 @@ export default async function GearIndexPage() {
   };
 
   return (
+    <GearBrowser
+      items={items}
+      tierLabels={tierLabels}
+      tierMultipliers={tierMultipliers}
+    />
+  );
+}
+
+export default function GearIndexPage() {
+  return (
     <div className="site-tool min-h-screen flex flex-col">
       <MipSiteHeader />
       {NEW_SITE_ENABLED && <SitePageHead lines={["Gear", "Library"]} />}
@@ -114,12 +129,8 @@ export default async function GearIndexPage() {
             for a quote!
           </p>
         </section>
-        <Suspense fallback={null}>
-          <GearBrowser
-            items={items}
-            tierLabels={tierLabels}
-            tierMultipliers={tierMultipliers}
-          />
+        <Suspense fallback={<ListLoading label="Loading the gear list…" />}>
+          <GearCatalog />
         </Suspense>
       </main>
       <SiteFooter />

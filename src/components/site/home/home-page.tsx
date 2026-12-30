@@ -50,6 +50,14 @@ const VALUES: { name: string; text: string }[] = [
 
 // Which part of the hero photo to keep when it is cropped (across, down).
 
+/**
+ * How wide the two photos beside the Gear and Space text are drawn, so each
+ * screen downloads the smallest file that still looks sharp: half the page
+ * on a laptop, the full width less the side gutters on a phone.
+ */
+const SPLIT_PHOTO_SIZES =
+  "(min-width: 1264px) 580px, (min-width: 900px) 46vw, calc(100vw - 2.75rem)";
+
 function Arrow() {
   return <ArrowRight className="site-arrow" size={18} strokeWidth={2.25} aria-hidden />;
 }
@@ -234,8 +242,8 @@ export async function HomePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/site/home/gear-speakers-800.webp"
-                srcSet="/site/home/gear-speakers-800.webp 800w, /site/home/gear-speakers-1600.webp 1600w"
-                sizes="(min-width: 900px) 50vw, 100vw"
+                srcSet="/site/home/gear-speakers-680.webp 680w, /site/home/gear-speakers-800.webp 800w, /site/home/gear-speakers-1200.webp 1200w, /site/home/gear-speakers-1600.webp 1600w"
+                sizes={SPLIT_PHOTO_SIZES}
                 width={1600}
                 height={1200}
                 alt="Two loudspeakers on stands and a mixer rack set up on the plaza in front of the Lincoln Memorial, with a volunteer at the controls and people holding a painted banner beside them."
@@ -327,8 +335,8 @@ export async function HomePage() {
               <img
                 className="home-photo-right"
                 src="/site/home/space-forum-800.webp"
-                srcSet="/site/home/space-forum-800.webp 800w, /site/home/space-forum-1600.webp 1600w"
-                sizes="(min-width: 900px) 50vw, 100vw"
+                srcSet="/site/home/space-forum-680.webp 680w, /site/home/space-forum-800.webp 800w, /site/home/space-forum-1200.webp 1200w, /site/home/space-forum-1600.webp 1600w"
+                sizes={SPLIT_PHOTO_SIZES}
                 width={1600}
                 height={1200}
                 alt="A full room on wooden benches watching a five-person panel under a large projection screen, with Movement Infrastructure Project signs on the wall."
