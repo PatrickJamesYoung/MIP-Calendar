@@ -25,20 +25,122 @@
   --mip-muted: #5b546e;
   /* Secondary text on Ink or Royal Violet: 11:1 on Ink, 8:1 on violet. */
   --mip-on-dark: #d9d3ea;
-}
 
-.site-page {
   --rule: rgb(61 40 119 / 0.22);
   --focus: var(--mip-royal-violet);
   --gutter: clamp(1rem, 4vw, 2rem);
   --wide: 1200px;
-  --text-sm: clamp(0.875rem, 0.84rem + 0.2vw, 1rem);
-  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --text-lg: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
-  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --site-text-sm: clamp(0.875rem, 0.84rem + 0.2vw, 1rem);
+  --site-text-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --site-text-lg: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+  --site-text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+}
 
+/* ---- the calendar, gear and space pages in the new look ----
+   layout.tsx adds .site-new to <html> when the new site is switched on.
+   These pages are built with the tokens in globals.css, so swapping the
+   token values restyles them without touching each component. With the
+   switch off none of this applies and the pages look as they do today. */
+html.site-new {
+  --color-mip-purple: var(--mip-royal-violet);
+  --color-overlay-movement: var(--mip-royal-violet);
+  /* Text: Ink, and Ink at reduced strength (11:1 and 7:1 on white). */
+  --color-mip-black: var(--mip-ink);
+  --color-mip-gray-900: var(--mip-ink);
+  --color-mip-gray-700: #3a3352;
+  --color-mip-gray-500: var(--mip-muted);
+  /* Surfaces and rules pick up the violet tint. */
+  --color-mip-gray-50: var(--mip-pale-tint);
+  --color-mip-gray-100: #efecf7;
+  --color-mip-gray-200: #e0dbee;
+  --color-mip-gray-300: #cbc4e0;
+  /* Checkboxes and radio buttons. */
+  accent-color: var(--mip-royal-violet);
+  /* Work Sans is the body face too. */
+  --font-montserrat: var(--font-work-sans-text), "Work Sans";
+}
+html.site-new body {
+  font-weight: 400;
+}
+/* Labels are Title Case on the new site, not tracked capitals. */
+html.site-new .mip-eyebrow,
+html.site-new .mip-nav-text,
+html.site-new .mip-button-text {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+html.site-new .mip-eyebrow {
+  font-size: 0.875rem;
+}
+html.site-new .uppercase,
+html.site-new .mip-priority-badge,
+html.site-new .mip-input-file::file-selector-button {
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Form fields: 16px text so phones do not zoom in when a field is tapped. */
+html.site-new .mip-input {
+  padding: 10px 12px;
+  font-size: 1rem;
+}
+/* Narrow phones: long email addresses wrap and the file picker stays in its column. */
+html.site-new main a {
+  overflow-wrap: anywhere;
+}
+html.site-new .mip-input-file {
+  max-width: 100%;
+}
+html.site-new .mip-input:focus {
+  box-shadow: 0 0 0 3px rgb(61 40 119 / 0.2);
+}
+html.site-new .mip-input-label {
+  font-size: 0.875rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Page title band: stacked headline on chartreuse, buttons to the right. */
+.site-page-head {
+  padding-block: 1.5rem;
+  background: var(--mip-chartreuse);
   font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
-  font-size: var(--text-base);
+}
+.site-page-head-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+}
+.site-stack-page {
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+}
+.site-page-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 4px;
+}
+@media (max-width: 479px) {
+  .site-page-head-actions,
+  .site-page-head-actions .site-btn {
+    width: 100%;
+  }
+}
+@media (min-width: 900px) {
+  .site-page-head {
+    padding-block: 2rem;
+  }
+}
+/* Form pages: a narrower column that still starts under the logo. */
+.site-narrow > * {
+  max-width: 46rem;
+}
+
+.site-page {
+  font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--site-text-base);
   font-weight: 400;
   line-height: 1.6;
   color: var(--mip-ink);
@@ -71,7 +173,7 @@
 
 /* Section headline: ExtraBold, Title Case. */
 .site-hl {
-  font-size: var(--text-xl);
+  font-size: var(--site-text-xl);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.015em;
@@ -180,7 +282,7 @@ a:hover > .home-go .site-arrow {
   background: var(--mip-chartreuse);
 }
 .site-fine {
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   color: var(--mip-muted);
 }
 
@@ -196,7 +298,7 @@ a:hover > .home-go .site-arrow {
 .home-lede {
   margin-top: 1.5rem;
   max-width: 36ch;
-  font-size: var(--text-lg);
+  font-size: var(--site-text-lg);
   line-height: 1.4;
 }
 .home-cta {
@@ -250,7 +352,7 @@ a:hover > .home-go .site-arrow {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-weight: 600;
 }
 .home-next-kicker span {
@@ -261,7 +363,7 @@ a:hover > .home-go .site-arrow {
 }
 .home-next-title {
   margin-top: 0.5rem;
-  font-size: var(--text-lg);
+  font-size: var(--site-text-lg);
   font-weight: 700;
   line-height: 1.2;
   text-wrap: balance;
@@ -275,7 +377,7 @@ a:hover > .home-go .site-arrow {
 }
 .home-next-place {
   margin-top: 0.25rem;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
 }
 @media (min-width: 900px) {
   .home-hero-in {
@@ -324,14 +426,14 @@ a:hover > .home-go .site-arrow {
   color: var(--mip-royal-violet);
 }
 .home-tasks h2 {
-  font-size: var(--text-xl);
+  font-size: var(--site-text-xl);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.015em;
 }
 .home-tasks p {
   max-width: 52ch;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   line-height: 1.5;
 }
 .home-tasks a:hover p {
@@ -342,7 +444,7 @@ a:hover > .home-go .site-arrow {
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.5rem;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-weight: 600;
 }
 @media (min-width: 900px) {
@@ -379,7 +481,7 @@ a:hover > .home-go .site-arrow {
   display: flex;
   align-items: flex-start;
   gap: 4px;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-weight: 700;
   line-height: 1;
 }
@@ -405,7 +507,7 @@ a:hover > .home-go .site-arrow {
 }
 .home-time {
   padding-top: 0.15em;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--mip-royal-violet);
@@ -422,7 +524,7 @@ a:hover > .home-go .site-arrow {
 }
 .home-place {
   display: block;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   color: var(--mip-muted);
   overflow-wrap: anywhere;
 }
@@ -442,7 +544,7 @@ a:hover > .home-go .site-arrow {
   }
   .home-date {
     flex-direction: column;
-    font-size: var(--text-base);
+    font-size: var(--site-text-base);
   }
   .home-day ul {
     margin-top: -0.75rem;
@@ -520,7 +622,7 @@ a:hover > .home-go .site-arrow {
   font-variant-numeric: tabular-nums;
 }
 .home-prices dd span {
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-weight: 400;
 }
 .home-space {
@@ -541,7 +643,7 @@ a:hover > .home-go .site-arrow {
 .home-rooms thead th {
   border-bottom: 2px solid var(--mip-royal-violet);
   color: var(--mip-royal-violet);
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-weight: 600;
 }
 .home-rooms tbody th {
@@ -575,7 +677,7 @@ a:hover > .home-go .site-arrow {
 .home-res-list a {
   display: inline-block;
   color: var(--mip-royal-violet);
-  font-size: var(--text-lg);
+  font-size: var(--site-text-lg);
   font-weight: 700;
   line-height: 1.25;
   text-decoration: none;
@@ -592,7 +694,7 @@ a:hover > .home-go .site-arrow {
 .home-res-note {
   display: block;
   margin-top: 0.25rem;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   color: var(--mip-muted);
 }
 @media (min-width: 700px) {
@@ -614,7 +716,7 @@ a:hover > .home-go .site-arrow {
 .home-about-lede {
   margin-top: 1.25rem;
   max-width: 34ch;
-  font-size: var(--text-xl);
+  font-size: var(--site-text-xl);
   line-height: 1.25;
   letter-spacing: -0.01em;
 }
@@ -630,7 +732,7 @@ a:hover > .home-go .site-arrow {
 }
 .home-values dt {
   color: var(--mip-royal-violet);
-  font-size: var(--text-lg);
+  font-size: var(--site-text-lg);
   font-weight: 700;
   line-height: 1.15;
 }
@@ -669,13 +771,13 @@ a:hover > .home-go .site-arrow {
 }
 .home-news time {
   padding-top: 0.15em;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--mip-muted);
 }
 .home-news li a {
   color: var(--mip-royal-violet);
-  font-size: var(--text-lg);
+  font-size: var(--site-text-lg);
   font-weight: 700;
   line-height: 1.25;
   text-decoration: none;
@@ -707,7 +809,7 @@ a:hover > .home-go .site-arrow {
 .home-signup label {
   display: block;
   margin-bottom: 0.5rem;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   font-weight: 600;
 }
 .home-signup-row {
@@ -729,7 +831,7 @@ a:hover > .home-go .site-arrow {
 }
 .home-signup-note {
   margin-top: 1rem;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-sm);
   color: rgb(255 255 255 / 0.85);
 }
 /* Mailchimp's field for catching automated signups: off screen, never focusable. */

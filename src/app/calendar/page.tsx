@@ -7,6 +7,8 @@ import { CalendarShell } from "@/components/calendar-shell";
 import { createClient } from "@/lib/supabase/server";
 import { siteJsonLd } from "@/lib/seo/event";
 import { SITE_NAME, jsonLdScript } from "@/lib/seo/site";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { SitePageHead, wrapProps } from "@/components/site/page-shell";
 import type { CalendarEvent, OverlayCalendar } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -82,14 +84,27 @@ export default async function CalendarPage() {
       <MipSiteHeader />
 
       {/* Intro copy — mirrors the intro on movementinfrastructureproject.org/calendar */}
+      {NEW_SITE_ENABLED && (
+        <SitePageHead id="calendar-title" lines={["Movement", "Calendar"]}>
+          <Link href="/subscribe" className="site-btn site-btn-solid">
+            <CalendarPlus className="h-4 w-4" aria-hidden />
+            Subscribe to the Calendar
+          </Link>
+          <Link href="/submit" className="site-btn">
+            <PenLine className="h-4 w-4" aria-hidden />
+            Submit an Event
+          </Link>
+        </SitePageHead>
+      )}
       <section
         aria-labelledby="calendar-title"
-        className="mx-auto w-full px-6 pt-10 pb-6"
-        style={{ maxWidth: "1200px" }}
+        {...wrapProps("1200px", NEW_SITE_ENABLED ? "pt-8 pb-2" : "pt-10 pb-6")}
       >
-        <h1 id="calendar-title" className="mip-heading text-3xl md:text-4xl mb-4" style={{ color: "var(--color-mip-purple)" }}>
-          Movement Calendar
-        </h1>
+        {!NEW_SITE_ENABLED && (
+          <h1 id="calendar-title" className="mip-heading text-3xl md:text-4xl mb-4" style={{ color: "var(--color-mip-purple)" }}>
+            Movement Calendar
+          </h1>
+        )}
         <div className="space-y-4 max-w-3xl text-[16px] leading-relaxed text-mip-gray-900">
           <p>
             This movement calendar is a resources for our community, to help
@@ -149,34 +164,37 @@ export default async function CalendarPage() {
         </div>
       </section>
 
-      {/* Conspicuous action bar — subscribe + submit, above the calendar */}
-      <section
-        aria-label="Subscribe or submit an event"
-        className="mx-auto w-full px-6 pb-6"
-        style={{ maxWidth: "1200px" }}
-      >
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <Link
-            href="/subscribe"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-mip-purple px-5 py-3 text-[15px] font-medium text-white hover:opacity-90 transition-opacity"
-            style={{ backgroundColor: "var(--color-mip-purple)" }}
-          >
-            <CalendarPlus className="h-4 w-4" aria-hidden />
-            Subscribe to calendar
-          </Link>
-          <Link
-            href="/submit"
-            className="inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-[15px] font-medium hover:bg-mip-purple hover:text-white transition-colors"
-            style={{
-              borderColor: "var(--color-mip-purple)",
-              color: "var(--color-mip-purple)",
-            }}
-          >
-            <PenLine className="h-4 w-4" aria-hidden />
-            Submit an event
-          </Link>
-        </div>
-      </section>
+      {/* Conspicuous action bar — subscribe + submit, above the calendar.
+          On the new site these buttons sit in the title band instead. */}
+      {!NEW_SITE_ENABLED && (
+        <section
+          aria-label="Subscribe or submit an event"
+          className="mx-auto w-full px-6 pb-6"
+          style={{ maxWidth: "1200px" }}
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+            <Link
+              href="/subscribe"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-mip-purple px-5 py-3 text-[15px] font-medium text-white hover:opacity-90 transition-opacity"
+              style={{ backgroundColor: "var(--color-mip-purple)" }}
+            >
+              <CalendarPlus className="h-4 w-4" aria-hidden />
+              Subscribe to calendar
+            </Link>
+            <Link
+              href="/submit"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-[15px] font-medium hover:bg-mip-purple hover:text-white transition-colors"
+              style={{
+                borderColor: "var(--color-mip-purple)",
+                color: "var(--color-mip-purple)",
+              }}
+            >
+              <PenLine className="h-4 w-4" aria-hidden />
+              Submit an event
+            </Link>
+          </div>
+        </section>
+      )}
 
       <CalendarShell
         events={displayEvents}

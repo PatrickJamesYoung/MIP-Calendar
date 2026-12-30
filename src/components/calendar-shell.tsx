@@ -1,5 +1,6 @@
 "use client";
 
+import { wrapProps } from "@/components/site/page-shell";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { CalendarEvent, OverlayCalendar } from "@/lib/types";
@@ -128,10 +129,7 @@ export function CalendarShell({
     <>
       <FeaturedBar events={featuredEvents} headingLevel={featuredHeadingLevel} />
 
-      <main
-        className="calendar-scaled flex-1 mx-auto w-full px-6 py-6"
-        style={{ maxWidth: "var(--max-width-content)" }}
-      >
+      <main {...wrapProps("var(--max-width-content)", "calendar-scaled flex-1 py-6")}>
         <div className="grid md:grid-cols-[240px_1fr] gap-6">
           <aside className="hidden md:block">
             <div className="sticky top-20 space-y-6">

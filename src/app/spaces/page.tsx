@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SpacesBrowser } from "./spaces-browser";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { SitePageHead, wrapProps } from "@/components/site/page-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -79,21 +81,25 @@ export default async function SpacesIndexPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <MipSiteHeader />
-      <main
-        className="mx-auto w-full px-6 py-8 flex-1"
-        style={{ maxWidth: "1200px" }}
-      >
-        <h1
-          className="mip-heading text-3xl md:text-4xl mb-4"
-          style={{ color: "var(--color-mip-purple)" }}
-        >
-          Space Reservations
-        </h1>
+      {NEW_SITE_ENABLED && <SitePageHead lines={["Space", "Reservations"]} />}
+      <main {...wrapProps("1200px", "py-8 flex-1")}>
+        {!NEW_SITE_ENABLED && (
+          <h1
+            className="mip-heading text-3xl md:text-4xl mb-4"
+            style={{ color: "var(--color-mip-purple)" }}
+          >
+            Space Reservations
+          </h1>
+        )}
         {/* Admin-editable info panel. HTML comes from spaces_settings and is
             written through a TipTap editor in /admin/spaces/settings, so we
             trust the shape. */}
         <section
-          className="mb-8 max-w-3xl space-y-4 text-mip-gray-700 prose prose-sm max-w-none"
+          className={
+            NEW_SITE_ENABLED
+              ? "mb-8 max-w-3xl space-y-4 text-mip-gray-700"
+              : "mb-8 max-w-3xl space-y-4 text-mip-gray-700 prose prose-sm max-w-none"
+          }
           dangerouslySetInnerHTML={{ __html: storefrontInfoHtml }}
         />
         <Suspense fallback={null}>

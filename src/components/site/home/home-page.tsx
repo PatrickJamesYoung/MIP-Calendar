@@ -264,7 +264,7 @@ export async function HomePage() {
                 </dl>
               )}
               {gear.length > 0 && (
-                <p className="text-[length:var(--text-sm)]">
+                <p className="text-[length:var(--site-text-sm)]">
                   Suggested contributions, on a sliding scale.
                 </p>
               )}
