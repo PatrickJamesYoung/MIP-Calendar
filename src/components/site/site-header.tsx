@@ -298,11 +298,11 @@ function HomeLink({ onNavigate }: { onNavigate: () => void }) {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/mip-mark-chartreuse-violet.svg"
+        src="/brand/mip-logo-stacked-chartreuse-violet.svg"
         alt=""
-        width={98}
-        height={40}
-        className="block h-10 w-auto"
+        width={135}
+        height={72}
+        className="site-header-logo block w-auto"
       />
     </Link>
   );

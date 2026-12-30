@@ -1366,6 +1366,16 @@ a:hover > .home-go .site-arrow {
   color: var(--mip-white);
   font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
 }
+/* The full stacked logo, not the three-tile mark: it is the logo people
+   know. Sized by height, large enough that all three lines can be read. */
+.site-header-logo {
+  height: 56px;
+}
+@media (min-width: 1024px) {
+  .site-header-logo {
+    height: 72px;
+  }
+}
 .site-header *:focus-visible {
   outline: 3px solid var(--mip-chartreuse);
   outline-offset: 2px;
