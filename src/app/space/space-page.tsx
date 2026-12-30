@@ -5,6 +5,15 @@ import { SiteFooter } from "@/components/site-footer";
 import { SpacesBrowser } from "./spaces-browser";
 import { NEW_SITE_ENABLED, SPACE_HREF } from "@/lib/site-nav";
 import { ListLoading, SitePageHead, wrapProps } from "@/components/site/page-shell";
+import { ScrollToHashWhenReady, SpaceGallery } from "./space-gallery";
+import {
+  AGREEMENTS_ID,
+  FLOOR_PLAN_ID,
+  ROOMS_ID,
+  SpaceFloorPlan,
+  SpaceJumpLinks,
+  SpaceUseAgreements,
+} from "./space-extras";
 
 interface Space {
   id: string;
@@ -49,6 +58,9 @@ function raiseHeadings(html: string): string {
     `<${slash}h${Number(level) - 1}`
   );
 }
+
+/** Sections below the room list that other pages link to. */
+const HASH_TARGETS = [ROOMS_ID, FLOOR_PLAN_ID, AGREEMENTS_ID];
 
 /**
  * The introduction and the rooms, read from the database. They sit inside
@@ -119,12 +131,17 @@ async function SpaceCatalog() {
           }}
         />
         <Suspense fallback={null}>
-          <SpacesBrowser
-            spaces={spaces}
-            donationMinHours={donationMinHours}
-            tierLabels={tierLabels}
-            tierMultipliers={tierMultipliers}
-          />
+          <div id={NEW_SITE_ENABLED ? ROOMS_ID : undefined}>
+            <SpacesBrowser
+              spaces={spaces}
+              donationMinHours={donationMinHours}
+              tierLabels={tierLabels}
+              tierMultipliers={tierMultipliers}
+            />
+          </div>
+          {NEW_SITE_ENABLED && (
+            <ScrollToHashWhenReady ids={HASH_TARGETS} />
+          )}
         </Suspense>
     </>
   );
@@ -144,9 +161,23 @@ export function SpacePage() {
             Space Reservations
           </h1>
         )}
+        {/* New site: photos of the building open the page, followed by
+            quick links to the rooms, floor plan and agreements below. */}
+        {NEW_SITE_ENABLED && (
+          <>
+            <SpaceGallery />
+            <SpaceJumpLinks />
+          </>
+        )}
         <Suspense fallback={<ListLoading label="Loading the rooms…" />}>
           <SpaceCatalog />
         </Suspense>
+        {NEW_SITE_ENABLED && (
+          <>
+            <SpaceFloorPlan />
+            <SpaceUseAgreements />
+          </>
+        )}
       </main>
       <SiteFooter />
     </div>
