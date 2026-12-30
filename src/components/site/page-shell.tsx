@@ -26,25 +26,41 @@ export function wrapProps(
 export function SitePageHead({
   id,
   lines,
+  lede,
+  long = false,
   children,
 }: {
   id?: string;
   /** The title, one block per entry, in Title Case. */
   lines: string[];
+  /** One or two sentences under the title, saying what the page is for. */
+  lede?: string | null;
+  /** Set for titles with long lines, which are drawn a size smaller so each line fits a phone. */
+  long?: boolean;
   /** Buttons shown beside the title. */
   children?: ReactNode;
 }) {
+  const title = (
+    <h1 id={id} className={`site-stack site-stack-page${long ? " site-stack-long" : ""}`}>
+      {lines.map((line, i) => (
+        <span key={`${i}-${line}`}>
+          {line}
+          {i < lines.length - 1 ? " " : ""}
+        </span>
+      ))}
+    </h1>
+  );
   return (
     <div className="site-page-head">
       <div className="site-bar site-page-head-in">
-        <h1 id={id} className="site-stack site-stack-page">
-          {lines.map((line, i) => (
-            <span key={line}>
-              {line}
-              {i < lines.length - 1 ? " " : ""}
-            </span>
-          ))}
-        </h1>
+        {lede ? (
+          <div className="site-page-head-title">
+            {title}
+            <p className="site-page-head-lede">{lede}</p>
+          </div>
+        ) : (
+          title
+        )}
         {children && <div className="site-page-head-actions">{children}</div>}
       </div>
     </div>

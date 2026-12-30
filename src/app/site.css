@@ -882,6 +882,384 @@ a:hover > .home-go .site-arrow {
 }
 
 /* ============================================
+   Editable pages, guides and updates
+   (src/components/site/page-view.tsx and updates-list.tsx)
+
+   Page:   stacked title band, then the text in one readable column that
+           starts under the logo.
+   Guide:  a page with three or more sections; adds "On This Page" beside
+           the text on a laptop and above it on a phone.
+   Update: a dated post with a plain headline, and "More Updates" in the
+           side column.
+   ============================================ */
+
+/* Title band extras: a lede under the title, and smaller blocks for titles
+   whose lines are long, so each line still fits a phone. */
+.site-page-head-title {
+  min-width: 0;
+  max-width: 100%;
+}
+.site-page-head-lede {
+  max-width: 40rem;
+  margin-top: 1rem;
+  font-size: var(--site-text-lg);
+  line-height: 1.4;
+  color: var(--mip-ink);
+  text-wrap: pretty;
+}
+.site-stack-page.site-stack-long {
+  font-size: clamp(1.3125rem, 6.2vw, 2.5rem);
+}
+
+.page-body {
+  padding-block: 2.5rem 4rem;
+}
+.page-main {
+  min-width: 0;
+  max-width: 44rem;
+}
+.page-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: 2rem;
+  background: var(--mip-pale-tint);
+}
+.page-end {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--rule);
+  font-size: var(--site-text-sm);
+  color: var(--mip-muted);
+}
+.page-end a {
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+}
+
+/* The side column: "On This Page" or "More Updates". */
+.page-side {
+  padding: 1.25rem 1.25rem 1rem;
+  border-top: 6px solid var(--mip-royal-violet);
+  background: var(--mip-pale-tint);
+}
+.page-side-heading {
+  font-size: var(--site-text-base);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--mip-royal-violet);
+}
+.page-contents {
+  margin-bottom: 2.5rem;
+}
+.page-contents ol {
+  margin-top: 0.5rem;
+}
+.page-contents a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: -1.25rem;
+  padding: 0.375rem 1.25rem 0.375rem calc(1.25rem - 4px);
+  border-left: 4px solid transparent;
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.page-contents a:hover {
+  background: var(--mip-chartreuse);
+}
+/* The section being read. */
+.page-contents a[aria-current] {
+  border-left-color: var(--mip-royal-violet);
+  background: var(--mip-white);
+}
+.page-contents a[aria-current]:hover {
+  background: var(--mip-chartreuse);
+}
+
+.post-more {
+  margin-top: 3rem;
+}
+.post-more ul {
+  margin-top: 0.75rem;
+}
+.post-more li {
+  padding: 0.75rem 0;
+  border-top: 2px solid var(--rule);
+}
+.post-more li time {
+  display: block;
+  font-size: var(--site-text-sm);
+  color: var(--mip-muted);
+}
+.post-more li a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--mip-royal-violet);
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.post-more li a:hover {
+  background: var(--mip-chartreuse);
+}
+.post-more > .site-more {
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 1000px) {
+  .page-body {
+    padding-block: 3.5rem 5.5rem;
+  }
+  .page-body-guide,
+  .page-body-post {
+    display: grid;
+    grid-template-columns: minmax(0, 44rem) minmax(0, 18rem);
+    justify-content: space-between;
+    align-items: start;
+    column-gap: 4rem;
+  }
+  .page-body-guide .page-main,
+  .page-body-post .page-main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .page-body-guide .page-contents,
+  .page-body-post .post-more {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 1.5rem;
+    max-height: calc(100vh - 3rem);
+    margin-block: 0;
+    overflow-y: auto;
+  }
+}
+
+/* ---- an update's headline ---- */
+.post-head {
+  margin-bottom: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 6px solid var(--mip-royal-violet);
+}
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+.post-date {
+  padding: 0.2em 0.55em;
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+  font-size: var(--site-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.post-title {
+  margin-top: 1.25rem;
+  font-size: clamp(2rem, 1.35rem + 3.2vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--mip-royal-violet);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.post-lede {
+  margin-top: 1rem;
+  font-size: var(--site-text-lg);
+  line-height: 1.45;
+  color: #3a3352;
+  text-wrap: pretty;
+}
+
+/* ---- body text ----
+   The same .page-prose the editor writes into. With the new site on, the
+   editor picks these rules up too, so what an editor types still looks like
+   what a visitor reads. */
+:is(.site-page, html.site-new) .page-prose {
+  font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: var(--site-text-base);
+  line-height: 1.65;
+  color: var(--mip-ink);
+}
+:is(.site-page, html.site-new) .page-prose :is(h2, h3, h4) {
+  font-family: inherit;
+  color: var(--mip-royal-violet);
+  /* Room above a heading reached from "On This Page". */
+  scroll-margin-top: 1.5rem;
+}
+:is(.site-page, html.site-new) .page-prose h2 {
+  margin: 3.5rem 0 1rem;
+  font-size: var(--site-text-xl);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+/* A short block above each section heading, like the logo's blocks. */
+:is(.site-page, html.site-new) .page-prose h2::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 6px;
+  margin-bottom: 1rem;
+  background: var(--mip-royal-violet);
+}
+:is(.site-page, html.site-new) .page-prose h3 {
+  margin: 2.25rem 0 0.625rem;
+  font-size: var(--site-text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+}
+:is(.site-page, html.site-new) .page-prose h4 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: var(--site-text-base);
+  font-weight: 700;
+}
+:is(.site-page, html.site-new) .page-prose > :first-child {
+  margin-top: 0;
+}
+:is(.site-page, html.site-new) .page-prose > :last-child {
+  margin-bottom: 0;
+}
+:is(.site-page, html.site-new) .page-prose a {
+  color: var(--mip-royal-violet);
+  text-decoration-color: currentColor;
+  overflow-wrap: anywhere;
+}
+:is(.site-page, html.site-new) .page-prose a:hover {
+  background: var(--mip-chartreuse);
+}
+:is(.site-page, html.site-new) .page-prose li::marker {
+  color: var(--mip-royal-violet);
+  font-weight: 700;
+}
+:is(.site-page, html.site-new) .page-prose blockquote {
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 6px solid var(--mip-chartreuse);
+  font-family: inherit;
+  font-size: var(--site-text-lg);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--mip-royal-violet);
+}
+:is(.site-page, html.site-new) .page-prose hr {
+  border-top: 2px solid var(--rule);
+}
+:is(.site-page, html.site-new) .page-prose img,
+:is(.site-page, html.site-new) .page-prose pre {
+  border-radius: 0;
+}
+:is(.site-page, html.site-new) .page-prose :is(code, pre) {
+  background: var(--mip-pale-tint);
+}
+:is(.site-page, html.site-new) .page-prose pre code {
+  background: transparent;
+}
+:is(.site-page, html.site-new) .page-prose :is(th, td) {
+  border-color: var(--rule);
+}
+:is(.site-page, html.site-new) .page-prose th {
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+}
+
+/* ---- the Updates list ---- */
+.updates {
+  max-width: 62rem;
+}
+.updates-year + .updates-year {
+  margin-top: 3rem;
+}
+.updates-year-label {
+  margin-bottom: 1rem;
+  font-size: var(--site-text-xl);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.updates-year-label span {
+  display: inline-block;
+  padding: 0.12em 0.24em 0.14em;
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+}
+.updates-year ul {
+  border-top: 6px solid var(--mip-royal-violet);
+}
+.updates-year li {
+  border-bottom: 2px solid var(--mip-royal-violet);
+}
+.updates-item {
+  display: grid;
+  gap: 0.25rem 1.5rem;
+  padding: 1.25rem 0;
+}
+.updates-item time {
+  font-size: var(--site-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--mip-muted);
+}
+.updates-item h3 {
+  font-size: var(--site-text-lg);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.updates-item h3 a {
+  padding-block: 0.25rem;
+  color: var(--mip-royal-violet);
+  text-decoration: none;
+}
+.updates-item h3 a:hover {
+  background: var(--mip-chartreuse);
+}
+.updates-item-text p {
+  max-width: 44rem;
+  margin-top: 0.375rem;
+  color: #3a3352;
+}
+.updates-item-photo {
+  display: none;
+}
+@media (min-width: 560px) {
+  .updates-item {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  }
+  .updates-item time {
+    padding-top: 0.3em;
+  }
+  .updates-item-photo {
+    display: block;
+    width: 160px;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: var(--mip-pale-tint);
+  }
+}
+@media (min-width: 900px) {
+  .updates-year {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    align-items: start;
+    column-gap: 2rem;
+  }
+  .updates-year-label {
+    position: sticky;
+    top: 1.5rem;
+    margin-bottom: 0;
+  }
+}
+
+/* ============================================
    Combined-site header and footer
    (src/components/site). Shown only when the new-site switch is on.
    Colors follow the MIP style guide of December 2026: a Royal Violet bar,
