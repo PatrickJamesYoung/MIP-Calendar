@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, ExternalLink, ChevronDown, ChevronRight } from "lucide-react";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 interface Overlay {
   id: string;
@@ -61,7 +62,7 @@ export function SubscribePanel({ siteUrl, overlays }: Props) {
                   : "var(--color-mip-gray-300)",
             }}
           >
-            All calendars
+            {NEW_SITE_ENABLED ? "All Calendars" : "All calendars"}
           </button>
           {overlays.map((o) => (
             <button
@@ -263,7 +264,7 @@ export function SubscribePanel({ siteUrl, overlays }: Props) {
       </div>
 
       {/* Tips / caveats */}
-      <div className="mt-10 p-4 border-l-4 border-mip-purple bg-mip-gray-100">
+      <div className="sub-note mt-10 p-4 border-l-4 border-mip-purple bg-mip-gray-100">
         <div className="text-sm text-mip-gray-800 space-y-2">
           <p>
             <strong>How often does it update?</strong> The feed itself is always

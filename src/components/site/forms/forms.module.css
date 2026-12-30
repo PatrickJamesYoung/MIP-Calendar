@@ -45,8 +45,9 @@
 }
 .alert {
   padding: 1rem 1.25rem;
-  border-left: 6px solid #b3261e;
+  border: 2px solid #b3261e;
   background: var(--mip-pale-tint);
+  box-shadow: 0 6px 0 #b3261e;
   overflow-wrap: anywhere;
 }
 .trap {
@@ -55,8 +56,9 @@
 }
 .sent {
   padding: 1.5rem;
-  border-left: 6px solid var(--mip-royal-violet);
+  border: 2px solid var(--mip-royal-violet);
   background: var(--mip-pale-tint);
+  box-shadow: 0 6px 0 var(--mip-royal-violet);
 }
 .sent > * + * {
   margin-top: 0.75rem;

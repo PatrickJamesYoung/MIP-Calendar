@@ -517,11 +517,14 @@ html.site-new .submit-check input {
   max-width: 34rem;
   padding: 1rem 1.25rem;
   background: var(--mip-chartreuse);
+  /* A solid block underneath, as on the buttons, so the box keeps its edge
+     against the chartreuse-washed collage. */
+  box-shadow: 0 6px 0 var(--mip-royal-violet);
   font-size: var(--site-text-lg);
   line-height: 1.4;
 }
 .home-cta {
-  margin-top: 1.5rem;
+  margin-top: calc(1.5rem + 6px);
 }
 /* Featured events from the calendar, one at a time, in a bar under the hero. */
 .home-next {
@@ -954,8 +957,7 @@ html.site-new .submit-check input {
   line-height: 1.25;
   text-decoration: none;
 }
-.home-res-list a:hover,
-.home-news a:hover {
+.home-res-list a:hover {
   background: var(--mip-chartreuse);
 }
 .home-res-list a svg {
@@ -1025,40 +1027,12 @@ html.site-new .submit-check input {
   }
 }
 
-/* ---- updates ---- */
-.home-news {
-  padding-block: 4rem;
+/* ---- Subscribe page note: full outline and a solid block, not a side stripe ---- */
+html.site-new .sub-note {
+  padding: 1.25rem 1.5rem;
+  border: 2px solid var(--mip-royal-violet);
   background: var(--mip-pale-tint);
-}
-.home-news ul {
-  margin-top: 1.25rem;
-  border-top: 6px solid var(--mip-royal-violet);
-}
-.home-news li {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  gap: 1rem;
-  padding: 1rem 0;
-  border-bottom: 2px solid var(--mip-royal-violet);
-}
-.home-news time {
-  padding-top: 0.15em;
-  font-size: var(--site-text-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--mip-muted);
-}
-.home-news li a {
-  color: var(--mip-royal-violet);
-  font-size: var(--site-text-lg);
-  font-weight: 700;
-  line-height: 1.25;
-  text-decoration: none;
-}
-@media (max-width: 559px) {
-  .home-news li {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-  }
+  box-shadow: 0 6px 0 var(--mip-royal-violet);
 }
 
 /* ---- signup band: halftone texture, text in the calm zone ---- */
@@ -1239,8 +1213,6 @@ html.site-new .submit-check input {
     .home-res .site-hl,
     .home-res-list li,
     .home-about .site-wrap > *,
-    .home-news .site-sec-head,
-    .home-news li,
     .home-signup-in {
       animation: site-rise linear both;
       animation-timeline: view();

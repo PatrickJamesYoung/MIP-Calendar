@@ -4,7 +4,6 @@ import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CONTACT, RESOURCES_GROUP, SPACE_HREF } from "@/lib/site-nav";
 import {
-  HOME_TIME_ZONE,
   capacityRange,
   formatDollars,
   homeEventTime,
@@ -55,17 +54,8 @@ function Arrow() {
   return <ArrowRight className="site-arrow" size={18} strokeWidth={2.25} aria-hidden />;
 }
 
-function shortDate(iso: string): string {
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: HOME_TIME_ZONE,
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(iso));
-}
-
 export async function HomePage() {
-  const { days, featured, moreThisWeek, gear, spaces, updates } = await loadHomeData();
+  const { days, featured, moreThisWeek, gear, spaces } = await loadHomeData();
   const roomSizes = capacityRange(spaces);
   const signup = parseMailchimpFormAction(process.env.MAILCHIMP_FORM_ACTION);
   // Until the Mailchimp form address is set, show the band on previews (so
@@ -402,31 +392,6 @@ export async function HomePage() {
             </p>
           </div>
         </section>
-
-        {updates.length > 0 && (
-          <section className="home-news" aria-labelledby="updates-heading">
-            <div className="site-wrap">
-              <div className="site-sec-head">
-                <h2 className="site-hl" id="updates-heading">
-                  Updates
-                </h2>
-                <Link className="site-more" href="/updates">
-                  Read All Updates <Arrow />
-                </Link>
-              </div>
-              <ul>
-                {updates.map((update) => (
-                  <li key={update.id}>
-                    <time dateTime={update.published_at}>{shortDate(update.published_at)}</time>
-                    <span>
-                      <Link href={`/updates/${update.slug}`}>{update.title}</Link>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
 
         {showSignup && <SignupBand form={signup} />}
       </main>
