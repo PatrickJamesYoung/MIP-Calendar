@@ -148,7 +148,7 @@ export async function HomePage() {
             </li>
             <li>
               <Link href={SPACE_HREF}>
-                <h2>Use Our Space</h2>
+                <h2>Reserve Space</h2>
                 <p>
                   {roomSizes ? `Rooms for ${roomSizes} people` : "Rooms for meetings and events"} at{" "}
                   {CONTACT.street}, on a sliding scale.
@@ -282,7 +282,7 @@ export async function HomePage() {
           <div className="site-wrap home-split home-split-photo-last">
             <div>
               <h2 className="site-hl" id="space-heading">
-                Use Our Space
+                Reserve Space
               </h2>
               <p>
                 We partner with Petworth United Methodist Church at {CONTACT.street}. We&rsquo;ve
