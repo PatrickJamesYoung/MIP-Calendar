@@ -113,7 +113,7 @@ export default async function ReservePage({
       <MipSiteHeader />
       {NEW_SITE_ENABLED && <SitePageHead lines={["Review Your", "Gear Request"]} />}
       <main {...wrapProps("820px", "py-8 flex-1")}>
-      <div className={NEW_SITE_ENABLED ? "site-narrow" : undefined}>
+      <div className={NEW_SITE_ENABLED ? "site-review" : undefined}>
       <div className="text-sm mb-4">
         <Link
           href="/gear"

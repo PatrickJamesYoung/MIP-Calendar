@@ -133,7 +133,7 @@ export async function ReserveSpacePage({
       <MipSiteHeader />
       {NEW_SITE_ENABLED && <SitePageHead lines={["Review Your", "Space Request"]} />}
       <main {...wrapProps("820px", "py-8 flex-1")}>
-        <div className={NEW_SITE_ENABLED ? "site-narrow" : undefined}>
+        <div className={NEW_SITE_ENABLED ? "site-review" : undefined}>
         <div className="text-sm mb-4">
           <Link
             href={

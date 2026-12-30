@@ -267,7 +267,7 @@ html.site-new .site-back {
   min-height: 44px;
 }
 /* The review pages keep their reading width inside the page frame. */
-html.site-new .site-narrow {
+html.site-new .site-review {
   max-width: 820px;
 }
 
