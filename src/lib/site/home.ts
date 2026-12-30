@@ -1,5 +1,4 @@
 import { createPublicClient } from "@/lib/supabase/public";
-import { listPublishedUpdates, type UpdateListItem } from "./pages";
 
 /**
  * Data for the homepage. Everything is read with the anonymous key, so only
@@ -173,14 +172,13 @@ export interface HomeData {
   moreThisWeek: number;
   gear: HomeGearItem[];
   spaces: HomeSpace[];
-  updates: UpdateListItem[];
 }
 
 export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
   const supabase = createPublicClient();
   const until = new Date(now.getTime() + HOME_WEEK_DAYS * 24 * 60 * 60 * 1000);
 
-  const [eventsRes, featuredRes, gearRes, spacesRes, updates] = await Promise.all([
+  const [eventsRes, featuredRes, gearRes, spacesRes] = await Promise.all([
     supabase
       .from("events")
       .select(
@@ -215,10 +213,6 @@ export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
       .select("slug,name,capacity,suggested_contribution_per_hour")
       .eq("active", true)
       .order("capacity", { ascending: true }),
-    listPublishedUpdates(3).catch((error: unknown) => {
-      console.error("[home] updates read failed:", error);
-      return [] as UpdateListItem[];
-    }),
   ]);
 
   if (eventsRes.error) console.error("[home] events read failed:", eventsRes.error);
@@ -261,6 +255,5 @@ export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
     moreThisWeek: Math.max(0, (eventsRes.count ?? events.length) - events.length),
     gear,
     spaces,
-    updates,
   };
 }

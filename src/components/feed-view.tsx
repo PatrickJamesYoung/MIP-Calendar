@@ -5,6 +5,7 @@ import type { CalendarEvent } from "@/lib/types";
 import { EventCard } from "./event-card";
 import { groupByDay, dayKeyInTz } from "@/lib/utils";
 import { FEED_BATCH, feedWindow, nextFeedLimit, readFeedLimit } from "@/lib/feed-window";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 interface FeedViewProps {
   events: CalendarEvent[];
@@ -188,7 +189,7 @@ export function FeedView({ events }: FeedViewProps) {
               className="feed-more-button inline-flex min-h-11 items-center justify-center border-2 px-6 py-2.5 text-[15px] font-medium transition-colors"
               style={{ borderRadius: "var(--radius-button)" }}
             >
-              Show more events
+              {NEW_SITE_ENABLED ? "Show More Events" : "Show more events"}
             </button>
           )}
         </div>
