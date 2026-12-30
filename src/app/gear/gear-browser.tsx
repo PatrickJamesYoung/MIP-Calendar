@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Minus, Plus, ShoppingCart, Search, X } from "lucide-react";
+import { Minus, Package, Plus, ShoppingCart, Search, X } from "lucide-react";
 import { SmartImg } from "@/components/ui/smart-img";
 import { useModalFocus } from "@/components/ui/use-modal-focus";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 interface Item {
   id: string;
@@ -33,6 +34,12 @@ interface Props {
   items: Item[];
   tierLabels: Record<Tier, string>;
   tierMultipliers: Record<Tier, number>;
+}
+
+/** Price label. On the new site a zero amount reads "Free". */
+function priceLabel(amount: number): string {
+  if (NEW_SITE_ENABLED && amount === 0) return "Free";
+  return `$${amount.toFixed(2)}`;
 }
 
 const ALL_CATEGORIES = "__all__";
@@ -253,6 +260,11 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
                         className="w-full aspect-[4/3] object-cover bg-mip-gray-100"
                       />
                     )}
+                    {NEW_SITE_ENABLED && !it.photo_url && (
+                      <div className="gear-ph" aria-hidden>
+                        <Package strokeWidth={1.5} />
+                      </div>
+                    )}
 
                     <div className="p-4 flex-1 flex flex-col">
                       <h3 className="font-semibold text-mip-gray-900 leading-snug">
@@ -270,7 +282,7 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
                       </h3>
 
                       {it.short_description && (
-                        <p className="mt-1 text-xs text-mip-gray-600 leading-relaxed line-clamp-2">
+                        <p className="gear-card-desc mt-1 text-xs text-mip-gray-600 leading-relaxed line-clamp-2">
                           {it.short_description}
                         </p>
                       )}
@@ -278,22 +290,24 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
                       <div className="mt-auto pt-3 flex items-baseline justify-between">
                         <div className="text-sm">
                           <span className="font-medium tabular-nums text-mip-gray-900">
-                            ${adjustedPrice.toFixed(2)}
+                            {priceLabel(adjustedPrice)}
                           </span>
-                          <span className="text-xs text-mip-gray-500">
-                            {" "}
-                            / {it.unit === "per_day" ? "day" : "event"}
-                          </span>
+                          {!(NEW_SITE_ENABLED && adjustedPrice === 0) && (
+                            <span className="gear-card-meta text-xs text-mip-gray-500">
+                              {" "}
+                              / {it.unit === "per_day" ? "day" : "event"}
+                            </span>
+                          )}
                         </div>
                         {qtyInCart > 0 ? (
                           <span
-                            className="rounded-full bg-mip-purple/10 px-2 py-0.5 text-[11px] font-semibold text-mip-purple"
+                            className="gear-card-meta rounded-full bg-mip-purple/10 px-2 py-0.5 text-[11px] font-semibold text-mip-purple"
                           >
                             {qtyInCart} in list
                           </span>
                         ) : (
-                          <span className="text-[11px] text-mip-gray-500">
-                            Tap for details
+                          <span className="gear-card-meta text-[11px] text-mip-gray-500">
+                            {NEW_SITE_ENABLED ? "Details" : "Tap for details"}
                           </span>
                         )}
                       </div>
@@ -332,7 +346,7 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
                 className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold"
                 style={{ color: "var(--color-mip-purple)" }}
               >
-                Review request →
+                {NEW_SITE_ENABLED ? "Review Request →" : "Review request →"}
               </Link>
             )}
           </div>
@@ -487,12 +501,14 @@ function ItemModal({
             <div className="flex items-baseline justify-between text-sm">
               <div>
                 <span className="font-semibold tabular-nums text-mip-gray-900">
-                  ${adjustedUnit.toFixed(2)}
+                  {priceLabel(adjustedUnit)}
                 </span>
-                <span className="text-xs text-mip-gray-500">
-                  {" "}
-                  / {item.unit === "per_day" ? "day" : "event"}
-                </span>
+                {!(NEW_SITE_ENABLED && adjustedUnit === 0) && (
+                  <span className="text-xs text-mip-gray-500">
+                    {" "}
+                    / {item.unit === "per_day" ? "day" : "event"}
+                  </span>
+                )}
                 {multiplier !== 1 && (
                   <span className="ml-2 text-xs text-mip-gray-400">
                     (adjusted for your tier)
@@ -598,7 +614,7 @@ function ItemModal({
               onClick={() => onSave(0)}
               className="rounded-md border border-mip-gray-300 bg-white px-4 py-2 text-sm font-medium text-mip-gray-700 hover:bg-mip-gray-50"
             >
-              Remove from list
+              {NEW_SITE_ENABLED ? "Remove from List" : "Remove from list"}
             </button>
           )}
           <button
@@ -615,7 +631,7 @@ function ItemModal({
             className="rounded-md px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
             style={{ backgroundColor: "var(--color-mip-purple)" }}
           >
-            {initialQty > 0 ? "Update" : "Add to list"}
+            {initialQty > 0 ? "Update" : NEW_SITE_ENABLED ? "Add to List" : "Add to list"}
           </button>
         </footer>
       </div>

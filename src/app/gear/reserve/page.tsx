@@ -2,6 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SitePageHead, wrapProps } from "@/components/site/page-shell";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import { ReserveForm } from "./reserve-form";
 import { parseCart } from "./cart";
 
@@ -107,27 +109,28 @@ export default async function ReservePage({
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-tool min-h-screen flex flex-col">
       <MipSiteHeader />
-      <main
-        className="mx-auto w-full px-6 py-8 flex-1"
-        style={{ maxWidth: "820px" }}
-      >
+      {NEW_SITE_ENABLED && <SitePageHead lines={["Review Your", "Gear Request"]} />}
+      <main {...wrapProps("820px", "py-8 flex-1")}>
+      <div className={NEW_SITE_ENABLED ? "site-review" : undefined}>
       <div className="text-sm mb-4">
         <Link
           href="/gear"
-          className="text-mip-gray-500 hover:text-mip-gray-900"
+          className="site-back text-mip-gray-500 hover:text-mip-gray-900"
         >
-          ← Back to gear library
+          {NEW_SITE_ENABLED ? "← Back to the Gear Library" : "← Back to gear library"}
         </Link>
       </div>
 
-      <h1
-        className="mip-heading text-2xl md:text-3xl mip-double-underline inline-block pb-1"
-        style={{ color: "var(--color-mip-purple)" }}
-      >
-        Review your request
-      </h1>
+      {!NEW_SITE_ENABLED && (
+        <h1
+          className="mip-heading text-2xl md:text-3xl mip-double-underline inline-block pb-1"
+          style={{ color: "var(--color-mip-purple)" }}
+        >
+          Review your request
+        </h1>
+      )}
 
       {reconciled.length === 0 ? (
         <div className="mt-8 rounded-lg border border-mip-gray-200 bg-white p-8 text-center">
@@ -139,7 +142,7 @@ export default async function ReservePage({
             className="mt-4 inline-block rounded-md px-4 py-2 text-sm font-medium text-white"
             style={{ backgroundColor: "var(--color-mip-purple)" }}
           >
-            Browse gear
+            {NEW_SITE_ENABLED ? "Browse Gear" : "Browse gear"}
           </Link>
         </div>
       ) : (
@@ -164,6 +167,7 @@ export default async function ReservePage({
           turnstileSiteKey={turnstileSiteKey}
         />
       )}
+      </div>
       </main>
       <SiteFooter />
     </div>

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { SPACE_HREF } from "@/lib/site-nav";
+import { NEW_SITE_ENABLED, SPACE_HREF } from "@/lib/site-nav";
+import { SitePageHead, wrapProps } from "@/components/site/page-shell";
 import { ReserveSpacesForm } from "./reserve-form";
 
 interface Space {
@@ -128,12 +129,11 @@ export async function ReserveSpacePage({
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-tool min-h-screen flex flex-col">
       <MipSiteHeader />
-      <main
-        className="mx-auto w-full px-6 py-8 flex-1"
-        style={{ maxWidth: "820px" }}
-      >
+      {NEW_SITE_ENABLED && <SitePageHead lines={["Review Your", "Space Request"]} />}
+      <main {...wrapProps("820px", "py-8 flex-1")}>
+        <div className={NEW_SITE_ENABLED ? "site-review" : undefined}>
         <div className="text-sm mb-4">
           <Link
             href={
@@ -141,18 +141,20 @@ export async function ReserveSpacePage({
                 ? `${SPACE_HREF}?spaces=${encodeURIComponent(slugs.join(","))}`
                 : SPACE_HREF
             }
-            className="text-mip-gray-500 hover:text-mip-gray-900"
+            className="site-back text-mip-gray-500 hover:text-mip-gray-900"
           >
-            ← Back to spaces
+            {NEW_SITE_ENABLED ? "← Back to Spaces" : "← Back to spaces"}
           </Link>
         </div>
 
-        <h1
-          className="mip-heading text-2xl md:text-3xl mip-double-underline inline-block pb-1"
-          style={{ color: "var(--color-mip-purple)" }}
-        >
-          Review your request
-        </h1>
+        {!NEW_SITE_ENABLED && (
+          <h1
+            className="mip-heading text-2xl md:text-3xl mip-double-underline inline-block pb-1"
+            style={{ color: "var(--color-mip-purple)" }}
+          >
+            Review your request
+          </h1>
+        )}
 
         {orderedSpaces.length === 0 ? (
           <div className="mt-8 rounded-lg border border-mip-gray-200 bg-white p-8 text-center">
@@ -165,7 +167,7 @@ export async function ReserveSpacePage({
               className="mt-4 inline-block rounded-md px-4 py-2 text-sm font-medium text-white"
               style={{ backgroundColor: "var(--color-mip-purple)" }}
             >
-              Browse spaces
+              {NEW_SITE_ENABLED ? "Browse Spaces" : "Browse spaces"}
             </Link>
           </div>
         ) : (
@@ -187,6 +189,7 @@ export async function ReserveSpacePage({
             turnstileSiteKey={turnstileSiteKey}
           />
         )}
+        </div>
       </main>
       <SiteFooter />
     </div>
