@@ -1,6 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useRef, useState } from "react";
+import { GIVEBUTTER_LINK } from "@/lib/giving";
 import styles from "./giving-form.module.css";
 
 const SCRIPT_ID = "givebutter-widgets";
@@ -62,8 +63,6 @@ export function GivingForm({ account, campaign }: { account: string; campaign: s
     };
   }, [account]);
 
-  const link = `https://givebutter.com/${encodeURIComponent(campaign)}`;
-
   return (
     <div>
       <div ref={box} className={state === "failed" ? undefined : styles.frame}>
@@ -81,7 +80,7 @@ export function GivingForm({ account, campaign }: { account: string; campaign: s
           createElement("givebutter-giving-form", { campaign, "max-width": "560px" })}
       </div>
       <p className={styles.fallback}>
-        Trouble with the form? <a href={link}>Give on Givebutter instead</a>.
+        Trouble with the form? <a href={GIVEBUTTER_LINK}>Give on Givebutter instead</a>.
       </p>
     </div>
   );
