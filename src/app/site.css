@@ -101,14 +101,24 @@ html.site-new .mip-input-label {
 }
 
 /* Page title band: stacked headline on chartreuse, buttons to the right.
-   Texture: a printed-poster halftone in a darker chartreuse, growing from
-   nothing on the left to dense on the right edge. Ink text on the darkest
-   dot still has 6.7:1 contrast. On a phone the pattern is scaled down so
-   it stays a texture rather than a wall of dots. */
+   Texture: a strip of the homepage photo collage, washed in chartreuse. It
+   shows on the right and fades to solid chartreuse on the left, where the
+   text starts. Ink text over the darkest point of the washed photo still has
+   5.6:1 contrast. Phones get a smaller file and a stronger wash, because
+   there the text runs the full width. */
 .site-page-head {
   padding-block: 1.5rem;
-  background: var(--mip-chartreuse) url("/site/head-halftone.svg") right top / min(728px, 78vw) auto repeat-y;
+  background:
+    linear-gradient(90deg, var(--mip-chartreuse) 30%, rgb(194 232 18 / 0.5) 100%),
+    var(--mip-chartreuse) url("/site/head-collage-800.webp") right center / cover no-repeat;
   font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+@media (min-width: 700px) {
+  .site-page-head {
+    background:
+      linear-gradient(90deg, var(--mip-chartreuse) 38%, rgb(194 232 18 / 0.35) 100%),
+      var(--mip-chartreuse) url("/site/head-collage-1600.webp") right center / cover no-repeat;
+  }
 }
 .site-page-head-in {
   display: flex;
