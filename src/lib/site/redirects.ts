@@ -55,6 +55,7 @@ const OLD_POSTS = [
   "intro",
 ];
 
+/** Near-duplicates. These redirect even if one is published in the editor. */
 const GET_INVOLVED_POSTS = [
   "get-involved-with-the-movement-infrastructure-project",
   "get-involved-with-the-movement-infrastructure-project-1",
@@ -80,11 +81,10 @@ export const FIXED_RULES: ReadonlyMap<string, FixedRule> = new Map<string, Fixed
   ["/appointments", gone],
   ["/test-form", gone],
 
-  // Recommended, waiting for Patrick's decision
   ["/organizing-partners", gone],
   ["/music", gone],
   ["/gear-in-the-streets", { to: "/gear" }],
-  ["/pay-an-invoice", { to: "/contact" }],
+  ["/pay-an-invoice", { to: "/donate" }],
   ["/donate-for-gear-or-space", { to: "/donate" }],
 
   // Squarespace menu shortcuts and built-in pages that are not in its sitemap
@@ -95,7 +95,7 @@ export const FIXED_RULES: ReadonlyMap<string, FixedRule> = new Map<string, Fixed
 
   ...OLD_POSTS.map((slug) => [`/updates/${slug}`, goneUnlessPublished] as const),
   ...GET_INVOLVED_POSTS.map(
-    (slug) => [`/updates/${slug}`, { to: "/contact", unlessPublished: true }] as const
+    (slug) => [`/updates/${slug}`, { to: "/contact" }] as const
   ),
 ]);
 

@@ -33,6 +33,11 @@ describe("rules from the database", () => {
     expect(resolveAddress(POST, snapshot([], [POST]))).toEqual({ type: "pass" });
   });
 
+  it("redirects the Get Involved posts even while published", () => {
+    const path = "/updates/get-involved-with-the-movement-infrastructure-project-bykmk";
+    expect(resolveAddress(path, snapshot([], [path]))).toEqual({ type: "redirect", to: "/contact" });
+  });
+
   it("leaves posts to the page itself when the database cannot be read", () => {
     expect(resolveAddress(POST, null)).toEqual({ type: "pass" });
     expect(resolveAddress("/borrow-gear", null)).toEqual({ type: "redirect", to: "/gear" });

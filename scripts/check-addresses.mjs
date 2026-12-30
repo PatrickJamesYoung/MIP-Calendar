@@ -6,8 +6,8 @@
  *   node scripts/check-addresses.mjs http://localhost:3000
  *   node scripts/check-addresses.mjs https://www.movementinfrastructureproject.org --launch
  *
- * --launch also checks the app.*, calendar.* and bare-domain moves, the
- * sitemap and robots.txt, and counts undecided addresses as failures.
+ * --launch also checks the app.*, calendar.* and bare-domain moves,
+ * canonical addresses, the sitemap and robots.txt.
  * Against localhost, --launch pretends to be each real host, so the copy
  * must be built with NEXT_PUBLIC_NEW_SITE=1 and NEXT_PUBLIC_SITE_ON_WWW=1.
  *
@@ -68,34 +68,28 @@ async function redirectProblem(from, to, finalIsPage = true) {
   return problem && `target ${new URL(to).pathname}: ${problem}`;
 }
 
-/** Returns [problem or null, what was found, true if publishing settled it]. */
+/** Returns [problem or null, what was found]. */
 async function check({ path, expect, to }) {
   const url = origin + path;
   if (expect === "page") return [await pageProblem(url), "page"];
   if (expect === "redirect") return [await redirectProblem(url, origin + to), `redirect to ${to}`];
   const { status } = await get(url);
   if (expect === "gone") return [status === 410 ? null : `expected 410, got ${status}`, "gone"];
-  if (status === 200) return [await pageProblem(url), "page (published)", expect === "page-or-gone"];
-  if (expect === "page-or-redirect") {
-    return [await redirectProblem(url, origin + to), `redirect to ${to} (not published)`];
-  }
+  if (status === 200) return [await pageProblem(url), "page (published)"];
   return [status === 410 ? null : `expected a page or 410, got ${status}`, "gone (not published)"];
 }
 
 let failed = 0;
 let passed = 0;
-function report(name, problem, found, undecided = false) {
-  const issue = problem ?? (launch && undecided ? "still needs a decision" : null);
-  if (issue) failed++;
+function report(name, problem, found) {
+  if (problem) failed++;
   else passed++;
-  console.log(
-    `${issue ? "FAIL" : "PASS"}  ${name}  ${issue ?? found}${undecided && !issue ? "  [undecided]" : ""}`
-  );
+  console.log(`${problem ? "FAIL" : "PASS"}  ${name}  ${problem ?? found}`);
 }
-async function run(name, work, undecided) {
+async function run(name, work) {
   try {
-    const [problem, found, settled] = await work();
-    report(name, problem, found, undecided && !settled);
+    const [problem, found] = await work();
+    report(name, problem, found);
   } catch (error) {
     report(name, `no answer (${error.message})`);
   }
@@ -106,10 +100,10 @@ const list = JSON.parse(
 );
 
 console.log(`Checking ${origin}${origin === base ? "" : ` (via ${base})`}\n\nOld addresses`);
-for (const a of list.addresses) await run(a.path, () => check(a), a.decision === "undecided");
+for (const a of list.addresses) await run(a.path, () => check(a));
 const old = { passed, failed };
 console.log("\nOther old Squarespace links");
-for (const a of list.extras) await run(a.path, () => check(a), a.decision === "undecided");
+for (const a of list.extras) await run(a.path, () => check(a));
 
 if (launch) {
   console.log("\nHost moves");
