@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import type { MailchimpForm } from "@/lib/site/home";
 
 /**
@@ -24,14 +25,16 @@ export function SignupBand({ form }: { form: MailchimpForm | null }) {
               <input type="text" name="LNAME" autoComplete="family-name" />
             </label>
             <label>
-              <span>Email (required)</span>
+              <span>Email (Required)</span>
               <input type="email" name="EMAIL" required autoComplete="email" spellCheck={false} />
             </label>
             <div className="home-signup-trap" aria-hidden="true">
               <input type="text" name={form.honeypot} tabIndex={-1} defaultValue="" />
             </div>
             <button type="submit" className="site-btn site-btn-dark">
-              Sign Up<span className="sr-only"> for MIP emails (opens Mailchimp in a new tab)</span>
+              Sign Up
+              <ExternalLink size={16} strokeWidth={2.25} aria-hidden="true" />
+              <span className="sr-only"> for MIP emails (opens Mailchimp in a new tab)</span>
             </button>
           </form>
         ) : (
