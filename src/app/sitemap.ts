@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isIndexableEvent } from "@/lib/seo/event";
-import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { NEW_SITE_ENABLED, SPACE_HREF } from "@/lib/site-nav";
 import { PUBLIC_ORIGIN } from "@/lib/site/hosts";
 import { FIXED_RULES } from "@/lib/site/redirects";
 import { pagePath, type PageKind } from "@/lib/site/slug";
@@ -67,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/subscribe"), changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/submit"), changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/gear"), changeFrequency: "weekly", priority: 0.5 },
-    { url: absoluteUrl("/spaces"), changeFrequency: "weekly", priority: 0.5 },
+    { url: absoluteUrl(SPACE_HREF), changeFrequency: "weekly", priority: 0.5 },
   ];
 
   const supabase = createPublicClient();

@@ -2,6 +2,7 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SPACE_HREF } from "@/lib/site-nav";
 
 export function ReservationPolicyPage({ kind, content }: { kind: "privacy" | "terms"; content: string }) {
   return <div className="flex min-h-screen flex-col">
@@ -15,7 +16,7 @@ export function ReservationPolicyPage({ kind, content }: { kind: "privacy" | "te
         <Link href="/reservations/privacy" aria-current={kind === "privacy" ? "page" : undefined} className="underline underline-offset-4">Privacy Policy</Link>
         <Link href="/reservations/terms" aria-current={kind === "terms" ? "page" : undefined} className="underline underline-offset-4">Terms of Use</Link>
         <Link href="/gear" className="underline underline-offset-4">Gear</Link>
-        <Link href="/spaces" className="underline underline-offset-4">Spaces</Link>
+        <Link href={SPACE_HREF} className="underline underline-offset-4">Spaces</Link>
       </nav>
       <article className="break-words text-base leading-7 text-mip-gray-900
         [&_h2]:mb-3 [&_h2]:mt-9 [&_h2]:font-semibold [&_h2]:text-xl

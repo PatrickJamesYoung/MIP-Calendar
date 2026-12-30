@@ -1,7 +1,7 @@
 /**
  * GET /api/spaces/check-conflict?start=<iso>&end=<iso>
  *
- * Public read-only conflict probe used by /spaces/reserve while the user
+ * Public read-only conflict probe used by /space/reserve (/spaces/reserve until the new site is on) while the user
  * is filling out the form. Returns whether any tentative / approved /
  * in_use reservation overlaps the requested [start, end) window on ANY
  * space (a coarse "busy building" check — we intentionally do not scope

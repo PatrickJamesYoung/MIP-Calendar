@@ -7,7 +7,7 @@ import { ContactForm } from "@/components/site/forms/contact-form";
 import styles from "@/components/site/forms/forms.module.css";
 import { SitePageHead } from "@/components/site/page-shell";
 import { ORG_NAME } from "@/lib/seo/site";
-import { CONTACT, NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { CONTACT, NEW_SITE_ENABLED, SPACE_HREF } from "@/lib/site-nav";
 
 const description =
   "Send a message to the Movement Infrastructure Project in Washington, DC with questions, ideas or an offer to help.";
@@ -51,7 +51,7 @@ export default function ContactPage() {
                 <Link href="/gear">Borrow gear</Link>
               </li>
               <li>
-                <Link href="/spaces">Reserve space</Link>
+                <Link href={SPACE_HREF}>Reserve space</Link>
               </li>
               <li>
                 <Link href="/submit">Submit an event</Link>

@@ -86,6 +86,11 @@ export const FIXED_RULES: ReadonlyMap<string, FixedRule> = new Map<string, Fixed
   ["/pay-an-invoice", { to: "/donate" }],
   ["/donate-for-gear-or-space", { to: "/donate" }],
 
+  // The rooms page was /spaces in this app before it took the address the
+  // Squarespace page always had. Only applies once the new site is on.
+  ["/spaces", { to: "/space" }],
+  ["/spaces/reserve", { to: "/space/reserve" }],
+
   // Squarespace menu shortcuts and built-in pages that are not in its sitemap
   ["/about-1", { to: "/about" }],
   ["/dc-resources", { to: "/guide-to-permitting-actions-in-dc" }],

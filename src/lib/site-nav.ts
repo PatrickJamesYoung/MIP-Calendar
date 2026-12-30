@@ -33,6 +33,15 @@ const MIGRATED_PATHS = new Set<string>([
   "/updates",
 ]);
 
+/**
+ * Where the rooms are. The new site uses /space, the address the page has
+ * always had on movementinfrastructureproject.org; until it is switched on
+ * the page stays at /spaces. Once it is on, /spaces forwards to /space
+ * (see FIXED_RULES in lib/site/redirects.ts).
+ */
+export const SPACE_HREF = NEW_SITE_ENABLED ? "/space" : "/spaces";
+export const SPACE_RESERVE_HREF = `${SPACE_HREF}/reserve`;
+
 function content(path: string): string {
   return MIGRATED_PATHS.has(path) ? path : `${MIP_ORIGIN}${path}`;
 }
@@ -67,7 +76,7 @@ export interface NavGroup {
 export const PRIMARY_LINKS: NavLink[] = [
   { label: "Calendar", href: "/calendar" },
   { label: "Borrow Gear", short: "Gear", href: "/gear" },
-  { label: "Use Our Space", short: "Space", href: "/spaces" },
+  { label: "Use Our Space", short: "Space", href: SPACE_HREF },
 ];
 
 export const RESOURCES_GROUP: NavGroup = {
@@ -142,7 +151,7 @@ export const FOOTER_DO_GROUP: NavGroup = {
     { label: "Submit an event", href: "/submit" },
     { label: "Subscribe to the calendar", href: "/subscribe" },
     { label: "Borrow gear", href: "/gear" },
-    { label: "Reserve space", href: "/spaces" },
+    { label: "Reserve space", href: SPACE_HREF },
     { label: "Donate", href: content("/donate") },
   ],
 };

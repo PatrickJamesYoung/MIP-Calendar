@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { CONTACT, RESOURCES_GROUP } from "@/lib/site-nav";
+import { CONTACT, RESOURCES_GROUP, SPACE_HREF } from "@/lib/site-nav";
 import {
   HOME_TIME_ZONE,
   capacityRange,
@@ -155,7 +155,7 @@ export async function HomePage() {
               </Link>
             </li>
             <li>
-              <Link href="/spaces">
+              <Link href={SPACE_HREF}>
                 <h2>Use Our Space</h2>
                 <p>
                   {roomSizes ? `Rooms for ${roomSizes} people` : "Rooms for meetings and events"} at{" "}
@@ -325,7 +325,7 @@ export async function HomePage() {
                 <p className="site-fine">Suggested donations, on a sliding scale.</p>
               )}
               <p>
-                <Link className="site-btn" href="/spaces">
+                <Link className="site-btn" href={SPACE_HREF}>
                   Request a Room <Arrow />
                 </Link>
               </p>

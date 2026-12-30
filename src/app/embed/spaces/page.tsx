@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
-import { SpacesBrowser } from "@/app/spaces/spaces-browser";
+import { SpacesBrowser } from "@/app/space/spaces-browser";
 
 // Iframe-embeddable version of the space selection UI. No site header,
 // no info panel — just the search, filters, grid, and sticky Continue

@@ -1,7 +1,7 @@
 // Deliberately allow only non-personal, public landing pages. Unknown routes
 // fail closed, including request confirmations and OAuth/admin/invoice paths.
 const publicPaths = new Set([
-  "/", "/calendar", "/gear", "/spaces", "/reservations/privacy", "/reservations/terms",
+  "/", "/calendar", "/gear", "/space", "/spaces", "/reservations/privacy", "/reservations/terms",
 ]);
 export function safeAnalyticsUrl(raw: string): string | null {
   try {

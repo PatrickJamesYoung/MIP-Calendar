@@ -61,6 +61,8 @@
     {"path": "/about-1", "expect": "redirect", "to": "/about"},
     {"path": "/dc-resources", "expect": "redirect", "to": "/guide-to-permitting-actions-in-dc"},
     {"path": "/cart", "expect": "gone"},
-    {"path": "/search", "expect": "redirect", "to": "/"}
+    {"path": "/search", "expect": "redirect", "to": "/"},
+    {"path": "/spaces", "expect": "redirect", "to": "/space"},
+    {"path": "/spaces/reserve", "expect": "redirect", "to": "/space/reserve"}
   ]
 }

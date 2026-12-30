@@ -7,7 +7,7 @@ vi.mock("@/lib/spaces/email", () => ({ sendSpaceTemplateEmail: vi.fn() }));
 vi.mock("@/lib/gear/notify", () => ({ notifyOrganizersOfNewGearRequest: vi.fn() }));
 vi.mock("@/lib/spaces/notify", () => ({ notifyOrganizersOfNewSpaceRequest: vi.fn() }));
 import { submitReservationAction } from "@/app/gear/reserve/actions";
-import { submitSpaceReservationAction } from "@/app/spaces/reserve/actions";
+import { submitSpaceReservationAction } from "@/app/space/reserve/actions";
 import { headers } from "next/headers";
 
 describe("reservation policy server validation", () => {
