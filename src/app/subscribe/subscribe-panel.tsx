@@ -50,6 +50,7 @@ export function SubscribePanel({ siteUrl, overlays }: Props) {
           <button
             type="button"
             onClick={() => setSelected("all")}
+            aria-pressed={selected === "all"}
             className="px-3 py-2 text-sm border transition-colors"
             style={{
               borderRadius: "var(--radius-button)",
@@ -69,6 +70,7 @@ export function SubscribePanel({ siteUrl, overlays }: Props) {
               key={o.id}
               type="button"
               onClick={() => setSelected(o.slug)}
+              aria-pressed={selected === o.slug}
               className="px-3 py-2 text-sm border transition-colors flex items-center gap-2"
               style={{
                 borderRadius: "var(--radius-button)",
@@ -305,18 +307,21 @@ function Accordion({
       <button
         type="button"
         onClick={() => onToggle(id)}
+        aria-expanded={open}
+        aria-controls={`subscribe-how-${id}`}
         className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-mip-gray-100 transition-colors"
         style={{ borderRadius: "var(--radius-button)" }}
       >
         <span className="font-medium">{title}</span>
         {open ? (
-          <ChevronDown className="w-4 h-4 shrink-0" />
+          <ChevronDown className="w-4 h-4 shrink-0" aria-hidden />
         ) : (
-          <ChevronRight className="w-4 h-4 shrink-0" />
+          <ChevronRight className="w-4 h-4 shrink-0" aria-hidden />
         )}
       </button>
       {open && (
         <div
+          id={`subscribe-how-${id}`}
           className="px-4 pb-4 pt-1 border-t border-mip-gray-200 text-mip-gray-800"
           style={{ backgroundColor: "var(--color-mip-white, #ffffff)" }}
         >

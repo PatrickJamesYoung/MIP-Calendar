@@ -133,7 +133,19 @@ export function NewSiteHeader() {
               </li>
             ))}
             {NAV_GROUPS.map((group) => (
-              <li key={group.label}>
+              <li
+                key={group.label}
+                // Tabbing past the last link closes the panel, so it does not
+                // stay open over the page the keyboard has moved on to. Only
+                // acts when focus lands on something else: a click on a blank
+                // part of the panel moves focus nowhere and leaves it open.
+                onBlur={(e) => {
+                  const next = e.relatedTarget as Node | null;
+                  if (next && !e.currentTarget.contains(next)) {
+                    setOpenGroup((g) => (g === group.label ? null : g));
+                  }
+                }}
+              >
                 <DesktopGroup
                   group={group}
                   pathname={pathname}
