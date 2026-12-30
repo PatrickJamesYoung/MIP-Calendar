@@ -26,6 +26,69 @@ export default async function SubmitPage() {
 
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null;
 
+  if (NEW_SITE_ENABLED) {
+    return (
+      <div className="site-tool min-h-screen flex flex-col">
+        <SiteHeader />
+        <SitePageHead lines={["Submit", "an Event"]} />
+        <main className="site-bar flex-1 py-10">
+          <div className="submit-grid">
+            <div className="submit-intro">
+              <p className="text-mip-gray-700 leading-relaxed">
+                Have something to add to the Movement Calendar? Fill out this form and
+                an admin will review it within <strong>3 business days</strong>. You&apos;ll
+                get an email confirming submission and another when it&apos;s approved.
+              </p>
+              <p className="site-hint mt-2 text-mip-gray-500">
+                All fields are required unless marked optional.
+              </p>
+            </div>
+
+            {/* A short version of the submission guidelines page. */}
+            <aside className="submit-aside site-callout" aria-labelledby="submit-guide">
+              <h2 id="submit-guide">Before You Submit</h2>
+              <ul>
+                <li>
+                  <strong>Say what to expect.</strong> Who is hosting, what will happen, any
+                  action agreements, and how the event is accessible.
+                </li>
+                <li>
+                  <strong>Public events only.</strong> This is not the place for internal
+                  meetings.
+                </li>
+                <li>
+                  <strong>Tell us about changes.</strong> Let us know right away if the event is
+                  canceled, moved or rescheduled.
+                </li>
+                <li>
+                  <strong>Recurring events:</strong> post three occurrences at a time.
+                </li>
+                <li>
+                  <strong>Calls to action</strong> (call-in days, letter writing) belong here only
+                  if you are doing substantial organizing to make them happen.
+                </li>
+                <li>
+                  We may leave out events that are inconsistent with our organizing principles.
+                </li>
+              </ul>
+              <Link className="site-more" href={SUBMISSION_GUIDELINES_HREF}>
+                Read the Full Guidelines
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </Link>
+            </aside>
+
+            <div className="submit-form">
+              <SubmitForm eventTypes={eventTypes ?? []} turnstileSiteKey={siteKey} />
+            </div>
+          </div>
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
