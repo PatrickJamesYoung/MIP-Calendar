@@ -128,6 +128,8 @@ export async function HomePage() {
           }))}
         />
 
+        {showSignup && <SignupBand form={signup} />}
+
         <section className="home-tasks" aria-label="Start here">
           <ul className="site-wrap">
             <li>
@@ -400,8 +402,6 @@ export async function HomePage() {
             </p>
           </div>
         </section>
-
-        {showSignup && <SignupBand form={signup} />}
       </main>
       <SiteFooter />
     </div>
