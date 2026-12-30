@@ -11,6 +11,12 @@ import { notifyOrganizersOfNewGearRequest } from "@/lib/gear/notify";
 import { parseCart } from "./cart";
 import { datetimeLocalToUtcIso } from "@/lib/ingest/normalize";
 import { RESERVATION_POLICY_VERSION } from "@/lib/reservation-policy-version";
+import {
+  CHECK_FAILED,
+  SAVE_FAILED,
+  SPAM_CHECK_FAILED,
+  plainFieldProblem,
+} from "@/lib/reservation-dates";
 
 const reserveSchema = z.object({
   requester_name: z.string().min(1).max(120),
@@ -53,9 +59,7 @@ export async function submitReservationAction(
     const first = parsed.error.issues[0];
     return {
       ok: false,
-      error: first
-        ? `${first.path.join(".") || "form"}: ${first.message}`
-        : "Please check the form and try again.",
+      error: plainFieldProblem(first?.path[0]?.toString()),
     };
   }
   const v = parsed.data;
@@ -69,7 +73,8 @@ export async function submitReservationAction(
     undefined;
   const captchaResult = await verifyTurnstile(token, remoteIp);
   if (!captchaResult.ok) {
-    return { ok: false, error: `Captcha failed: ${captchaResult.error}` };
+    console.warn("[gear-reserve] spam check failed:", captchaResult.error);
+    return { ok: false, error: SPAM_CHECK_FAILED };
   }
 
   // ---- 3. Timing validation ---------------------------------------------
@@ -83,13 +88,13 @@ export async function submitReservationAction(
     pickup = new Date(datetimeLocalToUtcIso(v.pickup_at));
     rtn = new Date(datetimeLocalToUtcIso(v.return_at));
   } catch {
-    return { ok: false, error: "Invalid pickup or return date." };
+    return { ok: false, error: "Choose a pickup and a return date and time." };
   }
   if (Number.isNaN(pickup.getTime()) || Number.isNaN(rtn.getTime())) {
-    return { ok: false, error: "Invalid pickup or return date." };
+    return { ok: false, error: "Choose a pickup and a return date and time." };
   }
   if (rtn <= pickup) {
-    return { ok: false, error: "Return time must be after pickup time." };
+    return { ok: false, error: "The return time must be after the pickup time." };
   }
 
   const supabase = createAdminClient();
@@ -106,7 +111,8 @@ export async function submitReservationAction(
       "tier_multipliers",
     ]);
   if (settingsErr) {
-    return { ok: false, error: `Failed to load settings: ${settingsErr.message}` };
+    console.error("[gear-reserve] settings load failed:", settingsErr.message);
+    return { ok: false, error: CHECK_FAILED };
   }
   const s = new Map((settingsRows ?? []).map((r) => [r.key, r.value]));
   const minNoticeHours = (s.get("min_notice_hours") as number) ?? 48;
@@ -116,7 +122,7 @@ export async function submitReservationAction(
   if (hoursNotice < minNoticeHours) {
     return {
       ok: false,
-      error: `Pickup must be at least ${minNoticeHours} hours from now. Please pick a later time.`,
+      error: `Pickup must be at least ${minNoticeHours} hours from now. Choose a later time.`,
     };
   }
 
@@ -140,7 +146,8 @@ export async function submitReservationAction(
     )
     .in("slug", slugs);
   if (itemsErr) {
-    return { ok: false, error: `Failed to load items: ${itemsErr.message}` };
+    console.error("[gear-reserve] items load failed:", itemsErr.message);
+    return { ok: false, error: CHECK_FAILED };
   }
   const bySlug = new Map((itemsData ?? []).map((it) => [it.slug, it]));
 
@@ -205,10 +212,8 @@ export async function submitReservationAction(
     .single();
 
   if (insertErr || !resInsert) {
-    return {
-      ok: false,
-      error: `Couldn't save your request: ${insertErr?.message ?? "unknown error"}`,
-    };
+    console.error("[gear-reserve] insert failed:", insertErr?.message ?? "unknown error");
+    return { ok: false, error: SAVE_FAILED };
   }
 
   const { error: linesErr } = await supabase.from("gear_reservation_lines").insert(
@@ -226,10 +231,8 @@ export async function submitReservationAction(
   if (linesErr) {
     // Best-effort rollback: delete the reservation row so we don't leave orphans
     await supabase.from("gear_reservations").delete().eq("id", resInsert.id);
-    return {
-      ok: false,
-      error: `Couldn't save your items: ${linesErr.message}`,
-    };
+    console.error("[gear-reserve] lines insert failed:", linesErr.message);
+    return { ok: false, error: SAVE_FAILED };
   }
 
   // Persist affirmative terms acknowledgement before any external messages/tasks.

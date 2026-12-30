@@ -5,7 +5,8 @@ import { useId, useState, useTransition, useEffect, useMemo, useRef } from "reac
 import Script from "next/script";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2, Users } from "lucide-react";
-import { SPACE_HREF } from "@/lib/site-nav";
+import { NEW_SITE_ENABLED, SPACE_HREF } from "@/lib/site-nav";
+import { SEND_FAILED, checkSpaceDates, dcLocalDateTime } from "@/lib/reservation-dates";
 import { submitSpaceReservationAction } from "./actions";
 
 interface SpaceLine {
@@ -65,7 +66,7 @@ function nextHourNyDatetimeLocal(offsetHours = 24): string {
 
 type State =
   | { kind: "idle" }
-  | { kind: "error"; message: string }
+  | { kind: "error"; message: string; field?: string }
   | { kind: "success"; humanId: string };
 
 export function ReserveSpacesForm({
@@ -94,6 +95,10 @@ export function ReserveSpacesForm({
   );
   const [eventEnd, setEventEnd] = useState(() => nextHourNyDatetimeLocal(27));
   const [loadOut, setLoadOut] = useState(() => nextHourNyDatetimeLocal(28));
+  // The date pickers refuse anything earlier than now. Set when the visitor
+  // reaches the time fields, so it is the visitor's clock and it is fresh.
+  const [earliest, setEarliest] = useState<string | undefined>(undefined);
+  const problemField = state.kind === "error" ? state.field : undefined;
 
   // Sliding-scale tier is chosen on the rooms menu and passed through
   // the URL. We keep it in state (and forward via a hidden input) so the
@@ -258,8 +263,18 @@ export function ReserveSpacesForm({
     if (state.kind === "success") return;
     const form = e.currentTarget;
     const fd = new FormData(form);
+    // Catch a date mix-up here, before anything is sent.
+    const dateProblem = checkSpaceDates({ loadIn, eventStart, eventEnd, loadOut });
+    if (dateProblem) {
+      setState({ kind: "error", ...dateProblem });
+      form.querySelector<HTMLInputElement>(`[name="${dateProblem.field}"]`)?.focus();
+      return;
+    }
     if (turnstileSiteKey && !turnstileToken) {
-      setState({ kind: "error", message: "Please complete the captcha." });
+      setState({
+        kind: "error",
+        message: "Tick the spam check box above, then send again.",
+      });
       return;
     }
     if (turnstileToken) fd.set("cf-turnstile-response", turnstileToken);
@@ -272,13 +287,39 @@ export function ReserveSpacesForm({
     }
 
     startTransition(async () => {
-      const result = await submitSpaceReservationAction(fd);
-      if (result.ok) {
-        setState({ kind: "success", humanId: result.humanId });
-      } else {
-        setState({ kind: "error", message: result.error });
+      try {
+        const result = await submitSpaceReservationAction(fd);
+        if (result.ok) {
+          setState({ kind: "success", humanId: result.humanId });
+        } else {
+          setState({ kind: "error", message: result.error });
+        }
+      } catch (err) {
+        // A dropped connection or a server fault. Keep the form and what
+        // was typed rather than letting the error page replace it.
+        console.error("[space-reserve] send failed:", err);
+        setState({ kind: "error", message: SEND_FAILED });
       }
     });
+  }
+
+  if (state.kind === "success" && NEW_SITE_ENABLED) {
+    return (
+      <div className="site-callout mt-8">
+        <h2>Request Submitted</h2>
+        <p className="mt-2 text-sm">
+          Your reservation ID is{" "}
+          <code className="bg-white px-1.5 py-0.5 font-mono">{state.humanId}</code>
+          . We received your request and will follow up shortly. Keep an eye
+          on your inbox for a confirmation email.
+        </p>
+        <div className="mt-5 mb-3">
+          <Link href={SPACE_HREF} className="site-btn">
+            Back to Reserve Space
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   if (state.kind === "success") {
@@ -388,11 +429,16 @@ export function ReserveSpacesForm({
             All four times are required. Recommended donation is calculated on
             load-in through load-out (with a {donationMinHours}-hour minimum).
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div
+            className="grid grid-cols-1 md:grid-cols-2 gap-4"
+            onFocusCapture={() => setEarliest(dcLocalDateTime(new Date()))}
+          >
             <TimeField
               label="Load-in"
               hint="When do you want to get in the space?"
               name="load_in_at"
+              min={earliest}
+              invalid={problemField === "load_in_at"}
               value={loadIn}
               onChange={setLoadIn}
             />
@@ -400,6 +446,8 @@ export function ReserveSpacesForm({
               label="Event start"
               hint="Your event officially begins."
               name="event_start_at"
+              min={earliest}
+              invalid={problemField === "event_start_at"}
               value={eventStart}
               onChange={setEventStart}
             />
@@ -407,6 +455,8 @@ export function ReserveSpacesForm({
               label="Event end"
               hint="Your event ends."
               name="event_end_at"
+              min={earliest}
+              invalid={problemField === "event_end_at"}
               value={eventEnd}
               onChange={setEventEnd}
             />
@@ -414,6 +464,8 @@ export function ReserveSpacesForm({
               label="Load-out"
               hint="When will you be done cleaning up and loading out?"
               name="load_out_at"
+              min={earliest}
+              invalid={problemField === "load_out_at"}
               value={loadOut}
               onChange={setLoadOut}
             />
@@ -608,12 +660,16 @@ export function ReserveSpacesForm({
             <div ref={turnstileContainerRef} className="cf-turnstile" />
           )}
 
-          {state.kind === "error" && (
-            <div className="rounded-md border border-red-200 bg-red-50 p-3 flex items-start gap-2 text-sm text-red-900">
-              <AlertCircle className="h-4 w-4 mt-0.5" />
-              <span>{state.message}</span>
-            </div>
-          )}
+          {/* Always on the page, so a screen reader announces a message
+              the moment one appears. */}
+          <div role="alert">
+            {state.kind === "error" && (
+              <div className="rounded-md border border-red-200 bg-red-50 p-3 flex items-start gap-2 text-sm text-red-900">
+                <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" aria-hidden="true" />
+                <span>{state.message}</span>
+              </div>
+            )}
+          </div>
 
           <div className="flex items-center justify-end gap-3">
             <Link
@@ -627,11 +683,23 @@ export function ReserveSpacesForm({
             <button
               type="submit"
               disabled={pending}
-              className="inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
-              style={{ backgroundColor: "var(--color-mip-purple)" }}
+              className={
+                NEW_SITE_ENABLED
+                  ? "site-btn disabled:opacity-60"
+                  : "inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+              }
+              style={
+                NEW_SITE_ENABLED
+                  ? undefined
+                  : { backgroundColor: "var(--color-mip-purple)" }
+              }
             >
               {pending && <Loader2 className="h-4 w-4 animate-spin" />}
-              {pending ? "Submitting…" : "Submit request"}
+              {pending
+                ? "Submitting…"
+                : NEW_SITE_ENABLED
+                  ? "Submit Request"
+                  : "Submit request"}
             </button>
           </div>
         </section>
@@ -701,12 +769,16 @@ function TimeField({
   name,
   value,
   onChange,
+  min,
+  invalid,
 }: {
   label: string;
   hint: string;
   name: string;
   value: string;
   onChange: (v: string) => void;
+  min?: string;
+  invalid?: boolean;
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
@@ -720,6 +792,8 @@ function TimeField({
         aria-describedby={hintId}
         type="datetime-local"
         name={name}
+        min={min}
+        aria-invalid={invalid || undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required

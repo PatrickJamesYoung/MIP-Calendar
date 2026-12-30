@@ -10,6 +10,12 @@ import { sendSpaceTemplateEmail } from "@/lib/spaces/email";
 import { notifyOrganizersOfNewSpaceRequest } from "@/lib/spaces/notify";
 import { datetimeLocalToUtcIso } from "@/lib/ingest/normalize";
 import { RESERVATION_POLICY_VERSION } from "@/lib/reservation-policy-version";
+import {
+  CHECK_FAILED,
+  SAVE_FAILED,
+  SPAM_CHECK_FAILED,
+  plainFieldProblem,
+} from "@/lib/reservation-dates";
 
 const reserveSchema = z.object({
   requester_name: z.string().min(1).max(120),
@@ -56,9 +62,7 @@ export async function submitSpaceReservationAction(
     const first = parsed.error.issues[0];
     return {
       ok: false,
-      error: first
-        ? `${first.path.join(".") || "form"}: ${first.message}`
-        : "Please check the form and try again.",
+      error: plainFieldProblem(first?.path[0]?.toString()),
     };
   }
   const v = parsed.data;
@@ -72,7 +76,8 @@ export async function submitSpaceReservationAction(
     undefined;
   const captchaResult = await verifyTurnstile(token, remoteIp);
   if (!captchaResult.ok) {
-    return { ok: false, error: `Captcha failed: ${captchaResult.error}` };
+    console.warn("[space-reserve] spam check failed:", captchaResult.error);
+    return { ok: false, error: SPAM_CHECK_FAILED };
   }
 
   // ---- Timing validation --------------------------------------------------
@@ -89,7 +94,7 @@ export async function submitSpaceReservationAction(
     eventEnd = new Date(datetimeLocalToUtcIso(v.event_end_at));
     loadOut = new Date(datetimeLocalToUtcIso(v.load_out_at));
   } catch {
-    return { ok: false, error: "One or more times are invalid." };
+    return { ok: false, error: "Choose a date and time for each of the four times." };
   }
   if (
     Number.isNaN(loadIn.getTime()) ||
@@ -97,16 +102,20 @@ export async function submitSpaceReservationAction(
     Number.isNaN(eventEnd.getTime()) ||
     Number.isNaN(loadOut.getTime())
   ) {
-    return { ok: false, error: "One or more times are invalid." };
+    return { ok: false, error: "Choose a date and time for each of the four times." };
+  }
+  // A few minutes' grace so a request sent right on the hour is not refused.
+  if (loadIn.getTime() < Date.now() - 10 * 60 * 1000) {
+    return { ok: false, error: "Load-in is in the past. Choose a later time." };
   }
   if (eventStart < loadIn) {
-    return { ok: false, error: "Event start must be at or after load-in." };
+    return { ok: false, error: "The event start must be at or after load-in." };
   }
   if (eventEnd <= eventStart) {
-    return { ok: false, error: "Event end must be after event start." };
+    return { ok: false, error: "The event end must be after the event start." };
   }
   if (loadOut < eventEnd) {
-    return { ok: false, error: "Load-out must be at or after event end." };
+    return { ok: false, error: "Load-out must be at or after the event end." };
   }
 
   const supabase = createAdminClient();
@@ -125,7 +134,8 @@ export async function submitSpaceReservationAction(
       "art_production_equipment",
     ]);
   if (settingsErr) {
-    return { ok: false, error: `Failed to load settings: ${settingsErr.message}` };
+    console.error("[space-reserve] settings load failed:", settingsErr.message);
+    return { ok: false, error: CHECK_FAILED };
   }
   const s = new Map((settingsRows ?? []).map((r) => [r.key, r.value]));
   const minHours = Number(s.get("donation_min_hours") ?? 2);
@@ -157,7 +167,8 @@ export async function submitSpaceReservationAction(
     .select("id,slug,name,suggested_contribution_per_hour,active")
     .in("slug", slugs);
   if (spacesErr) {
-    return { ok: false, error: `Failed to load spaces: ${spacesErr.message}` };
+    console.error("[space-reserve] spaces load failed:", spacesErr.message);
+    return { ok: false, error: CHECK_FAILED };
   }
   const bySlug = new Map((spaceRows ?? []).map((sp) => [sp.slug, sp]));
 
@@ -249,10 +260,8 @@ export async function submitSpaceReservationAction(
     .single();
 
   if (insertErr || !resInsert) {
-    return {
-      ok: false,
-      error: `Couldn't save your request: ${insertErr?.message ?? "unknown error"}`,
-    };
+    console.error("[space-reserve] insert failed:", insertErr?.message ?? "unknown error");
+    return { ok: false, error: SAVE_FAILED };
   }
 
   const { error: linesErr } = await supabase
@@ -270,10 +279,8 @@ export async function submitSpaceReservationAction(
   if (linesErr) {
     // Best-effort rollback
     await supabase.from("spaces_reservations").delete().eq("id", resInsert.id);
-    return {
-      ok: false,
-      error: `Couldn't save your spaces: ${linesErr.message}`,
-    };
+    console.error("[space-reserve] lines insert failed:", linesErr.message);
+    return { ok: false, error: SAVE_FAILED };
   }
 
   const { error: policyError } = await supabase.from("spaces_activity").insert({

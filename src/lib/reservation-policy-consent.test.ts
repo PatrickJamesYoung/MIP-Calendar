@@ -26,7 +26,8 @@ describe("reservation policy server validation", () => {
     for (const action of [submitReservationAction, submitSpaceReservationAction]) {
       const result = await action(form);
       expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.error).toContain("acknowledged_policies");
+      // Visitors see plain words, not the field's internal name.
+      if (!result.ok) expect(result.error).toContain("Reservations Terms of Use");
     }
     expect(headers).not.toHaveBeenCalled();
   });
