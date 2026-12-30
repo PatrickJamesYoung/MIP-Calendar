@@ -57,3 +57,18 @@ export async function listPublishedUpdates(limit = 50): Promise<UpdateListItem[]
   if (error) throw new Error(`Could not load updates: ${error.message}`);
   return (data ?? []) as UpdateListItem[];
 }
+
+export type UpdateLink = Pick<PublicPage, "id" | "slug" | "title" | "published_at">;
+
+/** The newest updates as links (no body text), for "More Updates" beside a post. */
+export async function listUpdateLinks(limit = 4): Promise<UpdateLink[]> {
+  const supabase = createPublicClient();
+  const { data, error } = await supabase
+    .from("site_pages_public")
+    .select("id,slug,title,published_at")
+    .eq("kind", "update")
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Could not load updates: ${error.message}`);
+  return (data ?? []) as UpdateLink[];
+}
