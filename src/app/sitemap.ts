@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { isIndexableEvent } from "@/lib/seo/event";
-import { absoluteUrl } from "@/lib/seo/site";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { PUBLIC_ORIGIN } from "@/lib/site/hosts";
+import { FIXED_RULES } from "@/lib/site/redirects";
+import { pagePath, type PageKind } from "@/lib/site/slug";
 import type { OverlayCalendar } from "@/lib/types";
 
 // Built on request so newly published events are listed right away.
@@ -9,6 +12,38 @@ export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 20;
+
+/** app.* today, www.* once the public site has moved there. */
+function absoluteUrl(path: string): string {
+  return `${PUBLIC_ORIGIN}${path}`;
+}
+
+/** Pages that exist only on the new site: coded ones, then editable ones. */
+async function newSitePages(): Promise<MetadataRoute.Sitemap> {
+  if (!NEW_SITE_ENABLED) return [];
+  const pages: MetadataRoute.Sitemap = ["/", "/updates", "/contact", "/donate"].map((path) => ({
+    url: absoluteUrl(path),
+  }));
+
+  const { data, error } = await createPublicClient()
+    .from("site_pages_public")
+    .select("kind, slug, updated_at")
+    .eq("noindex", false)
+    .order("kind")
+    .order("slug");
+  if (error) {
+    console.error("[sitemap] site pages fetch failed:", error);
+    return pages;
+  }
+  for (const row of data) {
+    const path = pagePath(row.kind as PageKind, row.slug as string);
+    // A published page can sit at an address that always redirects.
+    const rule = FIXED_RULES.get(path);
+    if (rule && !rule.unlessPublished) continue;
+    pages.push({ url: absoluteUrl(path), lastModified: new Date(row.updated_at as string) });
+  }
+  return pages;
+}
 
 interface SitemapRow {
   slug: string;
@@ -18,7 +53,8 @@ interface SitemapRow {
 }
 
 /**
- * Every public page worth indexing: the calendar, its landing pages, and
+ * Every public page worth indexing: the calendar, its landing pages, the
+ * new site's pages when it is switched on, and
  * each published event (past events stay listed as an archive). Session-day
  * markers and other repeated reference entries are left out; see
  * isIndexableEvent.
@@ -62,5 +98,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (rows.length < PAGE_SIZE) break;
   }
 
-  return [...staticPages, ...events];
+  return [...staticPages, ...(await newSitePages()), ...events];
 }

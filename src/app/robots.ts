@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo/site";
+import { PUBLIC_ORIGIN } from "@/lib/site/hosts";
 
 /**
  * Crawl rules for search engines and AI search tools.
@@ -27,6 +27,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin", "/api/", "/auth/"],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${PUBLIC_ORIGIN}/sitemap.xml`,
   };
 }
