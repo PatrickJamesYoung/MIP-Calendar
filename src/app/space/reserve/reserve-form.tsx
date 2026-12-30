@@ -99,6 +99,7 @@ export function ReserveSpacesForm({
   // reaches the time fields, so it is the visitor's clock and it is fresh.
   const [earliest, setEarliest] = useState<string | undefined>(undefined);
   const problemField = state.kind === "error" ? state.field : undefined;
+  const problemMessage = state.kind === "error" ? state.message : undefined;
 
   // Sliding-scale tier is chosen on the rooms menu and passed through
   // the URL. We keep it in state (and forward via a hidden input) so the
@@ -438,7 +439,7 @@ export function ReserveSpacesForm({
               hint="When do you want to get in the space?"
               name="load_in_at"
               min={earliest}
-              invalid={problemField === "load_in_at"}
+              problem={problemField === "load_in_at" ? problemMessage : undefined}
               value={loadIn}
               onChange={setLoadIn}
             />
@@ -447,7 +448,7 @@ export function ReserveSpacesForm({
               hint="Your event officially begins."
               name="event_start_at"
               min={earliest}
-              invalid={problemField === "event_start_at"}
+              problem={problemField === "event_start_at" ? problemMessage : undefined}
               value={eventStart}
               onChange={setEventStart}
             />
@@ -456,7 +457,7 @@ export function ReserveSpacesForm({
               hint="Your event ends."
               name="event_end_at"
               min={earliest}
-              invalid={problemField === "event_end_at"}
+              problem={problemField === "event_end_at" ? problemMessage : undefined}
               value={eventEnd}
               onChange={setEventEnd}
             />
@@ -465,7 +466,7 @@ export function ReserveSpacesForm({
               hint="When will you be done cleaning up and loading out?"
               name="load_out_at"
               min={earliest}
-              invalid={problemField === "load_out_at"}
+              problem={problemField === "load_out_at" ? problemMessage : undefined}
               value={loadOut}
               onChange={setLoadOut}
             />
@@ -770,7 +771,7 @@ function TimeField({
   value,
   onChange,
   min,
-  invalid,
+  problem,
 }: {
   label: string;
   hint: string;
@@ -778,10 +779,12 @@ function TimeField({
   value: string;
   onChange: (v: string) => void;
   min?: string;
-  invalid?: boolean;
+  /** What is wrong with this time, shown under the field itself. */
+  problem?: string;
 }) {
   const id = useId();
   const hintId = `${id}-hint`;
+  const problemId = `${id}-problem`;
   return (
     <div>
       <label htmlFor={id} className="block text-sm text-mip-gray-700 mb-1">
@@ -789,16 +792,21 @@ function TimeField({
       </label>
       <input
         id={id}
-        aria-describedby={hintId}
+        aria-describedby={problem ? `${problemId} ${hintId}` : hintId}
         type="datetime-local"
         name={name}
         min={min}
-        aria-invalid={invalid || undefined}
+        aria-invalid={problem ? true : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         required
         className="w-full px-3 py-2 rounded-md border border-mip-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-mip-purple/30"
       />
+      {problem && (
+        <p id={problemId} className="mt-1 text-xs text-red-700">
+          {problem}
+        </p>
+      )}
       <p id={hintId} className="mt-1 text-xs text-mip-gray-500">
         {hint}
       </p>

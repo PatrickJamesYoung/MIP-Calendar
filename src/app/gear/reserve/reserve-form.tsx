@@ -508,6 +508,7 @@ export function ReserveForm(props: Props) {
               required
               min={pickupMin}
               aria-invalid={problemField === "pickup_at" || undefined}
+              aria-describedby={problemField === "pickup_at" ? "gear-date-problem" : undefined}
               defaultValue={pickupDefault}
             />
             <TextField
@@ -517,9 +518,17 @@ export function ReserveForm(props: Props) {
               required
               min={pickupMin}
               aria-invalid={problemField === "return_at" || undefined}
+              aria-describedby={problemField === "return_at" ? "gear-date-problem" : undefined}
               defaultValue={returnDefault}
             />
           </div>
+          {/* The same message as above the button, repeated where the
+              keyboard has just been put so it is in view. */}
+          {state.kind === "error" && problemField && (
+            <p id="gear-date-problem" className="mt-1 text-xs text-red-700">
+              {state.message}
+            </p>
+          )}
           <p className="mt-1 text-xs text-mip-gray-500">
             Times are Eastern (America/New_York). We need at least{" "}
             <strong>{minNoticeHours} hours</strong> of notice.
