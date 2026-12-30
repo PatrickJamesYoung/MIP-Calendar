@@ -1040,7 +1040,7 @@ html.site-new .sub-note {
 .home-signup {
   --focus: var(--mip-chartreuse);
   padding-block: clamp(9rem, 44vw, 15rem) 3rem;
-  background: var(--mip-royal-violet) url("/site/home/halftone-signup-tall.png") center top / 100% auto
+  background: var(--mip-royal-violet) url("/site/home/halftone-signup-tall.webp") center top / 100% auto
     no-repeat;
   color: var(--mip-white);
 }
@@ -1089,7 +1089,7 @@ html.site-new .sub-note {
 @media (min-width: 900px) {
   .home-signup {
     padding-block: 5rem;
-    background-image: url("/site/home/halftone-signup-wide.png");
+    background-image: url("/site/home/halftone-signup-wide.webp");
     background-position: right center;
     background-size: auto 100%;
   }

@@ -4,7 +4,7 @@ import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SpacesBrowser } from "./spaces-browser";
 import { NEW_SITE_ENABLED, SPACE_HREF } from "@/lib/site-nav";
-import { SitePageHead, wrapProps } from "@/components/site/page-shell";
+import { ListLoading, SitePageHead, wrapProps } from "@/components/site/page-shell";
 
 interface Space {
   id: string;
@@ -50,7 +50,12 @@ function raiseHeadings(html: string): string {
   );
 }
 
-export async function SpacePage() {
+/**
+ * The introduction and the rooms, read from the database. They sit inside
+ * the page's own waiting boundary, so the header and title band are sent at
+ * once and the rest follows when the database answers.
+ */
+async function SpaceCatalog() {
   const supabase = await createClient();
 
   const [spacesRes, settingsRes] = await Promise.all([
@@ -97,18 +102,7 @@ export async function SpacePage() {
   };
 
   return (
-    <div className="site-tool min-h-screen flex flex-col">
-      <MipSiteHeader />
-      {NEW_SITE_ENABLED && <SitePageHead lines={["Reserve", "Space"]} />}
-      <main {...wrapProps("1200px", "py-8 flex-1")}>
-        {!NEW_SITE_ENABLED && (
-          <h1
-            className="mip-heading text-3xl md:text-4xl mb-4"
-            style={{ color: "var(--color-mip-purple)" }}
-          >
-            Space Reservations
-          </h1>
-        )}
+    <>
         {/* Admin-editable info panel. HTML comes from spaces_settings and is
             written through a TipTap editor in /admin/spaces/settings, so we
             trust the shape. */}
@@ -131,6 +125,27 @@ export async function SpacePage() {
             tierLabels={tierLabels}
             tierMultipliers={tierMultipliers}
           />
+        </Suspense>
+    </>
+  );
+}
+
+export function SpacePage() {
+  return (
+    <div className="site-tool min-h-screen flex flex-col">
+      <MipSiteHeader />
+      {NEW_SITE_ENABLED && <SitePageHead lines={["Reserve", "Space"]} />}
+      <main {...wrapProps("1200px", "py-8 flex-1")}>
+        {!NEW_SITE_ENABLED && (
+          <h1
+            className="mip-heading text-3xl md:text-4xl mb-4"
+            style={{ color: "var(--color-mip-purple)" }}
+          >
+            Space Reservations
+          </h1>
+        )}
+        <Suspense fallback={<ListLoading label="Loading the rooms…" />}>
+          <SpaceCatalog />
         </Suspense>
       </main>
       <SiteFooter />
