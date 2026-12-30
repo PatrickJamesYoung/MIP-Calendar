@@ -10,7 +10,9 @@ import { SubmitForm } from "./submit-form";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Submit an Event — MIP Movement Calendar",
+  title: NEW_SITE_ENABLED
+    ? "Submit an Event to the Movement Calendar | Movement Infrastructure Project"
+    : "Submit an Event — MIP Movement Calendar",
   description:
     "Share an action, rally, training, or community event in the Washington, DC area for the Movement Infrastructure Project's Movement Calendar.",
   alternates: { canonical: "/submit" },

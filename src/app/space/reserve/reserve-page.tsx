@@ -21,9 +21,17 @@ interface Setting {
   value: unknown;
 }
 
-export const reserveSpaceMetadata = {
-  title: "Review your space request — MIP",
-};
+// A step in making a request, not a page to land on from search: the new
+// site gives it its own title and description and asks search engines to
+// leave it out. The live title is unchanged.
+export const reserveSpaceMetadata = NEW_SITE_ENABLED
+  ? {
+      title: "Review Your Space Request | Movement Infrastructure Project",
+      description:
+        "Check the rooms you picked, choose your dates and send your space request to the Movement Infrastructure Project.",
+      robots: { index: false, follow: true },
+    }
+  : { title: "Review your space request — MIP" };
 
 export type ReserveSpaceSearchParams = Promise<{ spaces?: string; tier?: string }>;
 

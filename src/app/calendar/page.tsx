@@ -17,7 +17,11 @@ const DESCRIPTION =
   "Actions, rallies, trainings, and community events in Washington, DC, alongside the Congressional schedule, Supreme Court argument calendar, and other key political dates. Compiled by the Movement Infrastructure Project.";
 
 export const metadata: Metadata = {
-  title: "Movement Calendar: DC Actions and Events — Movement Infrastructure Project",
+  // The new site ends every page title the same way; the live title is
+  // left exactly as it was.
+  title: NEW_SITE_ENABLED
+    ? "Movement Calendar: DC Actions and Events | Movement Infrastructure Project"
+    : "Movement Calendar: DC Actions and Events — Movement Infrastructure Project",
   description: DESCRIPTION,
   alternates: {
     // View and date query strings are the same page; credit them to /calendar.
