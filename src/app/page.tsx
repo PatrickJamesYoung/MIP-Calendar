@@ -21,7 +21,7 @@ const DESCRIPTION =
 
 export const metadata: Metadata = NEW_SITE_ENABLED
   ? {
-      title: `${ORG_NAME}: Shared Tools for DC's Movements`,
+      title: `${ORG_NAME}: Shared Tools for Social Movements`,
       description: DESCRIPTION,
       alternates: { canonical: "/" },
       openGraph: {

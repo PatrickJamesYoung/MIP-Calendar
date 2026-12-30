@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { MipSiteHeader } from "@/components/mip-site-header";
@@ -49,7 +48,6 @@ const VALUES: { name: string; text: string }[] = [
 ];
 
 // Which part of the hero photo to keep when it is cropped (across, down).
-const HERO_FOCUS = { "--hero-focus": "62% 40%" } as CSSProperties;
 
 function Arrow() {
   return <ArrowRight className="site-arrow" size={18} strokeWidth={2.25} aria-hidden />;
@@ -81,55 +79,56 @@ export async function HomePage() {
       <MipSiteHeader />
       <main className="flex-1" id="main">
         <section className="home-hero">
+          {/* A collage of album photos in the chartreuse wash of the old homepage.
+              Built by scripts/make_hero_collage.py in the site-plan workspace. */}
+          <picture>
+            <source
+              media="(min-width: 700px)"
+              srcSet="/site/home/hero-collage-wide.webp"
+              width={2000}
+              height={900}
+            />
+            <img
+              className="home-hero-art"
+              src="/site/home/hero-collage-tall.webp"
+              width={900}
+              height={1200}
+              alt="A collage of rallies, marches, meetings and equipment from actions the Movement Infrastructure Project has supported."
+              fetchPriority="high"
+            />
+          </picture>
           <div className="site-wrap home-hero-in">
-            <div>
-              <h1 className="site-stack">
-                <span>Shared Tools</span>
-                <span>for DC&rsquo;s</span>
-                <span>Movements</span>
-              </h1>
-              <p className="home-lede">
-                Borrow a sound system, book a room, and see what is happening this week. The
-                Movement Infrastructure Project gets organizers and activists the tools they need
-                to take bold action.
-              </p>
-              <p className="home-cta">
-                <a className="site-btn site-btn-solid" href="#week">
-                  See This Week <Arrow />
-                </a>
-              </p>
-            </div>
-            <div className="home-hero-photo">
-              <div className="home-hero-frame" data-next={nextUp ? "" : undefined}>
-                <div className="home-hero-shot" style={HERO_FOCUS}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/site/home/moral-monday-800.webp"
-                    srcSet="/site/home/moral-monday-800.webp 800w, /site/home/moral-monday-1600.webp 1600w"
-                    sizes="(min-width: 900px) 44vw, 100vw"
-                    width={1600}
-                    height={1200}
-                    alt="A crowd holding signs gathers around a small stage and a PA speaker at a Moral Monday rally, with the Washington Monument behind."
-                    fetchPriority="high"
-                  />
-                </div>
-                {nextUp && (
-                  <div className="home-next">
-                    <p className="home-next-kicker">
-                      <span>Next Up</span> {homeEventWhen(nextUp)}
-                    </p>
-                    <p className="home-next-title">
-                      <Link href={`/e/${nextUp.slug}`}>{nextUp.title}</Link>
-                    </p>
-                    {nextUp.location_text && (
-                      <p className="home-next-place">{nextUp.location_text}</p>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
+            <h1 className="site-stack">
+              <span>Shared Tools</span>
+              <span>for Social</span>
+              <span>Movements</span>
+            </h1>
+            <p className="home-lede">
+              Borrow a sound system, book a room, and see what is happening this week. The
+              Movement Infrastructure Project gets organizers and activists the tools they need
+              to take bold action.
+            </p>
+            <p className="home-cta">
+              <a className="site-btn site-btn-solid" href="#week">
+                See This Week <Arrow />
+              </a>
+            </p>
           </div>
         </section>
+
+        {nextUp && (
+          <section className="home-next" aria-label="Next up on the calendar">
+            <div className="site-wrap home-next-in">
+              <p className="home-next-kicker">
+                <span>Next Up</span> {homeEventWhen(nextUp)}
+              </p>
+              <p className="home-next-title">
+                <Link href={`/e/${nextUp.slug}`}>{nextUp.title}</Link>
+              </p>
+              {nextUp.location_text && <p className="home-next-place">{nextUp.location_text}</p>}
+            </div>
+          </section>
+        )}
 
         <section className="home-tasks" aria-label="Start here">
           <ul className="site-wrap">
