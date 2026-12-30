@@ -11,7 +11,8 @@ Every old Squarespace address ends as a page, one permanent redirect, or "gone" 
 | Launch test | `scripts/check-addresses.mjs` |
 
 Old posts give way to the editor: publishing one brings its address back within about
-a minute, and archiving it makes the address "gone". A row in `site_redirects` is
+a minute, and archiving it makes the address "gone". The five "Get Involved"
+posts are the exception: they always redirect to `/contact`. A row in `site_redirects` is
 ignored while a published page sits at the same address.
 
 ## Switches
