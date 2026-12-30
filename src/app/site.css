@@ -324,38 +324,67 @@ a:hover > .home-go .site-arrow {
 .home-cta {
   margin-top: 1.5rem;
 }
-/* The next event on the calendar, in a bar under the hero. */
+/* Featured events from the calendar, one at a time, in a bar under the hero. */
 .home-next {
   --focus: var(--mip-chartreuse);
   background: var(--mip-ink);
   color: var(--mip-white);
 }
 .home-next-in {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.375rem 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label ctrl"
+    "slides slides";
+  align-items: center;
+  gap: 0.75rem 1rem;
   padding-block: 1rem;
 }
-.home-next-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  font-size: var(--site-text-sm);
-  font-weight: 600;
-}
-.home-next-kicker span {
+.home-next-label {
+  grid-area: label;
+  justify-self: start;
   padding: 3px 10px;
   background: var(--mip-cyan);
   color: var(--mip-ink);
   font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* Every event sits in the same cell, so the bar is as tall as the longest
+   one and nothing below it moves when the event changes. */
+.home-next-slides {
+  grid-area: slides;
+  display: grid;
+}
+.home-next-slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  gap: 0.25rem 1.25rem;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.375rem);
+  transition:
+    opacity 280ms ease,
+    transform 280ms ease,
+    visibility 0s linear 280ms;
+}
+.home-next-slide[data-active] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.home-next-when {
+  font-size: var(--site-text-sm);
+  font-weight: 600;
 }
 .home-next-title {
   font-size: var(--site-text-lg);
   font-weight: 700;
   line-height: 1.2;
-  text-wrap: balance;
 }
 .home-next-title a {
   text-decoration: underline;
@@ -367,6 +396,55 @@ a:hover > .home-go .site-arrow {
 .home-next-place {
   font-size: var(--site-text-sm);
   color: var(--mip-on-dark);
+}
+.home-next-ctrl {
+  grid-area: ctrl;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.home-next-ctrl button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--mip-lavender);
+  border-radius: 999px;
+  color: var(--mip-white);
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.home-next-ctrl button:hover {
+  border-color: var(--mip-chartreuse);
+  background: var(--mip-chartreuse);
+  color: var(--mip-ink);
+}
+.home-next-ctrl button:first-child {
+  margin-right: 0.375rem;
+}
+.home-next-count {
+  min-width: 3.25ch;
+  font-size: var(--site-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (min-width: 900px) {
+  .home-next-in {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "label slides ctrl";
+    gap: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-next-slide {
+    transform: none;
+    transition: none;
+  }
 }
 @media (min-width: 700px) {
   .home-hero-art {
@@ -385,7 +463,7 @@ a:hover > .home-go .site-arrow {
   }
 }
 
-/* ---- three ways in: stacked bars, not cards ---- */
+/* ---- four ways in: stacked bars, not cards ---- */
 .home-tasks {
   padding-block: 2.5rem;
 }
@@ -555,6 +633,10 @@ a:hover > .home-go .site-arrow {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   box-shadow: var(--o) var(--o) 0 var(--block);
+}
+/* Keeps the right-hand side of the photo when it is cropped square. */
+.home-split figure img.home-photo-right {
+  object-position: 100% 50%;
 }
 .home-split > div > * + * {
   margin-top: 1.25rem;
