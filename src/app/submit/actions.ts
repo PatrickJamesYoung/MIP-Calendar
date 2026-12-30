@@ -10,6 +10,7 @@ import {
 } from "@/lib/email";
 import { uploadSubmissionImage } from "@/lib/storage";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { checkEventDates, withHttps } from "./checks";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -19,25 +20,66 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/gif",
 ]);
 
-// zod schema — mirrors form fields
+// A web address field: "https://" is added when it was left off, then the
+// result has to be a real address.
+const webAddress = z.preprocess(
+  (v) => (typeof v === "string" ? withHttps(v) : v),
+  z
+    .string()
+    .url("Enter a full web address, like https://example.org/event.")
+    .max(500, "That address is too long. Keep it under 500 characters.")
+    .optional()
+    .or(z.literal(""))
+);
+
+// zod schema — mirrors form fields. Every message here can be shown to a
+// visitor as written, so each one says what to do in plain words.
 const submitSchema = z.object({
   // Submitter
-  submitter_name: z.string().min(1).max(120),
-  submitter_email: z.string().email().max(255),
-  submitter_phone: z.string().max(40).optional().or(z.literal("")),
+  submitter_name: z
+    .string()
+    .trim()
+    .min(1, "Enter your name.")
+    .max(120, "Keep your name under 120 characters."),
+  submitter_email: z
+    .string()
+    .trim()
+    .email("Enter an email address, like name@example.org.")
+    .max(255, "That email address is too long."),
+  submitter_phone: z
+    .string()
+    .max(40, "Keep the phone number under 40 characters.")
+    .optional()
+    .or(z.literal("")),
 
   // Event
-  title: z.string().min(3).max(200),
-  description: z.string().max(5000).optional().or(z.literal("")),
-  starts_at_local: z.string().min(1), // "2026-07-20T18:00" (browser datetime-local)
+  title: z
+    .string()
+    .trim()
+    .min(3, "Enter a title of at least 3 characters.")
+    .max(200, "Keep the title under 200 characters."),
+  description: z
+    .string()
+    .max(5000, "Keep the description under 5,000 characters.")
+    .optional()
+    .or(z.literal("")),
+  starts_at_local: z.string().min(1, "Choose a start date and time."), // "2026-07-20T18:00" (browser datetime-local)
   ends_at_local: z.string().optional().or(z.literal("")),
   all_day: z.enum(["on", "off"]).optional(),
-  location_text: z.string().max(500).optional().or(z.literal("")),
+  location_text: z
+    .string()
+    .max(500, "Keep the location under 500 characters.")
+    .optional()
+    .or(z.literal("")),
   location_type: z.enum(["in_person", "online", "hybrid"]).optional().or(z.literal("")),
-  cost: z.string().max(200).optional().or(z.literal("")),
-  host_org: z.string().max(200).optional().or(z.literal("")),
-  web_link: z.string().url().max(500).optional().or(z.literal("")),
-  image_url: z.string().url().max(500).optional().or(z.literal("")),
+  cost: z.string().max(200, "Keep the cost under 200 characters.").optional().or(z.literal("")),
+  host_org: z
+    .string()
+    .max(200, "Keep the host name under 200 characters.")
+    .optional()
+    .or(z.literal("")),
+  web_link: webAddress,
+  image_url: webAddress,
   // overlay_calendar_id is NOT accepted from the client — public submissions
   // always route to the Movement Calendar overlay. Admins can reassign later.
   event_type_id: z.string().uuid().optional().or(z.literal("")),
@@ -48,6 +90,16 @@ const submitSchema = z.object({
   // Honeypot — must be empty
   website: z.string().max(0).optional().or(z.literal("")),
 });
+
+/**
+ * The validator's own wording ("Invalid enum value…", "Required") is not
+ * for visitors. Anything without a plain message of ours gets this instead.
+ */
+function plainIssue(message: string): string {
+  return /^(String|Invalid|Required|Expected|Array|Number|Too (small|big)|Unrecognized)\b/.test(message)
+    ? "Check this answer and try again."
+    : message;
+}
 
 export type SubmitResult =
   | { ok: true; submissionId: string }
@@ -157,11 +209,25 @@ export async function submitEventAction(
     const fields: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
       const key = issue.path[0]?.toString() ?? "form";
-      fields[key] = issue.message;
+      if (!fields[key]) fields[key] = plainIssue(issue.message);
     }
-    return { ok: false, error: "Please fix the highlighted fields.", fields };
+    return { ok: false, error: "Some answers need another look. See the marked fields.", fields };
   }
   const data = parsed.data;
+
+  // Dates: a real start, not already past, and an end that follows it.
+  const dateProblem = checkEventDates(
+    data.starts_at_local,
+    data.ends_at_local ?? "",
+    data.all_day === "on"
+  );
+  if (dateProblem) {
+    return {
+      ok: false,
+      error: "Some answers need another look. See the marked fields.",
+      fields: { [dateProblem.field]: dateProblem.message },
+    };
+  }
 
   // Turnstile
   const turnstile = await verifyTurnstile(
@@ -186,7 +252,12 @@ export async function submitEventAction(
         : localToUtcIso(data.ends_at_local);
     }
   } catch (e) {
-    return { ok: false, error: `Invalid date: ${(e as Error).message}` };
+    console.error("[submit] could not read dates", (e as Error).message);
+    return {
+      ok: false,
+      error: "Some answers need another look. See the marked fields.",
+      fields: { starts_at_local: "Choose a start date and time." },
+    };
   }
 
   // Look up the Movement Calendar overlay by slug (single source of truth).
@@ -232,7 +303,11 @@ export async function submitEventAction(
 
   if (error || !inserted) {
     console.error("[submit] insert failed", error);
-    return { ok: false, error: `Could not save submission: ${error?.message ?? "unknown"}` };
+    return {
+      ok: false,
+      error:
+        "Your event could not be saved. Try again in a few minutes, or email Info@MovementInfrastructureProject.org.",
+    };
   }
 
   // Upload image (if any) and patch the submission with the resulting URL.
