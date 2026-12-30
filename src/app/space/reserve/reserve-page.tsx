@@ -186,9 +186,11 @@ export async function ReserveSpacePage({
                 you&rsquo;ve signed a Space Use Agreement.{" "}
                 <Link
                   href={`${SPACE_HREF}#${AGREEMENTS_ID}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex min-h-[44px] items-center font-semibold text-mip-purple underline underline-offset-4"
                 >
-                  Read the Space Use Agreements
+                  Read the Space Use Agreements (opens in a new tab)
                 </Link>
               </p>
             )}
