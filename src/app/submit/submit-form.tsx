@@ -6,7 +6,11 @@ import Script from "next/script";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { ACCESSIBILITY_LABELS } from "@/lib/types";
 import type { AccessibilityFeature } from "@/lib/types";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import { submitEventAction } from "./actions";
+
+/** Wording for the new site, with the current wording kept when it is off. */
+const t = (next: string, current: string) => (NEW_SITE_ENABLED ? next : current);
 
 interface EventType {
   id: string;
@@ -210,7 +214,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             className="px-4 py-2 mip-button-text border border-mip-gray-300 hover:border-mip-purple transition-colors"
             style={{ borderRadius: "var(--radius-button)" }}
           >
-            Back to calendar
+            {t("Back to Calendar", "Back to calendar")}
           </Link>
           <button
             onClick={() => setSuccess(null)}
@@ -221,7 +225,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
               borderRadius: "var(--radius-button)",
             }}
           >
-            Submit another
+            {t("Submit Another", "Submit another")}
           </button>
         </div>
       </div>
@@ -237,7 +241,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
         />
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+      <form onSubmit={handleSubmit} className={t("space-y-8", "mt-8 space-y-8")}>
         {error && (
           <div
             className="flex items-start gap-2 p-3 text-sm bg-red-50 border border-red-200 text-red-800"
@@ -249,7 +253,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
         )}
 
         {/* Section: About you */}
-        <Section title="About you">
+        <Section title={t("About You", "About you")}>
           <Field label="Your name" required error={fieldErrors.submitter_name}>
             <input
               name="submitter_name"
@@ -272,7 +276,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
         </Section>
 
         {/* Section: Event details */}
-        <Section title="Event details">
+        <Section title={t("Event Details", "Event details")}>
           <Field label="Event title" required error={fieldErrors.title}>
             <input
               name="title"
@@ -283,7 +287,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             />
           </Field>
 
-          <Field label="Description" hint="You can paste HTML or plain text" error={fieldErrors.description}>
+          <Field label={t("Description (optional)", "Description")} hint="You can paste HTML or plain text" error={fieldErrors.description}>
             <textarea
               name="description"
               rows={5}
@@ -321,7 +325,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             </Field>
           </div>
 
-          <label className="flex items-center gap-2 text-sm">
+          <label className="submit-check flex items-center gap-2 text-sm">
             <input type="checkbox" name="all_day" value="on" />
             All-day event
           </label>
@@ -329,7 +333,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
 
         {/* Section: Where */}
         <Section title="Where">
-          <Field label="Location type" error={fieldErrors.location_type}>
+          <Field label={t("Location type (optional)", "Location type")} error={fieldErrors.location_type}>
             <select name="location_type" className="mip-input" defaultValue="">
               <option value="">Choose one…</option>
               <option value="in_person">In person</option>
@@ -338,7 +342,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             </select>
           </Field>
           <Field
-            label="Location or link"
+            label={t("Location or link (optional)", "Location or link")}
             hint="Physical address, meeting link, or both"
             error={fieldErrors.location_text}
           >
@@ -365,16 +369,16 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
         </Section>
 
         {/* Section: More info */}
-        <Section title="More info (optional)">
+        <Section title={t("More Info", "More info (optional)")}>
           <div className="grid md:grid-cols-2 gap-4">
-            <Field label="Host organization" error={fieldErrors.host_org}>
+            <Field label={t("Host organization (optional)", "Host organization")} error={fieldErrors.host_org}>
               <input name="host_org" maxLength={200} className="mip-input" />
             </Field>
-            <Field label="Cost" hint="e.g. Free, $10, sliding scale" error={fieldErrors.cost}>
+            <Field label={t("Cost (optional)", "Cost")} hint="e.g. Free, $10, sliding scale" error={fieldErrors.cost}>
               <input name="cost" maxLength={200} className="mip-input" />
             </Field>
           </div>
-          <Field label="RSVP or event link" error={fieldErrors.web_link}>
+          <Field label={t("RSVP or event link (optional)", "RSVP or event link")} error={fieldErrors.web_link}>
             <input
               type="url"
               name="web_link"
@@ -383,7 +387,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             />
           </Field>
           <Field
-            label="Event image"
+            label={t("Event image (optional)", "Event image")}
             hint="JPG, PNG, WebP, or GIF. Max 5 MB."
             error={fieldErrors.image_file}
           >
@@ -400,7 +404,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             )}
             {imagePreview && (
               <div className="mt-3">
-                <div className="text-xs uppercase tracking-wider mip-caption-text mb-2">
+                <div className="site-hint text-xs uppercase tracking-wider mip-caption-text mb-2">
                   Preview
                 </div>
                 <img
@@ -416,7 +420,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
                     setImagePreview(null);
                     setImageError(null);
                   }}
-                  className="mt-2 text-xs text-mip-purple hover:underline"
+                  className="site-hint mt-2 text-xs text-mip-purple hover:underline"
                 >
                   Remove
                 </button>
@@ -437,12 +441,14 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
           </Field>
 
           <fieldset>
-            <legend className="mip-input-label mb-2">Accessibility features</legend>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <legend className="mip-input-label mb-2">
+              {t("Accessibility features (optional)", "Accessibility features")}
+            </legend>
+            <div className={t("submit-checks grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4", "grid grid-cols-2 md:grid-cols-3 gap-2")}>
               {ACCESSIBILITY_KEYS.map((key) => (
                 <label
                   key={key}
-                  className="flex items-center gap-2 text-sm text-mip-gray-900"
+                  className="submit-check flex items-center gap-2 text-sm text-mip-gray-900"
                 >
                   <input type="checkbox" name="accessibility" value={key} />
                   {ACCESSIBILITY_LABELS[key]}
@@ -472,30 +478,37 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
         {turnstileSiteKey ? (
           <div ref={turnstileRef} />
         ) : (
-          <p className="text-xs text-mip-gray-500 italic">
+          <p className="site-hint text-xs text-mip-gray-500 italic">
             (Captcha not configured on this environment — submissions still work.)
           </p>
         )}
 
         <div className="pt-4 border-t border-mip-gray-200 flex items-center justify-between gap-4">
-          <p className="text-xs text-mip-gray-500 flex-1">
+          <p className="site-hint text-xs text-mip-gray-500 flex-1">
             By submitting, you agree that this event is a good faith
             contribution to the DC-area movement calendar.
           </p>
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex items-center gap-2 px-6 py-2.5 mip-button-text disabled:opacity-50"
-            style={{
-              backgroundColor: "var(--color-mip-purple)",
-              color: "var(--color-mip-white)",
-              borderRadius: "var(--radius-button)",
-            }}
+            className={t(
+              "site-btn shrink-0 disabled:opacity-50",
+              "inline-flex items-center gap-2 px-6 py-2.5 mip-button-text disabled:opacity-50"
+            )}
+            style={
+              NEW_SITE_ENABLED
+                ? undefined
+                : {
+                    backgroundColor: "var(--color-mip-purple)",
+                    color: "var(--color-mip-white)",
+                    borderRadius: "var(--radius-button)",
+                  }
+            }
           >
             {isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : null}
-            Submit event
+            {t("Submit Event", "Submit event")}
           </button>
         </div>
       </form>
@@ -543,7 +556,7 @@ function Field({
       <label className="block">
         <span className="mip-input-label block mb-1">
           {label}
-          {required && (
+          {required && !NEW_SITE_ENABLED && (
             <span className="text-red-600 ml-1" aria-hidden>
               *
             </span>
@@ -552,9 +565,9 @@ function Field({
         {children}
       </label>
       {hint && !error && (
-        <p className="mt-1 text-xs text-mip-gray-500">{hint}</p>
+        <p className="site-hint mt-1 text-xs text-mip-gray-500">{hint}</p>
       )}
-      {error && <p className="mt-1 text-xs text-red-700">{error}</p>}
+      {error && <p className="site-hint mt-1 text-xs text-red-700">{error}</p>}
     </div>
   );
 }

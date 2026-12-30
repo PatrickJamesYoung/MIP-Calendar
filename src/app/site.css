@@ -412,6 +412,79 @@ a:hover > .home-go .site-arrow {
   color: var(--mip-muted);
 }
 
+/* ---- callout box: Pale Tint with a full outline and a solid block underneath ---- */
+.site-callout {
+  padding: 1.25rem 1.5rem 1rem;
+  border: 2px solid var(--mip-royal-violet);
+  background: var(--mip-pale-tint);
+  box-shadow: 0 6px 0 var(--mip-royal-violet);
+  color: var(--mip-ink);
+}
+.site-callout h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--mip-royal-violet);
+}
+.site-callout ul {
+  margin-top: 0.75rem;
+  padding-left: 1.125rem;
+  list-style: disc;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.site-callout li + li {
+  margin-top: 0.5rem;
+}
+.site-callout li::marker {
+  color: var(--mip-royal-violet);
+}
+.site-callout .site-more {
+  margin-top: 0.5rem;
+}
+
+/* ---- Submit an Event: form beside a short version of the guidelines ---- */
+.submit-grid {
+  display: grid;
+  gap: 2rem;
+}
+.submit-intro,
+.submit-form {
+  max-width: 46rem;
+}
+@media (min-width: 1024px) {
+  .submit-grid {
+    grid-template-columns: minmax(0, 46rem) minmax(17rem, 22rem);
+    justify-content: start;
+    column-gap: 4rem;
+  }
+  .submit-intro,
+  .submit-form {
+    grid-column: 1;
+  }
+  .submit-aside {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+/* Help text under a field. */
+html.site-new .site-hint {
+  font-size: 0.875rem;
+}
+/* Checkbox rows: the whole row is a 44px tap target. */
+html.site-new .submit-check {
+  min-height: 44px;
+  font-size: 1rem;
+}
+html.site-new .submit-check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
 /* ---- hero ----
    A collage of album photos fills the hero, washed in chartreuse like the
    old homepage. All text sits on solid blocks, never on the photos. */
