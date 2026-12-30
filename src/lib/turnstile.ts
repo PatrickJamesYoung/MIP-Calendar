@@ -7,6 +7,9 @@
  * If TURNSTILE_SECRET_KEY is unset, verification always passes with a
  * warning log — same rationale as email: don't block the submission flow
  * in dev/preview environments that don't have Turnstile wired up.
+ *
+ * The `error` text is shown to visitors as written, so it stays plain. The
+ * codes Cloudflare returns go to the log.
  */
 
 const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
@@ -21,7 +24,10 @@ export async function verifyTurnstile(
     return { ok: true };
   }
   if (!token) {
-    return { ok: false, error: "Missing captcha token" };
+    return {
+      ok: false,
+      error: "The spam check did not finish. Wait for the check mark, then try again.",
+    };
   }
 
   const body = new URLSearchParams();
@@ -39,13 +45,18 @@ export async function verifyTurnstile(
       "error-codes"?: string[];
     };
     if (!data.success) {
-      return {
-        ok: false,
-        error: `Captcha failed: ${(data["error-codes"] ?? []).join(", ") || "unknown"}`,
-      };
+      console.warn(
+        "[turnstile] verification failed:",
+        (data["error-codes"] ?? []).join(", ") || "unknown"
+      );
+      return { ok: false, error: "The spam check did not pass. Try again." };
     }
     return { ok: true };
   } catch (e) {
-    return { ok: false, error: `Captcha verify error: ${(e as Error).message}` };
+    console.error("[turnstile] verify request failed:", (e as Error).message);
+    return {
+      ok: false,
+      error: "The spam check could not be reached. Try again in a moment.",
+    };
   }
 }

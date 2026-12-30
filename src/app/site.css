@@ -92,8 +92,16 @@ html.site-new main a {
 html.site-new .mip-input-file {
   max-width: 100%;
 }
+/* The same solid ring as the other forms, in place of a pale glow. */
 html.site-new .mip-input:focus {
-  box-shadow: 0 0 0 3px rgb(61 40 119 / 0.2);
+  box-shadow: none;
+}
+html.site-new .mip-input:focus-visible {
+  outline: 2px solid var(--color-mip-purple);
+  outline-offset: 2px;
+}
+html.site-new .mip-input[aria-invalid="true"] {
+  border-color: #b91c1c;
 }
 html.site-new .mip-input-label {
   font-size: 0.875rem;

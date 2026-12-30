@@ -1,6 +1,14 @@
 "use client";
 
-import { useState, useTransition, useEffect, useRef } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
@@ -8,6 +16,9 @@ import { ACCESSIBILITY_LABELS } from "@/lib/types";
 import type { AccessibilityFeature } from "@/lib/types";
 import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import { submitEventAction } from "./actions";
+import { checkEventDates, todayInDc, withHttps } from "./checks";
+
+const PROBLEMS_MESSAGE = "Some answers need another look. See the marked fields.";
 
 /** Wording for the new site, with the current wording kept when it is off. */
 const t = (next: string, current: string) => (NEW_SITE_ENABLED ? next : current);
@@ -91,6 +102,10 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
   const [turnstileToken, setTurnstileToken] = useState<string>("");
   const turnstileRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Earliest dates the pickers offer: today for the start, the start for the end.
+  const [minStart, setMinStart] = useState<string>("");
+  const [minEnd, setMinEnd] = useState<string>("");
 
   // Image upload state
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -101,9 +116,35 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
   const [startDefault, setStartDefault] = useState<string>("");
   const [endDefault, setEndDefault] = useState<string>("");
   useEffect(() => {
-    setStartDefault(nextHourNyDatetimeLocal(1));
+    const start = nextHourNyDatetimeLocal(1);
+    setStartDefault(start);
     setEndDefault(nextHourNyDatetimeLocal(2));
+    setMinStart(`${todayInDc()}T00:00`);
+    setMinEnd(start);
   }, []);
+
+  /**
+   * Show problems and put the keyboard on the first field that has one, so
+   * the message is where the visitor is looking rather than a screen away.
+   */
+  function showProblems(message: string, fields: Record<string, string> = {}) {
+    setError(message);
+    setFieldErrors(fields);
+    const form = formRef.current;
+    if (!form) return;
+    const first = Array.from(form.elements).find(
+      (el): el is HTMLInputElement =>
+        el instanceof HTMLElement && Boolean(fields[(el as HTMLInputElement).name])
+    );
+    // Wait for the messages to be on the page before moving there.
+    if (first) requestAnimationFrame(() => first.focus());
+  }
+
+  /** Add "https://" to a web address typed without it. */
+  function tidyLink(e: React.FocusEvent<HTMLInputElement>) {
+    const tidy = withHttps(e.target.value);
+    if (tidy !== e.target.value) e.target.value = tidy;
+  }
 
   const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
   const ALLOWED_IMAGE_TYPES = [
@@ -171,16 +212,37 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
     } else {
       formData.delete("image_file");
     }
+    for (const name of ["web_link", "image_url"]) {
+      formData.set(name, withHttps(String(formData.get(name) ?? "")));
+    }
     const eventTitle = (formData.get("title") as string) || "your event";
 
+    // Catch date mix-ups here rather than after a round trip to the server.
+    const dateProblem = checkEventDates(
+      String(formData.get("starts_at_local") ?? ""),
+      String(formData.get("ends_at_local") ?? ""),
+      formData.get("all_day") === "on"
+    );
+    if (dateProblem) {
+      showProblems(PROBLEMS_MESSAGE, { [dateProblem.field]: dateProblem.message });
+      return;
+    }
+
     startTransition(async () => {
-      const result = await submitEventAction(formData);
+      let result: Awaited<ReturnType<typeof submitEventAction>>;
+      try {
+        result = await submitEventAction(formData);
+      } catch {
+        // The request never got an answer (connection dropped, server
+        // error). Keep the form and everything typed into it.
+        showProblems("Your event could not be sent. Check your connection and try again.");
+        return;
+      }
       if (result.ok) {
         setSuccess({ eventTitle });
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        setError(result.error);
-        setFieldErrors(result.fields ?? {});
+        showProblems(result.error, result.fields ?? {});
         // Reset captcha so a new token is issued
         if (widgetIdRef.current && window.turnstile) {
           window.turnstile.reset(widgetIdRef.current);
@@ -210,7 +272,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
         </div>
         <div className="mt-6 flex gap-3">
           <Link
-            href="/"
+            href="/calendar"
             className="px-4 py-2 mip-button-text border border-mip-gray-300 hover:border-mip-purple transition-colors"
             style={{ borderRadius: "var(--radius-button)" }}
           >
@@ -241,16 +303,11 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
         />
       )}
 
-      <form onSubmit={handleSubmit} className={t("space-y-8", "mt-8 space-y-8")}>
-        {error && (
-          <div
-            className="flex items-start gap-2 p-3 text-sm bg-red-50 border border-red-200 text-red-800"
-            style={{ borderRadius: "var(--radius-button)" }}
-          >
-            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-            <div>{error}</div>
-          </div>
-        )}
+      <form
+        ref={formRef}
+        onSubmit={handleSubmit}
+        className={t("space-y-8", "mt-8 space-y-8")}
+      >
 
         {/* Section: About you */}
         <Section title={t("About You", "About you")}>
@@ -259,6 +316,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
               name="submitter_name"
               required
               maxLength={120}
+              autoComplete="name"
               className="mip-input"
             />
           </Field>
@@ -267,11 +325,12 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
               type="email"
               name="submitter_email"
               required
+              autoComplete="email"
               className="mip-input"
             />
           </Field>
           <Field label="Phone (optional)" error={fieldErrors.submitter_phone}>
-            <input type="tel" name="submitter_phone" className="mip-input" />
+            <input type="tel" name="submitter_phone" autoComplete="tel" className="mip-input" />
           </Field>
         </Section>
 
@@ -308,6 +367,8 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
                 name="starts_at_local"
                 required
                 step={300}
+                min={minStart || undefined}
+                onChange={(e) => setMinEnd(e.target.value)}
                 defaultValue={startDefault}
                 key={startDefault}
                 className="mip-input"
@@ -318,6 +379,7 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
                 type="datetime-local"
                 name="ends_at_local"
                 step={300}
+                min={minEnd || undefined}
                 defaultValue={endDefault}
                 key={endDefault}
                 className="mip-input"
@@ -379,10 +441,18 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             </Field>
           </div>
           <Field label={t("RSVP or event link (optional)", "RSVP or event link")} error={fieldErrors.web_link}>
+            {/* A plain text field: the browser's own web-address check turns
+                away "example.org/rsvp". We add the "https://" instead. */}
             <input
-              type="url"
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               name="web_link"
+              maxLength={500}
               placeholder="https://…"
+              onBlur={tidyLink}
               className="mip-input"
             />
           </Field>
@@ -433,9 +503,15 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             error={fieldErrors.image_url}
           >
             <input
-              type="url"
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               name="image_url"
+              maxLength={500}
               placeholder="https://…"
+              onBlur={tidyLink}
               className="mip-input"
             />
           </Field>
@@ -482,6 +558,20 @@ export function SubmitForm({ eventTypes, turnstileSiteKey }: Props) {
             (Captcha not configured on this environment — submissions still work.)
           </p>
         )}
+
+        {/* Problems are reported here, directly above the button that was
+            just pressed, and read out by screen readers. */}
+        <div role="alert">
+          {error && (
+            <div
+              className="flex items-start gap-2 p-3 text-sm bg-red-50 border border-red-200 text-red-800"
+              style={{ borderRadius: "var(--radius-button)" }}
+            >
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden />
+              <div>{error}</div>
+            </div>
+          )}
+        </div>
 
         <div className="pt-4 border-t border-mip-gray-200 flex items-center justify-between gap-4">
           <p className="site-hint text-xs text-mip-gray-500 flex-1">
@@ -549,6 +639,18 @@ function Field({
   error?: string;
   children: React.ReactNode;
 }) {
+  const id = useId();
+  const noteId = `${id}-note`;
+  const hasNote = Boolean(error || hint);
+  // Tie the hint or problem to the control itself, and mark the control when
+  // it has a problem, so a screen reader says both when the field is reached.
+  const control =
+    isValidElement<React.HTMLAttributes<HTMLElement>>(children) && hasNote
+      ? cloneElement(children, {
+          "aria-describedby": noteId,
+          "aria-invalid": error ? true : undefined,
+        })
+      : children;
   return (
     <div>
       {/* The label wraps its control so the two are tied together for
@@ -562,12 +664,18 @@ function Field({
             </span>
           )}
         </span>
-        {children}
+        {control}
       </label>
       {hint && !error && (
-        <p className="site-hint mt-1 text-xs text-mip-gray-500">{hint}</p>
+        <p id={noteId} className="site-hint mt-1 text-xs text-mip-gray-500">
+          {hint}
+        </p>
       )}
-      {error && <p className="site-hint mt-1 text-xs text-red-700">{error}</p>}
+      {error && (
+        <p id={noteId} className="site-hint mt-1 text-xs text-red-700">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
