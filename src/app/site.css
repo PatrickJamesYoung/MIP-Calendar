@@ -100,6 +100,67 @@ html.site-new .mip-input-label {
   letter-spacing: 0;
 }
 
+/* Tool pages (calendar, schedules, event, subscribe): no text smaller than
+   13px. `.site-tool` is on each of these pages' outer element. */
+html.site-new .site-tool :is(.text-\[10px\], .text-\[11px\], .text-xs) {
+  font-size: 0.8125rem;
+}
+/* "All / None" beside the calendar filter: big enough to tap. */
+html.site-new .site-tool .text-\[10px\] > button {
+  min-width: 24px;
+  min-height: 24px;
+}
+/* Calendar listings: no empty square when an event has no image, and room
+   for a third line of title beside a thumbnail. */
+html.site-new .cal-card-blank {
+  display: none;
+}
+html.site-new .cal-card-title {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+/* Event blocks in the 3-Day and Week views. */
+html.site-new .cal-block {
+  font-size: 0.8125rem !important;
+}
+/* Tables on phones: links break between words, not letters; the table
+   scrolls sideways inside its own box if it still does not fit. */
+html.site-new .site-tool td a {
+  overflow-wrap: break-word;
+}
+
+/* Event page: the title band's chartreuse, with the title in violet blocks
+   that follow each line, so a title of any length fits. Text on chartreuse
+   is Ink; the tags sit on white so they stay readable. */
+html.site-new .event-hero {
+  border-bottom: 0;
+  background-color: var(--mip-chartreuse) !important;
+}
+html.site-new .event-hero :is(nav, nav a, .text-mip-gray-500, .text-mip-gray-700, .text-mip-gray-900) {
+  color: var(--mip-ink);
+}
+html.site-new .event-hero svg {
+  color: var(--mip-ink) !important;
+}
+html.site-new .event-hero .event-chip {
+  background-color: var(--mip-white) !important;
+}
+html.site-new .event-title {
+  font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: clamp(1.625rem, 1.1rem + 2.4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+html.site-new .event-title span {
+  padding: 0.08em 0.24em 0.1em;
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Page title band: stacked headline on chartreuse, buttons to the right.
    Texture: a strip of the homepage photo collage, washed in chartreuse. It
    shows on the right and fades to solid chartreuse on the left, where the

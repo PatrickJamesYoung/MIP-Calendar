@@ -38,6 +38,8 @@ import { OVERLAY_LANDING_PAGES, SITE_NAME, jsonLdScript } from "@/lib/seo/site";
 import { TrackView } from "./track-view";
 import { SmartImg } from "@/components/ui/smart-img";
 import { chipTextColor } from "@/lib/color";
+import { wrapProps } from "@/components/site/page-shell";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -141,7 +143,7 @@ export default async function EventDetailPage({ params }: Props) {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="site-tool min-h-screen flex flex-col bg-white">
       {structuredData.map((data, i) => (
         <script
           key={i}
@@ -155,15 +157,12 @@ export default async function EventDetailPage({ params }: Props) {
       <main className="flex-1">
         {/* Hero */}
         <div
-          className="border-b border-mip-gray-200"
+          className="event-hero border-b border-mip-gray-200"
           style={{
             backgroundColor: "var(--color-mip-cream, #faf7f0)",
           }}
         >
-          <div
-            className="mx-auto w-full px-6 pt-6 pb-8"
-            style={{ maxWidth: "var(--max-width-content)" }}
-          >
+          <div {...wrapProps("var(--max-width-content)", "pt-6 pb-8")}>
             <nav
               aria-label="Breadcrumb"
               className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-mip-gray-500 mb-6"
@@ -189,7 +188,7 @@ export default async function EventDetailPage({ params }: Props) {
                 <div className="flex items-center gap-2 flex-wrap mb-4">
                   {resolved.is_featured && (
                     <span
-                      className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-bold px-2 py-1"
+                      className="event-chip inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-bold px-2 py-1"
                       style={{
                         backgroundColor: "var(--color-mip-yellow)",
                         color: "var(--color-mip-purple)",
@@ -202,7 +201,7 @@ export default async function EventDetailPage({ params }: Props) {
                   )}
                   {overlay && (
                     <span
-                      className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-bold px-2.5 py-1"
+                      className="event-chip inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-bold px-2.5 py-1"
                       style={{
                         color: chipTextColor(overlay.color),
                         backgroundColor: `${overlay.color}18`,
@@ -223,12 +222,19 @@ export default async function EventDetailPage({ params }: Props) {
                   )}
                 </div>
 
-                <h1
-                  className="mip-heading text-3xl md:text-4xl lg:text-5xl leading-tight mip-double-underline inline-block pb-1"
-                  style={{ color: "var(--color-mip-purple)" }}
-                >
-                  {resolved.title}
-                </h1>
+                {NEW_SITE_ENABLED ? (
+                  // The title band's violet blocks, drawn behind each line of a title of any length.
+                  <h1 className="event-title">
+                    <span>{resolved.title}</span>
+                  </h1>
+                ) : (
+                  <h1
+                    className="mip-heading text-3xl md:text-4xl lg:text-5xl leading-tight mip-double-underline inline-block pb-1"
+                    style={{ color: "var(--color-mip-purple)" }}
+                  >
+                    {resolved.title}
+                  </h1>
+                )}
 
                 {resolved.host_org && (
                   <p className="mt-5 text-base text-mip-gray-700">
@@ -287,10 +293,7 @@ export default async function EventDetailPage({ params }: Props) {
         </div>
 
         {/* Body */}
-        <div
-          className="mx-auto w-full px-6 py-10"
-          style={{ maxWidth: "var(--max-width-content)" }}
-        >
+        <div {...wrapProps("var(--max-width-content)", "py-10")}>
           <div className="grid md:grid-cols-[1fr_320px] gap-10">
             {/* Main column */}
             <article>

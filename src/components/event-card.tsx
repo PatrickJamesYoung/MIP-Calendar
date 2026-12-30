@@ -62,7 +62,7 @@ export function EventCard({ event, layout = "feed" }: EventCardProps) {
 
             {/* Title */}
             <h3
-              className="text-base md:text-lg font-bold leading-snug line-clamp-2 mb-1"
+              className="cal-card-title text-base md:text-lg font-bold leading-snug line-clamp-2 mb-1"
               style={{
                 color: "var(--color-mip-black)",
                 fontFamily: "var(--font-sans)",
@@ -145,7 +145,7 @@ export function EventCard({ event, layout = "feed" }: EventCardProps) {
           />
         ) : (
           <div
-            className="shrink-0 hidden md:flex items-center justify-center w-32 h-32"
+            className="cal-card-blank shrink-0 hidden md:flex items-center justify-center w-32 h-32"
             style={{
               backgroundColor: "var(--color-mip-gray-50)",
               borderRadius: "8px",
