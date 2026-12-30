@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { NEW_SITE_ENABLED, SPACE_HREF } from "@/lib/site-nav";
 import { SitePageHead, wrapProps } from "@/components/site/page-shell";
 import { ReserveSpacesForm } from "./reserve-form";
+import { AGREEMENTS_ID } from "../space-extras";
 
 interface Space {
   id: string;
@@ -177,23 +178,40 @@ export async function ReserveSpacePage({
             </Link>
           </div>
         ) : (
-          <ReserveSpacesForm
-            spaces={orderedSpaces.map((sp) => ({
-              slug: sp.slug,
-              name: sp.name,
-              category: sp.category,
-              capacity: sp.capacity,
-              ratePerHour: Number(sp.suggested_contribution_per_hour ?? 0),
-            }))}
-            donationMinHours={donationMinHours}
-            donationDisclaimer={donationDisclaimer}
-            tierLabels={tierLabels}
-            tierMultipliers={tierMultipliers}
-            initialTier={initialTier}
-            artProductionSlug={artProductionSlug}
-            artProductionEquipment={artProductionEquipment}
-            turnstileSiteKey={turnstileSiteKey}
-          />
+          <>
+            {NEW_SITE_ENABLED && (
+              <p className="mt-4 text-sm text-mip-gray-700">
+                A space request is not confirmed until a Movement
+                Infrastructure Project organizer has reviewed it and
+                you&rsquo;ve signed a Space Use Agreement.{" "}
+                <Link
+                  href={`${SPACE_HREF}#${AGREEMENTS_ID}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center font-semibold text-mip-purple underline underline-offset-4"
+                >
+                  Read the Space Use Agreements (opens in a new tab)
+                </Link>
+              </p>
+            )}
+            <ReserveSpacesForm
+              spaces={orderedSpaces.map((sp) => ({
+                slug: sp.slug,
+                name: sp.name,
+                category: sp.category,
+                capacity: sp.capacity,
+                ratePerHour: Number(sp.suggested_contribution_per_hour ?? 0),
+              }))}
+              donationMinHours={donationMinHours}
+              donationDisclaimer={donationDisclaimer}
+              tierLabels={tierLabels}
+              tierMultipliers={tierMultipliers}
+              initialTier={initialTier}
+              artProductionSlug={artProductionSlug}
+              artProductionEquipment={artProductionEquipment}
+              turnstileSiteKey={turnstileSiteKey}
+            />
+          </>
         )}
         </div>
       </main>

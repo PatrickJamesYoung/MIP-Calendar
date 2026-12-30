@@ -1,0 +1,214 @@
+/* Space page: photo row, quick links, floor plan and Space Use Agreements.
+   Only used on the new site (see space-page.tsx). */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- photo row ---- */
+.gallery {
+  margin-bottom: 1.25rem;
+}
+.galleryHead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.galleryTitle {
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--mip-royal-violet);
+}
+.galleryCount {
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--color-mip-gray-500);
+}
+@media (max-width: 479px) {
+  .galleryCount {
+    display: none;
+  }
+}
+@media (min-width: 700px) {
+  .galleryTitle {
+    font-size: 1.375rem;
+  }
+}
+.galleryNav {
+  display: flex;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.navBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mip-chartreuse);
+  color: var(--mip-royal-violet);
+  box-shadow:
+    inset 0 0 0 2px var(--mip-royal-violet),
+    0 3px 0 var(--mip-royal-violet);
+  cursor: pointer;
+}
+.navBtn:disabled {
+  background: var(--mip-white);
+  color: var(--mip-lavender);
+  box-shadow: inset 0 0 0 2px var(--mip-lavender);
+  cursor: default;
+}
+.navBtn:focus-visible,
+.row:focus-visible,
+.jump a:focus-visible,
+.planLink:focus-visible,
+.planCaption a:focus-visible {
+  outline: 3px solid var(--mip-royal-violet);
+  outline-offset: 3px;
+}
+.row {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0 0.75rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mip-lavender) transparent;
+  border-radius: 6px;
+}
+.item {
+  flex: none;
+  scroll-snap-align: start;
+}
+.photo {
+  display: block;
+  height: 200px;
+  width: auto;
+  border-radius: 6px;
+  background: var(--mip-pale-tint);
+}
+@media (min-width: 700px) {
+  .photo {
+    height: 280px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---- quick links ---- */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mip-royal-violet);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+/* ---- floor plan and agreements ---- */
+.section {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--color-mip-gray-200);
+  scroll-margin-top: 1rem;
+}
+.sectionTitle {
+  margin-bottom: 1rem;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--mip-royal-violet);
+}
+.plan {
+  display: grid;
+  gap: 1.5rem;
+}
+@media (min-width: 900px) {
+  .plan {
+    grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.planFigure {
+  margin: 0;
+}
+.planLink {
+  display: block;
+  border: 1px solid var(--color-mip-gray-200);
+  border-radius: 6px;
+  background: var(--mip-white);
+}
+.planImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.planCaption {
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+.planCaption a,
+.prose a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mip-royal-violet);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.planText,
+.prose {
+  max-width: 46rem;
+  color: var(--color-mip-gray-700);
+  line-height: 1.6;
+}
+.planText > * + *,
+.prose > * + * {
+  margin-top: 0.75rem;
+}
+.planText h3,
+.prose h3 {
+  margin-top: 1.5rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--mip-ink);
+}
+.planText ul,
+.list {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.planText li + li,
+.list li + li {
+  margin-top: 0.5rem;
+}
+.list li::marker {
+  color: var(--mip-royal-violet);
+}
