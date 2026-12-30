@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarListEvent } from "@/lib/calendar-list";
 import { EventCard } from "./event-card";
 import {
   addDaysYmd,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/calendar-utils";
 
 interface Props {
-  events: CalendarEvent[];
+  events: CalendarListEvent[];
   anchorYmd: string;
   onAnchorChange: (ymd: string) => void;
 }

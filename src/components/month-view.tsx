@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarListEvent } from "@/lib/calendar-list";
 import {
   addMonthsYmd,
   groupEventsByDay,
@@ -13,9 +13,10 @@ import {
   timeLabel, // used by day popover
   todayYmd,
 } from "@/lib/calendar-utils";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 interface Props {
-  events: CalendarEvent[];
+  events: CalendarListEvent[];
   anchorYmd: string;
   onAnchorChange: (ymd: string) => void;
 }
@@ -117,7 +118,7 @@ export function MonthView({ events, anchorYmd, onAnchorChange }: Props) {
               </div>
               <div className="mt-1 space-y-0.5">
                 {visible.map((ev) => (
-                  <EventPill key={ev.id} event={ev} />
+                  <EventPill key={ev.id} event={ev} dayLabel={shortDayLabel(cell.ymd)} />
                 ))}
                 {overflow > 0 && (
                   <div className="text-[10px] font-medium text-mip-gray-600 pl-1">
@@ -173,13 +174,17 @@ export function MonthView({ events, anchorYmd, onAnchorChange }: Props) {
   );
 }
 
-function EventPill({ event }: { event: CalendarEvent }) {
+function EventPill({ event, dayLabel }: { event: CalendarListEvent; dayLabel: string }) {
   const color = event.overlay_calendar?.color ?? "#39375b";
   return (
     <Link
       href={`/e/${event.slug}`}
       onClick={(e) => e.stopPropagation()}
-      className="block truncate px-1.5 py-0.5 text-[11px] leading-tight rounded hover:opacity-80 transition-opacity"
+      // New site, laptop widths: titles run to two lines so events that
+      // start with the same words can be told apart. Phones keep one line.
+      className={`cal-month-pill block px-1.5 py-0.5 text-[11px] leading-tight rounded hover:opacity-80 transition-opacity ${
+        NEW_SITE_ENABLED ? "truncate md:whitespace-normal md:line-clamp-2" : "truncate"
+      }`}
       style={{
         backgroundColor: `${color}1A`, // 10% alpha
         color: "var(--color-mip-gray-900)",
@@ -188,11 +193,15 @@ function EventPill({ event }: { event: CalendarEvent }) {
       title={`${timeLabel(event.starts_at)} — ${event.title}`}
     >
       {event.title}
+      {/* The day is only visible from the pill's place in the grid, so say it. */}
+      <span className="sr-only">
+        , {dayLabel}, {timeLabel(event.starts_at)}
+      </span>
     </Link>
   );
 }
 
-function DayEventRow({ event }: { event: CalendarEvent }) {
+function DayEventRow({ event }: { event: CalendarListEvent }) {
   const color = event.overlay_calendar?.color ?? "#39375b";
   return (
     <Link

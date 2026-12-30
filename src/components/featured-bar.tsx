@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarListEvent } from "@/lib/calendar-list";
 import { formatDateBadge, formatTimeRange } from "@/lib/utils";
 import { SmartImg } from "@/components/ui/smart-img";
 import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 interface FeaturedBarProps {
-  events: CalendarEvent[];
+  events: CalendarListEvent[];
   /**
    * Level of the "Upcoming Events" heading. The iframe embed has no other
    * heading, so it stays h1 there; pages with their own h1 pass 2.
@@ -86,7 +86,7 @@ function FeaturedCard({
   event,
   headingLevel,
 }: {
-  event: CalendarEvent;
+  event: CalendarListEvent;
   headingLevel: 2 | 3;
 }) {
   const CardHeading = headingLevel === 2 ? "h2" : "h3";

@@ -3,19 +3,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarListEvent } from "@/lib/calendar-list";
 import {
   addDaysYmd,
   groupEventsByDay,
   minutesOfDay,
   partsInTz,
+  shortDayLabel,
   timeLabel,
   todayYmd,
   ymdToDate,
 } from "@/lib/calendar-utils";
 
 interface Props {
-  events: CalendarEvent[];
+  events: CalendarListEvent[];
   anchorYmd: string;
   onAnchorChange: (ymd: string) => void;
 }
@@ -213,7 +214,7 @@ export function ThreeDayView({ events, anchorYmd, onAnchorChange }: Props) {
               ))}
               {/* Event blocks */}
               {layoutEvents(dayEvents).map((laid) => (
-                <EventBlock key={laid.event.id} laid={laid} />
+                <EventBlock key={laid.event.id} laid={laid} dayLabel={shortDayLabel(ymd)} />
               ))}
               {/* Now line */}
               {isToday && showNowLine && (
@@ -234,15 +235,15 @@ export function ThreeDayView({ events, anchorYmd, onAnchorChange }: Props) {
 }
 
 interface LaidEvent {
-  event: CalendarEvent;
+  event: CalendarListEvent;
   topPx: number;
   heightPx: number;
   leftPct: number;
   widthPct: number;
 }
 
-function layoutEvents(dayEvents: CalendarEvent[]): LaidEvent[] {
-  type Box = { event: CalendarEvent; startMin: number; endMin: number };
+function layoutEvents(dayEvents: CalendarListEvent[]): LaidEvent[] {
+  type Box = { event: CalendarListEvent; startMin: number; endMin: number };
   const boxes: Box[] = dayEvents.map((event) => {
     const startMin = minutesOfDay(event.starts_at);
     const rawEndMin = event.ends_at ? minutesOfDay(event.ends_at) : startMin + 60;
@@ -307,7 +308,7 @@ function layoutEvents(dayEvents: CalendarEvent[]): LaidEvent[] {
  * Solid overlay-color block. Uses WCAG-safe white-on-color for readability,
  * except for very light overlay palettes (fallback: dark text on tinted bg).
  */
-function EventBlock({ laid }: { laid: LaidEvent }) {
+function EventBlock({ laid, dayLabel }: { laid: LaidEvent; dayLabel: string }) {
   const color = laid.event.overlay_calendar?.color ?? "#39375b";
   const useWhiteText = isDark(color);
   const short = laid.heightPx < 48;
@@ -352,6 +353,12 @@ function EventBlock({ laid }: { laid: LaidEvent }) {
           {timeLabel(laid.event.starts_at)}
         </div>
       )}
+      {/* The day is only visible from the block's column, so say it. Short
+          blocks have no visible time either. */}
+      <span className="sr-only">
+        , {dayLabel}
+        {short ? `, ${timeLabel(laid.event.starts_at)}` : ""}
+      </span>
     </Link>
   );
 }

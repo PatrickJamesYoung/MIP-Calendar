@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { CalendarPlus, PenLine } from "lucide-react";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CalendarShell } from "@/components/calendar-shell";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+import { loadCalendarFirstScreen } from "@/lib/calendar-data";
+import { CalendarBodySkeleton } from "@/components/skeletons";
 import { siteJsonLd } from "@/lib/seo/event";
 import { SITE_NAME, jsonLdScript } from "@/lib/seo/site";
 import { NEW_SITE_ENABLED, SUBMISSION_GUIDELINES_HREF } from "@/lib/site-nav";
 import { SitePageHead, wrapProps } from "@/components/site/page-shell";
-import type { CalendarEvent, OverlayCalendar } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -40,41 +42,33 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function CalendarPage() {
-  const supabase = await createClient();
+/**
+ * The event list. It waits on the database, so it sits behind its own
+ * loading boundary: the header, title and introduction above it are sent
+ * straight away instead of waiting with it.
+ *
+ * Only the first screen of events travels with the page. CalendarShell
+ * fetches the rest once the page is up (see calendar-data.ts).
+ */
+async function CalendarBody() {
+  // Public data read without the visitor's cookies; row-level security
+  // limits it to published events.
+  const { rows, overlays, eventTypes } = await loadCalendarFirstScreen(
+    createPublicClient(),
+    "calendar"
+  );
+  return (
+    <CalendarShell
+      events={rows}
+      overlays={overlays}
+      eventTypes={eventTypes}
+      featuredHeadingLevel={2}
+      loadRest
+    />
+  );
+}
 
-  const startWindow = new Date();
-  startWindow.setDate(startWindow.getDate() - 60);
-  const endWindow = new Date();
-  endWindow.setFullYear(endWindow.getFullYear() + 1);
-
-  const [{ data: overlays, error: overlaysError }, { data: events, error: eventsError }] = await Promise.all([
-    supabase.from("overlay_calendars").select("*").order("sort_order"),
-    supabase
-      .from("events")
-      .select(
-        "*, overlay_calendar:overlay_calendars(*), event_type:event_types(*)"
-      )
-      .eq("status", "published")
-      .gte("starts_at", startWindow.toISOString())
-      .lte("starts_at", endWindow.toISOString())
-      .order("starts_at", { ascending: true })
-      .limit(2000),
-  ]);
-
-  // Fail loudly to the console on real errors so we can spot them in Vercel
-  // logs. Public users see the empty state below, not fake sample events.
-  if (overlaysError) console.error("[calendar] overlays fetch failed:", overlaysError);
-  if (eventsError) console.error("[calendar] events fetch failed:", eventsError);
-
-  // The calendar views never show descriptions, so leave them out of the data
-  // sent to the browser; they only add weight to an already large page.
-  const displayEvents = ((events ?? []) as CalendarEvent[]).map((e) => ({
-    ...e,
-    description: null,
-  }));
-  const displayOverlays = (overlays ?? []) as OverlayCalendar[];
-
+export default function CalendarPage() {
   return (
     <div className="site-tool min-h-screen flex flex-col">
       <script
@@ -236,11 +230,9 @@ export default async function CalendarPage() {
         </section>
       )}
 
-      <CalendarShell
-        events={displayEvents}
-        overlays={displayOverlays}
-        featuredHeadingLevel={2}
-      />
+      <Suspense fallback={<CalendarBodySkeleton />}>
+        <CalendarBody />
+      </Suspense>
       <SiteFooter />
     </div>
   );
