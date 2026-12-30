@@ -6,6 +6,8 @@
  * source of truth for what's in the admin nav.
  */
 
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+
 export interface NavLeaf {
   href: string;
   label: string;
@@ -37,6 +39,7 @@ export const NAV: NavEntry[] = [
     kind: "link",
     leaf: { href: "/admin/site", label: "Website" },
   },
+  ...(NEW_SITE_ENABLED ? [{ kind: "link" as const, leaf: { href: "/admin/contact", label: "Messages" } }] : []),
   {
     kind: "group",
     group: {

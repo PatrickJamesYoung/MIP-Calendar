@@ -1,0 +1,76 @@
+.layout {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+    gap: 4rem;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+}
+.field label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+}
+.field input,
+.field textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.625rem 0.875rem;
+  border: 2px solid var(--mip-muted);
+  border-radius: 8px;
+  background: var(--mip-white);
+  color: var(--mip-ink);
+  font: inherit;
+}
+.field textarea {
+  min-height: 11rem;
+  resize: vertical;
+}
+.field [aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.problem {
+  margin-top: 0.375rem;
+  color: #b3261e;
+  font-size: var(--site-text-sm);
+  font-weight: 600;
+}
+.alert {
+  padding: 1rem 1.25rem;
+  border-left: 6px solid #b3261e;
+  background: var(--mip-pale-tint);
+  overflow-wrap: anywhere;
+}
+.trap {
+  position: absolute;
+  left: -5000px;
+}
+.sent {
+  padding: 1.5rem;
+  border-left: 6px solid var(--mip-royal-violet);
+  background: var(--mip-pale-tint);
+}
+.sent > * + * {
+  margin-top: 0.75rem;
+}
+.aside > * + * {
+  margin-top: 1rem;
+}
+.aside li + li {
+  margin-top: 0.5rem;
+}
+.aside a,
+.alert a {
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
