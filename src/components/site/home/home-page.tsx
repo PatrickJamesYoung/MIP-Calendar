@@ -15,6 +15,7 @@ import {
 import { siteJsonLd } from "@/lib/seo/event";
 import { jsonLdScript } from "@/lib/seo/site";
 import { FeaturedEvents } from "./featured-events";
+import { HeroMotionToggle } from "./hero-motion-toggle";
 import { SignupBand } from "./signup-band";
 
 /**
@@ -115,6 +116,7 @@ export async function HomePage() {
               </a>
             </p>
           </div>
+          <HeroMotionToggle />
         </section>
 
         {/* Leaves itself out when nothing on the calendar is featured. */}

@@ -641,12 +641,17 @@ a:hover > .home-go .site-arrow {
   --block: var(--mip-royal-violet);
   margin: 0 var(--o) var(--o) 0;
 }
+/* The figure, not the photo, carries the block underneath, so the photo
+   can grow a little inside its frame on hover without covering the block. */
+.home-split figure {
+  overflow: clip;
+  box-shadow: var(--o) var(--o) 0 var(--block);
+}
 .home-split figure img {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  box-shadow: var(--o) var(--o) 0 var(--block);
 }
 /* Keeps the right-hand side of the photo when it is cropped square. */
 .home-split figure img.home-photo-right {
@@ -965,6 +970,147 @@ a:hover > .home-go .site-arrow {
   }
   .site-arrow {
     transition: none;
+  }
+}
+
+/* ---- motion ----
+   Four small touches, all of them off for visitors who have asked their
+   device to reduce motion, and none of them needed to read or use a page.
+
+   1. Headline blocks wipe open, one after another, when a page loads.
+   2. Homepage sections rise into place as they scroll into view.
+   3. Hover and tap touches on photos, rows and links.
+   4. The homepage collage drifts slowly, with a pause button. */
+
+/* The pause button is only shown where the collage can move. */
+.home-hero-pause {
+  display: none;
+}
+/* Tapping a "start here" row shows the same colors as pointing at it. */
+.home-tasks a:active {
+  background: var(--mip-chartreuse);
+  color: var(--mip-royal-violet);
+}
+.home-tasks a:active p {
+  color: var(--mip-ink);
+}
+
+@keyframes site-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes site-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  /* Fully readable well before it finishes moving. */
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes home-drift {
+  from {
+    transform: none;
+  }
+  to {
+    transform: scale(1.09) translate3d(-2.5%, 0, 0);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* 1. Headline blocks. */
+  .site-stack span {
+    animation: site-wipe 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .site-stack span:nth-child(2) {
+    animation-delay: 110ms;
+  }
+  .site-stack span:nth-child(3) {
+    animation-delay: 220ms;
+  }
+  .site-stack span:nth-child(n + 4) {
+    animation-delay: 330ms;
+  }
+
+  /* 2. Sections rise on scroll. Tied to the scroll position, so it needs no
+     script; browsers that cannot do this simply show the page still. Each
+     piece finishes within its first 200px on screen, and anything already
+     on screen when the page opens is shown in place. */
+  @supports (animation-timeline: view()) {
+    .home-tasks li,
+    .home-week .site-sec-head,
+    .home-day,
+    .home-add,
+    .home-split > *,
+    .home-res .site-hl,
+    .home-res-list li,
+    .home-about .site-wrap > *,
+    .home-news .site-sec-head,
+    .home-news li,
+    .home-signup-in {
+      animation: site-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 200px;
+    }
+  }
+
+  /* 3. Hover touches. */
+  .home-split figure img {
+    transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .home-split:hover figure img {
+    transform: scale(1.045);
+  }
+  .home-res-list a svg {
+    transition: transform 160ms ease;
+  }
+  .home-res-list a:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .updates-item-photo {
+    transition: transform 160ms ease;
+  }
+  .updates-item:hover .updates-item-photo {
+    transform: translateY(-3px);
+  }
+
+  /* 4. Collage drift. Starts from the still position once the pause button
+     is working, eases out and back over a minute, and freezes where it is
+     when paused. */
+  .home-hero-pause {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: var(--mip-ink);
+    color: var(--mip-white);
+    cursor: pointer;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .home-hero-pause:hover {
+    background: var(--mip-royal-violet);
+  }
+  .home-hero:has(.home-hero-pause[data-ready]) .home-hero-art {
+    animation: home-drift 30s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .home-hero:has(.home-hero-pause[data-paused]) .home-hero-art {
+    animation-play-state: paused;
   }
 }
 
