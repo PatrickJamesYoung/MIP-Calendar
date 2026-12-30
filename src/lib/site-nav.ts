@@ -172,8 +172,7 @@ export interface SocialLink {
 }
 
 /**
- * MIP's accounts on other sites, shown in the footer in this order. Each
- * address was checked against the live account before it was added; add a
+ * MIP's accounts on other sites, shown in the footer in this order. Add a
  * line here to show another one.
  */
 export const SOCIAL_LINKS: SocialLink[] = [
@@ -186,6 +185,11 @@ export const SOCIAL_LINKS: SocialLink[] = [
     network: "youtube",
     label: "YouTube",
     href: "https://www.youtube.com/@MovementInfrastructureProject",
+  },
+  {
+    network: "facebook",
+    label: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=61598063199635",
   },
 ];
 
