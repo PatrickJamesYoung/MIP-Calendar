@@ -5,8 +5,10 @@ import {
   CONTACT,
   FOOTER_DO_GROUP,
   RESOURCES_GROUP,
+  SOCIAL_LINKS,
   type NavGroup,
   type NavLink,
+  type SocialNetwork,
 } from "@/lib/site-nav";
 
 /**
@@ -36,6 +38,20 @@ export function NewSiteFooter() {
               </a>
             </div>
           </address>
+          {SOCIAL_LINKS.length > 0 && (
+            <ul aria-label="MIP on other sites" className="mt-4 flex flex-wrap gap-3">
+              {SOCIAL_LINKS.map((link) => (
+                <li key={link.network}>
+                  <a href={link.href} className="site-social" rel="me">
+                    <SocialIcon network={link.network} />
+                    <span className="sr-only">
+                      MIP on {link.label} (another website)
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <FooterColumn group={FOOTER_DO_GROUP} />
@@ -111,5 +127,46 @@ function FooterLink({ link }: { link: NavLink }) {
         </>
       )}
     </a>
+  );
+}
+
+/**
+ * Simple line drawings of each network's symbol, drawn here because the
+ * icon set this app uses no longer ships brand logos.
+ */
+function SocialIcon({ network }: { network: SocialNetwork }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    width: 22,
+    height: 22,
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+    focusable: false,
+  };
+  if (network === "instagram") {
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <path d="M17.5 6.5h.01" />
+      </svg>
+    );
+  }
+  if (network === "youtube") {
+    return (
+      <svg {...common}>
+        <rect x="2" y="5" width="20" height="14" rx="4" />
+        <path d="m10 9 5 3-5 3z" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...common}>
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
   );
 }

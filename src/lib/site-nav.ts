@@ -162,6 +162,37 @@ export const CONTACT = {
   city: "Washington, DC 20011",
 };
 
+export type SocialNetwork = "instagram" | "youtube" | "facebook";
+
+export interface SocialLink {
+  network: SocialNetwork;
+  /** The network's name, read out to screen readers. */
+  label: string;
+  href: string;
+}
+
+/**
+ * MIP's accounts on other sites, shown in the footer in this order. Add a
+ * line here to show another one.
+ */
+export const SOCIAL_LINKS: SocialLink[] = [
+  {
+    network: "instagram",
+    label: "Instagram",
+    href: "https://www.instagram.com/movementinfrastructureproject/",
+  },
+  {
+    network: "youtube",
+    label: "YouTube",
+    href: "https://www.youtube.com/@MovementInfrastructureProject",
+  },
+  {
+    network: "facebook",
+    label: "Facebook",
+    href: "https://www.facebook.com/profile.php?id=61598063199635",
+  },
+];
+
 /** True when `href` is the page at `pathname` or a page beneath it. */
 export function isCurrent(href: string, pathname: string): boolean {
   if (!href.startsWith("/")) return false;
