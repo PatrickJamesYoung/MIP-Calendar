@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import {
   DONATE_LINK,
   NAV_GROUPS,
@@ -14,20 +15,28 @@ import {
   type NavLink,
 } from "@/lib/site-nav";
 
+/** The menu button is shown below this width (Tailwind's `lg`). */
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
 /**
  * Header for the combined MIP website.
  *
  * A Royal Violet bar with the small MIP mark (Stacked design concept).
  * Desktop: the three main destinations are plain links; DC Resources and
- * About open on click (not hover) and close on Escape or a click elsewhere.
- * Phone: Calendar, Gear, Space, and Donate stay visible in a row under the
- * logo, and everything else sits behind a button labelled "Menu".
+ * About open a full-width panel on click (not hover) and close on Escape or
+ * a click elsewhere.
+ * Phone and tablet: Calendar, Gear, Space, and Donate stay visible in a row
+ * under the logo. "Menu" opens a full-screen list of every page, with Donate
+ * fixed at the bottom of the screen.
  */
 export function NewSiteHeader() {
   const pathname = usePathname() ?? "/";
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
 
   const closeAll = () => {
@@ -35,16 +44,16 @@ export function NewSiteHeader() {
     setMenuOpen(false);
   };
 
+  // Desktop panels: Escape closes and returns focus to the button that
+  // opened the panel; a click outside the header closes it.
   useEffect(() => {
-    if (!openGroup && !menuOpen) return;
+    if (!openGroup) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      // Return focus to whichever button opened the thing being closed.
       const opener = headerRef.current?.querySelector<HTMLElement>(
-        '[aria-expanded="true"]'
+        'button[aria-expanded="true"]'
       );
       setOpenGroup(null);
-      setMenuOpen(false);
       opener?.focus();
     };
     const onPointer = (e: PointerEvent) => {
@@ -56,33 +65,60 @@ export function NewSiteHeader() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
     };
-  }, [openGroup, menuOpen]);
+  }, [openGroup]);
+
+  // Full-screen menu: the page behind it does not scroll, focus starts on
+  // Close, and the menu shuts if the window is widened to the desktop layout.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const root = document.documentElement;
+    root.classList.add("site-menu-open");
+    closeButtonRef.current?.focus();
+    const wide = window.matchMedia(DESKTOP_QUERY);
+    const onWide = () => {
+      if (wide.matches) setMenuOpen(false);
+    };
+    wide.addEventListener("change", onWide);
+    return () => {
+      root.classList.remove("site-menu-open");
+      wide.removeEventListener("change", onWide);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
+
+  // Keep Tab inside the open menu, and let Escape close it.
+  const onOverlayKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeMenu();
+      return;
+    }
+    if (e.key !== "Tab") return;
+    const items = overlayRef.current?.querySelectorAll<HTMLElement>("a[href], button");
+    if (!items || items.length === 0) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   return (
-    <header
-      ref={headerRef}
-      className="site-header relative z-40 w-full"
-    >
+    <header ref={headerRef} className="site-header relative z-40 w-full">
       <a href="#content" className="site-skip-link">
         Skip to content
       </a>
 
       <div className="site-bar flex items-center gap-6 py-3">
-        <Link
-          href="/"
-          onClick={closeAll}
-          aria-label="Movement Infrastructure Project home"
-          className="shrink-0"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/mip-mark-chartreuse-violet.svg"
-            alt=""
-            width={98}
-            height={40}
-            className="block h-10 w-auto"
-          />
-        </Link>
+        <HomeLink onNavigate={closeAll} />
 
         {/* Desktop navigation */}
         <nav aria-label="Main" className="ml-auto hidden lg:block">
@@ -97,7 +133,7 @@ export function NewSiteHeader() {
               </li>
             ))}
             {NAV_GROUPS.map((group) => (
-              <li key={group.label} className="relative">
+              <li key={group.label}>
                 <DesktopGroup
                   group={group}
                   pathname={pathname}
@@ -124,28 +160,25 @@ export function NewSiteHeader() {
             {DONATE_LINK.label}
           </a>
           <button
+            ref={menuButtonRef}
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => {
+              setOpenGroup(null);
+              setMenuOpen(true);
+            }}
             aria-expanded={menuOpen}
             aria-controls={menuId}
             className="site-menu-button inline-flex lg:hidden"
           >
-            {menuOpen ? (
-              <X className="h-5 w-5" aria-hidden />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden />
-            )}
-            <span>{menuOpen ? "Close" : "Menu"}</span>
+            <Menu className="h-5 w-5" aria-hidden />
+            <span>Menu</span>
           </button>
         </div>
       </div>
 
       {/* Phone and tablet: the main destinations never hide behind the menu. */}
-      <nav
-        aria-label="Quick links"
-        className="border-t border-white/25 lg:hidden"
-      >
-        <ul className="mx-auto flex max-w-[1200px] items-stretch px-2 sm:px-4">
+      <nav aria-label="Quick links" className="site-quick lg:hidden">
+        <ul className="site-bar flex items-stretch">
           {PRIMARY_LINKS.map((link) => {
             const current = isCurrent(link.href, pathname);
             return (
@@ -170,48 +203,81 @@ export function NewSiteHeader() {
         </ul>
       </nav>
 
-      {/* Phone and tablet menu */}
+      {/* Phone and tablet: the full-screen menu */}
       <div
         id={menuId}
+        ref={overlayRef}
         hidden={!menuOpen}
-        className="site-menu border-t border-white/25 lg:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu"
+        onKeyDown={onOverlayKey}
+        className="site-overlay"
       >
-        <nav
-          aria-label="More pages"
-          className="site-bar grid gap-x-8 gap-y-6 py-6 sm:grid-cols-2"
-        >
-          {NAV_GROUPS.map((group) => (
-            <section key={group.label} aria-labelledby={`${menuId}-${group.label}`}>
-              <h2 id={`${menuId}-${group.label}`} className="site-menu-heading">
-                {group.label}
-              </h2>
-              <ul>
-                {group.links.map((link) => (
-                  <li key={link.href}>
-                    <MenuLink
-                      link={link}
-                      current={isCurrent(link.href, pathname)}
-                      onNavigate={closeAll}
-                      className="site-menu-link"
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-          <div className="flex flex-wrap gap-3 sm:col-span-2">
-            <Link
-              href={SUBSCRIBE_LINK.href}
-              onClick={closeAll}
-              className="site-outline-button"
-            >
-              Subscribe to the calendar
-            </Link>
-            <a href={DONATE_LINK.href} className="site-donate inline-flex">
-              {DONATE_LINK.label}
-            </a>
+        <div className="site-bar site-overlay-top">
+          <HomeLink onNavigate={closeAll} />
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={closeMenu}
+            className="site-menu-button inline-flex"
+          >
+            <X className="h-5 w-5" aria-hidden />
+            <span>Close</span>
+          </button>
+        </div>
+        <nav aria-label="All pages" className="site-bar site-overlay-body">
+          <ul className="site-overlay-big">
+            {PRIMARY_LINKS.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  onClick={closeAll}
+                  aria-current={isCurrent(link.href, pathname) ? "page" : undefined}
+                >
+                  {link.label}
+                  <ArrowRight className="h-5 w-5 shrink-0" strokeWidth={2.4} aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <div className="site-overlay-groups">
+            {NAV_GROUPS.map((group) => (
+              <section key={group.label} aria-labelledby={`${menuId}-${group.label}`}>
+                <h2 id={`${menuId}-${group.label}`} className="site-menu-heading">
+                  {group.label}
+                </h2>
+                <ul>
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <MenuLink
+                        link={link}
+                        current={isCurrent(link.href, pathname)}
+                        onNavigate={closeAll}
+                        className="site-menu-link"
+                      />
+                    </li>
+                  ))}
+                  {group === NAV_GROUPS[NAV_GROUPS.length - 1] && (
+                    <li>
+                      <MenuLink
+                        link={{ label: "Subscribe to the Calendar", href: SUBSCRIBE_LINK.href }}
+                        current={isCurrent(SUBSCRIBE_LINK.href, pathname)}
+                        onNavigate={closeAll}
+                        className="site-menu-link"
+                      />
+                    </li>
+                  )}
+                </ul>
+              </section>
+            ))}
           </div>
         </nav>
+        <div className="site-bar site-overlay-foot">
+          <a href={DONATE_LINK.href} className="site-donate inline-flex">
+            {DONATE_LINK.label}
+          </a>
+        </div>
       </div>
 
       {/* Skip-link target. Focus lands here, just above the page content. */}
@@ -219,6 +285,26 @@ export function NewSiteHeader() {
         Start of page content
       </div>
     </header>
+  );
+}
+
+function HomeLink({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <Link
+      href="/"
+      onClick={onNavigate}
+      aria-label="Movement Infrastructure Project home"
+      className="shrink-0"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/mip-mark-chartreuse-violet.svg"
+        alt=""
+        width={98}
+        height={40}
+        className="block h-10 w-auto"
+      />
+    </Link>
   );
 }
 
@@ -274,18 +360,28 @@ function DesktopGroup({
           aria-hidden
         />
       </button>
-      <ul id={panelId} hidden={!open} className="site-nav-panel">
-        {group.links.map((link) => (
-          <li key={link.href}>
-            <MenuLink
-              link={link}
-              current={isCurrent(link.href, pathname)}
-              onNavigate={onNavigate}
-              className="site-panel-link"
-            />
-          </li>
-        ))}
-      </ul>
+      {/* Spans the full width of the header, under the bar. */}
+      <div id={panelId} hidden={!open} className="site-mega">
+        <div className="site-bar site-mega-in">
+          <div className="site-mega-head">
+            <p className="site-mega-title">{group.label}</p>
+            {group.blurb && <p>{group.blurb}</p>}
+          </div>
+          <ul className="site-mega-list">
+            {group.links.map((link) => (
+              <li key={link.href}>
+                <MenuLink
+                  link={link}
+                  current={isCurrent(link.href, pathname)}
+                  onNavigate={onNavigate}
+                  className="site-mega-link"
+                  showNote
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </>
   );
 }
@@ -296,12 +392,28 @@ function MenuLink({
   current,
   onNavigate,
   className,
+  showNote = false,
 }: {
   link: NavLink;
   current: boolean;
   onNavigate: () => void;
   className: string;
+  showNote?: boolean;
 }) {
+  const body = (
+    <>
+      <span className="site-link-label">
+        {link.label}
+        {link.offsite && (
+          <>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span className="sr-only"> (another website)</span>
+          </>
+        )}
+      </span>
+      {showNote && link.note && <span className="site-link-note">{link.note}</span>}
+    </>
+  );
   if (link.href.startsWith("/")) {
     return (
       <Link
@@ -310,19 +422,13 @@ function MenuLink({
         aria-current={current ? "page" : undefined}
         className={className}
       >
-        {link.label}
+        {body}
       </Link>
     );
   }
   return (
     <a href={link.href} onClick={onNavigate} className={className}>
-      {link.label}
-      {link.offsite && (
-        <>
-          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
-          <span className="sr-only"> (another website)</span>
-        </>
-      )}
+      {body}
     </a>
   );
 }

@@ -48,6 +48,8 @@ export interface NavLink {
 
 export interface NavGroup {
   label: string;
+  /** One line under the heading in the wide menu. */
+  blurb?: string;
   links: NavLink[];
 }
 
@@ -60,6 +62,7 @@ export const PRIMARY_LINKS: NavLink[] = [
 
 export const RESOURCES_GROUP: NavGroup = {
   label: "DC Resources",
+  blurb: "Guides, schedules and maps for organizing in DC.",
   links: [
     {
       label: "Guide to Permitting Actions in DC",
@@ -108,6 +111,7 @@ export const RESOURCES_GROUP: NavGroup = {
 
 export const ABOUT_GROUP: NavGroup = {
   label: "About",
+  blurb: "Who we are and how to reach us.",
   links: [
     { label: "About MIP", href: content("/about") },
     { label: "Updates", href: content("/updates") },

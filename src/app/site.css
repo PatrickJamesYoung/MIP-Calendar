@@ -23,6 +23,8 @@
   --mip-pink: #e60086;
   /* Ink at reduced strength for secondary text: 7:1 on white. */
   --mip-muted: #5b546e;
+  /* Secondary text on Ink or Royal Violet: 11:1 on Ink, 8:1 on violet. */
+  --mip-on-dark: #d9d3ea;
 }
 
 .site-page {
@@ -790,3 +792,357 @@ a:hover > .home-go .site-arrow {
 .home-news li a {
   padding-block: 0.5rem;
 }
+
+/* ============================================
+   Combined-site header and footer
+   (src/components/site). Shown only when the new-site switch is on.
+   Colors follow the MIP style guide of December 2026: a Royal Violet bar,
+   an Ink footer, and chartreuse for Donate.
+   ============================================ */
+.site-header {
+  background: var(--mip-royal-violet);
+  color: var(--mip-white);
+  font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+.site-header *:focus-visible {
+  outline: 3px solid var(--mip-chartreuse);
+  outline-offset: 2px;
+}
+/* Hidden by clipping, not by moving it off the top, so it stays hidden when
+   something (such as the preview banner) sits above the header. */
+.site-skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.5rem;
+  z-index: 60;
+  padding: 0.6rem 1rem;
+  background: var(--mip-chartreuse);
+  color: var(--mip-royal-violet);
+  font-weight: 600;
+  border-radius: 999px;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+.site-skip-link:focus {
+  clip-path: none;
+  pointer-events: auto;
+  outline: 3px solid var(--mip-white);
+  outline-offset: 2px;
+}
+
+/* Text links and menu buttons in the desktop bar. 44px tall so they are
+   easy to hit; the chartreuse underline marks the page you are on. These
+   classes set no `display`, so the show/hide utilities on each element
+   decide that. */
+.site-nav-link {
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--mip-white);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+/* Narrow laptops: tighten the bar so every label stays on one line. */
+@media (min-width: 1024px) and (max-width: 1179px) {
+  .site-nav-link {
+    padding: 0 0.5rem;
+    font-size: 0.9rem;
+  }
+  .site-mega-in {
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+.site-nav-link:hover,
+.site-nav-link[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.16);
+}
+.site-nav-link[aria-current="page"],
+.site-nav-link[data-current="true"] {
+  border-radius: 0;
+  box-shadow: inset 0 -3px 0 var(--mip-chartreuse);
+}
+
+/* ---- wide menu: a full-width panel under the bar ---- */
+.site-mega {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 50;
+  background: var(--mip-ink);
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: 0 12px 0 rgb(27 18 54 / 0.18);
+}
+.site-mega-in {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2.5rem;
+  padding-block: 2rem 2.5rem;
+}
+.site-mega-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.site-mega-head p + p {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--mip-on-dark);
+}
+.site-mega-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem 1.5rem;
+  align-content: start;
+}
+.site-mega-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mip-white);
+}
+.site-link-label svg {
+  display: inline-block;
+  margin-left: 0.35rem;
+  vertical-align: -1px;
+}
+.site-link-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--mip-on-dark);
+}
+.site-mega-link:hover {
+  background: var(--mip-chartreuse);
+  color: var(--mip-ink);
+}
+.site-mega-link:hover .site-link-note {
+  color: var(--mip-ink);
+}
+.site-mega-link[aria-current="page"] {
+  box-shadow: inset 3px 0 0 var(--mip-chartreuse);
+}
+
+/* ---- phone and tablet: the full-screen menu ---- */
+html.site-menu-open {
+  overflow: hidden;
+}
+.site-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: var(--mip-ink);
+  color: var(--mip-white);
+}
+.site-overlay[hidden] {
+  display: none;
+}
+.site-overlay-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+.site-overlay-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 1.5rem;
+}
+.site-overlay-big a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 60px;
+  font-size: 1.625rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  border-bottom: 1px solid rgb(255 255 255 / 0.3);
+}
+.site-overlay-big a:hover,
+.site-overlay-big a[aria-current="page"] {
+  color: var(--mip-chartreuse);
+}
+.site-overlay-groups {
+  display: grid;
+  gap: 0 2rem;
+}
+.site-overlay-groups section {
+  margin-top: 1.5rem;
+}
+.site-menu-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--mip-white);
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+}
+.site-menu-link:hover {
+  color: var(--mip-chartreuse);
+}
+.site-menu-link[aria-current="page"] {
+  padding-left: 0.75rem;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--mip-chartreuse);
+}
+.site-overlay-foot {
+  flex: none;
+  padding-block: 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgb(255 255 255 / 0.22);
+}
+.site-overlay-foot .site-donate {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1.0625rem;
+  box-shadow: 0 var(--d) 0 var(--mip-royal-violet);
+}
+@media (min-width: 640px) {
+  .site-overlay-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .site-overlay {
+    display: none;
+  }
+  html.site-menu-open {
+    overflow: visible;
+  }
+}
+.site-menu-heading {
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--mip-lavender);
+}
+
+/* Donate: the one filled, coloured control in the header. Chartreuse is
+   only ever used behind violet text (8.4:1). It sits on a solid Ink block,
+   like the stacked blocks in the logo; it lifts on hover and sinks when
+   pressed. */
+.site-donate {
+  --d: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.5rem;
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--mip-royal-violet);
+  background: var(--mip-chartreuse);
+  border-radius: 999px;
+  box-shadow: 0 var(--d) 0 var(--mip-ink);
+  transition:
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-donate:hover {
+  --d: 6px;
+  transform: translateY(-2px);
+}
+.site-donate:active {
+  --d: 0px;
+  transform: translateY(4px);
+}
+.site-menu-button {
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--mip-white);
+  border: 2px solid var(--mip-white);
+  border-radius: 999px;
+}
+.site-menu-button:hover {
+  background: var(--mip-white);
+  color: var(--mip-royal-violet);
+}
+
+/* Phone quick-link row */
+.site-quick {
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+}
+.site-quick-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 0.25rem;
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--mip-white);
+  box-shadow: inset 0 -3px 0 transparent;
+}
+.site-quick-link[aria-current="page"] {
+  box-shadow: inset 0 -3px 0 var(--mip-chartreuse);
+}
+.site-quick-donate {
+  color: var(--mip-chartreuse);
+}
+
+/* Footer */
+.site-footer {
+  background: var(--mip-ink);
+  font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
+}
+/* New pages end on a full-width band, so the footer sits flush against it. */
+.site-page .site-footer {
+  margin-top: 0;
+}
+.site-footer-heading {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--mip-lavender);
+}
+.site-footer-link {
+  color: var(--mip-white);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 3px;
+}
+.site-footer-link:hover {
+  color: var(--mip-chartreuse);
+  text-decoration-color: var(--mip-chartreuse);
+}
+.site-footer *:focus-visible {
+  outline: 3px solid var(--mip-chartreuse);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-donate,
+  .site-donate:hover,
+  .site-donate:active {
+    --d: 4px;
+    transform: none;
+    transition: none;
+  }
+}
+
