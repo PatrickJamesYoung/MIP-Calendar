@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, X, Users } from "lucide-react";
 import { SmartImg } from "@/components/ui/smart-img";
+import { useModalFocus } from "@/components/ui/use-modal-focus";
 import { SPACE_RESERVE_HREF } from "@/lib/site-nav";
 
 interface Space {
@@ -74,6 +75,10 @@ export function SpacesBrowser({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>(ALL_CATEGORIES);
   const [openSpace, setOpenSpace] = useState<Space | null>(null);
+  const detailTitleId = useId();
+  const detailRef = useModalFocus<HTMLDivElement>(openSpace !== null, () =>
+    setOpenSpace(null),
+  );
   const [tier, setTier] = useState<Tier>(() => {
     const t = searchParams?.get("tier");
     return t === "full" || t === "mid" || t === "low" ? t : "full";
@@ -340,12 +345,20 @@ export function SpacesBrowser({
           onClick={() => setOpenSpace(null)}
         >
           <div
+            ref={detailRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={detailTitleId}
+            tabIndex={-1}
             className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-6">
               <div className="flex items-start justify-between gap-4">
-                <h2 className="text-xl font-medium text-mip-gray-900">
+                <h2
+                  id={detailTitleId}
+                  className="text-xl font-medium text-mip-gray-900"
+                >
                   {openSpace.name}
                 </h2>
                 <button
