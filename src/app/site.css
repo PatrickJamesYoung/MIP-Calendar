@@ -56,8 +56,9 @@ html.site-new {
   --color-mip-gray-300: #cbc4e0;
   /* Checkboxes and radio buttons. */
   accent-color: var(--mip-royal-violet);
-  /* Work Sans is the body face too. */
+  /* Work Sans is the body face too, and one file serves headings and text. */
   --font-montserrat: var(--font-work-sans-text), "Work Sans";
+  --font-work-sans: var(--font-work-sans-text);
 }
 html.site-new body {
   font-weight: 400;
