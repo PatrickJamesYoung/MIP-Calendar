@@ -24,6 +24,7 @@ export const NEW_SITE_ENABLED =
 /** Content pages that now live in this app rather than on Squarespace. */
 const MIGRATED_PATHS = new Set<string>([
   "/about",
+  "/contact",
   "/dc-organizing-principles",
   "/donate",
   "/guide-to-permitting-actions-in-dc",
