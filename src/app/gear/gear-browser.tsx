@@ -182,6 +182,7 @@ export function GearBrowser({ items, tierLabels, tierMultipliers }: Props) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search items…"
+              aria-label="Search gear"
               className="w-full rounded-md border border-mip-gray-300 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-mip-purple/40"
             />
           </div>
@@ -536,6 +537,7 @@ function ItemModal({
                 </button>
                 <input
                   type="number"
+                  aria-label="Quantity"
                   min={1}
                   max={max}
                   value={qty}
