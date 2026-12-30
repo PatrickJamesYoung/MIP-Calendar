@@ -314,7 +314,7 @@ function EventBlock({ laid }: { laid: LaidEvent }) {
   return (
     <Link
       href={`/e/${laid.event.slug}`}
-      className="absolute overflow-hidden transition-all hover:brightness-110"
+      className="cal-block absolute overflow-hidden transition-all hover:brightness-110"
       style={{
         top: laid.topPx + 1,
         height: laid.heightPx - 2,

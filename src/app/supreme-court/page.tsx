@@ -3,6 +3,8 @@ import Link from "next/link";
 import { CalendarPlus } from "lucide-react";
 import { MipSiteHeader } from "@/components/mip-site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SitePageHead } from "@/components/site/page-shell";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import { createPublicClient } from "@/lib/supabase/public";
 import { dayKeyInTz, formatTimeRange } from "@/lib/utils";
 import { breadcrumbJsonLd } from "@/lib/seo/event";
@@ -159,7 +161,7 @@ export default async function SupremeCourtPage() {
   const hasUnassigned = upcomingArguments.some((d) => !caseName(d.title));
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-tool min-h-screen flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -173,17 +175,26 @@ export default async function SupremeCourtPage() {
       />
       <MipSiteHeader />
 
-      <main className="flex-1 mx-auto w-full px-6 pt-10 pb-6" style={{ maxWidth: "1000px" }}>
-        <nav aria-label="Breadcrumb" className="text-xs text-mip-gray-500 mb-4">
-          <Link href="/calendar" className="underline hover:text-mip-purple">
-            Movement Calendar
-          </Link>{" "}
-          / Supreme Court
-        </nav>
+      <main className="flex-1">
+        {NEW_SITE_ENABLED && <SitePageHead lines={["Supreme Court", "Argument Calendar"]} long />}
+        <div
+          className={NEW_SITE_ENABLED ? "site-bar pt-8 pb-6" : "mx-auto w-full px-6 pt-10 pb-6"}
+          style={NEW_SITE_ENABLED ? undefined : { maxWidth: "1000px" }}
+        >
+        {!NEW_SITE_ENABLED && (
+          <>
+            <nav aria-label="Breadcrumb" className="text-xs text-mip-gray-500 mb-4">
+              <Link href="/calendar" className="underline hover:text-mip-purple">
+                Movement Calendar
+              </Link>{" "}
+              / Supreme Court
+            </nav>
 
-        <h1 className="mip-heading text-3xl md:text-4xl mb-4" style={linkStyle}>
-          Supreme Court Argument Calendar
-        </h1>
+            <h1 className="mip-heading text-3xl md:text-4xl mb-4" style={linkStyle}>
+              Supreme Court Argument Calendar
+            </h1>
+          </>
+        )}
 
         <div className="space-y-4 max-w-3xl text-[16px] leading-relaxed text-mip-gray-900">
           <p>
@@ -206,18 +217,26 @@ export default async function SupremeCourtPage() {
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a
             href={FEED}
-            className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium text-white hover:opacity-90 transition-opacity"
-            style={{ backgroundColor: "var(--color-mip-purple)" }}
+            className={
+              NEW_SITE_ENABLED
+                ? "site-btn site-btn-solid"
+                : "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-medium text-white hover:opacity-90 transition-opacity"
+            }
+            style={NEW_SITE_ENABLED ? undefined : { backgroundColor: "var(--color-mip-purple)" }}
           >
             <CalendarPlus className="h-4 w-4" aria-hidden />
-            Download the calendar (.ics)
+            {NEW_SITE_ENABLED ? "Download the Calendar (.ics)" : "Download the calendar (.ics)"}
           </a>
           <Link
             href="/subscribe"
-            className="inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-[15px] font-medium hover:bg-mip-purple hover:text-white transition-colors"
-            style={{ borderColor: "var(--color-mip-purple)", color: "var(--color-mip-purple)" }}
+            className={
+              NEW_SITE_ENABLED
+                ? "site-btn"
+                : "inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-3 text-[15px] font-medium hover:bg-mip-purple hover:text-white transition-colors"
+            }
+            style={NEW_SITE_ENABLED ? undefined : { borderColor: "var(--color-mip-purple)", color: "var(--color-mip-purple)" }}
           >
-            Subscribe in your calendar app
+            {NEW_SITE_ENABLED ? "Subscribe in Your Calendar App" : "Subscribe in your calendar app"}
           </Link>
         </div>
 
@@ -284,6 +303,7 @@ export default async function SupremeCourtPage() {
           </Link>
           .
         </p>
+        </div>
       </main>
 
       <SiteFooter />

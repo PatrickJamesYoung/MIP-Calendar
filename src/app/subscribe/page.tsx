@@ -27,7 +27,7 @@ export default async function SubscribePage() {
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.movementinfrastructureproject.org";
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-tool min-h-screen flex flex-col">
       <SiteHeader />
 
       {NEW_SITE_ENABLED && <SitePageHead lines={["Subscribe to", "the Calendar"]} />}

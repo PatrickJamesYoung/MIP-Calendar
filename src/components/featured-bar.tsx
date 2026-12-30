@@ -29,7 +29,7 @@ export function FeaturedBar({ events, headingLevel = 1 }: FeaturedBarProps) {
 
   return (
     <section
-      aria-label="Featured actions"
+      aria-label={NEW_SITE_ENABLED ? "Featured events" : "Featured actions"}
       className="w-full"
       style={{ backgroundColor: "var(--color-mip-white)" }}
     >
@@ -38,7 +38,7 @@ export function FeaturedBar({ events, headingLevel = 1 }: FeaturedBarProps) {
         style={NEW_SITE_ENABLED ? undefined : { maxWidth: "var(--max-width-content)" }}
       >
         {NEW_SITE_ENABLED ? (
-          <Heading className="site-hl mb-6">Featured Actions</Heading>
+          <Heading className="site-hl mb-6">Featured Events</Heading>
         ) : (
         <div className="text-center mb-8 md:mb-10">
           <div className="mip-eyebrow mb-3">Movement Infrastructure Project</div>

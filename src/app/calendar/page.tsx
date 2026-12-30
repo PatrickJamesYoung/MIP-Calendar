@@ -76,7 +76,7 @@ export default async function CalendarPage() {
   const displayOverlays = (overlays ?? []) as OverlayCalendar[];
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-tool min-h-screen flex flex-col">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd()) }}
@@ -106,42 +106,82 @@ export default async function CalendarPage() {
           </h1>
         )}
         <div className="space-y-4 max-w-3xl text-[16px] leading-relaxed text-mip-gray-900">
-          <p>
-            This movement calendar is a resources for our community, to help
-            people find ways to plug into actions and events, support
-            organizers in getting the word out about their actions and compile
-            important dates in our political and economic landscape to help
-            with planning and strategy development. Events on the calendar
-            were compiled from social media, email blasts and community
-            submissions.{" "}
-            <strong>
-              Unless it&apos;s otherwise stated, the Movement Infrastructure
-              Project did not organize these actions or events and including
-              them here is not an endorsement of these events.
-            </strong>
-          </p>
-          <p>
-            Know about an action or event that should be included in the
-            calendar? Click here to read the{" "}
-            <a
-              href={SUBMISSION_GUIDELINES_HREF}
-              // Another site until the new site is on, so it opens in a new tab.
-              {...(NEW_SITE_ENABLED ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-              className="underline hover:text-mip-purple"
-              style={{ color: "var(--color-mip-purple)" }}
-            >
-              submission guidelines
-            </a>{" "}
-            and{" "}
-            <Link
-              href="/submit"
-              className="underline hover:text-mip-purple"
-              style={{ color: "var(--color-mip-purple)" }}
-            >
-              add it below
-            </Link>
-            !
-          </p>
+          {NEW_SITE_ENABLED ? (
+            <>
+              <p>
+                This movement calendar is a resource for our community, to help
+                people find ways to plug into actions and events, support
+                organizers in getting the word out about their actions and compile
+                important dates in our political and economic landscape to help
+                with planning and strategy development. Events on the calendar
+                were compiled from social media, email blasts and community
+                submissions.{" "}
+                <strong>
+                  Unless it&apos;s otherwise stated, the Movement Infrastructure
+                  Project did not organize these actions or events and including
+                  them here is not an endorsement of these events.
+                </strong>
+              </p>
+              <p>
+                Know about an action or event that should be on the calendar? Read the{" "}
+                <a
+                  href={SUBMISSION_GUIDELINES_HREF}
+                  className="underline hover:text-mip-purple"
+                  style={{ color: "var(--color-mip-purple)" }}
+                >
+                  submission guidelines
+                </a>{" "}
+                and{" "}
+                <Link
+                  href="/submit"
+                  className="underline hover:text-mip-purple"
+                  style={{ color: "var(--color-mip-purple)" }}
+                >
+                  submit it
+                </Link>
+                .
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                This movement calendar is a resources for our community, to help
+                people find ways to plug into actions and events, support
+                organizers in getting the word out about their actions and compile
+                important dates in our political and economic landscape to help
+                with planning and strategy development. Events on the calendar
+                were compiled from social media, email blasts and community
+                submissions.{" "}
+                <strong>
+                  Unless it&apos;s otherwise stated, the Movement Infrastructure
+                  Project did not organize these actions or events and including
+                  them here is not an endorsement of these events.
+                </strong>
+              </p>
+              <p>
+                Know about an action or event that should be included in the
+                calendar? Click here to read the{" "}
+                <a
+                  href={SUBMISSION_GUIDELINES_HREF}
+                  // Another site until the new site is on, so it opens in a new tab.
+                  {...(NEW_SITE_ENABLED ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                  className="underline hover:text-mip-purple"
+                  style={{ color: "var(--color-mip-purple)" }}
+                >
+                  submission guidelines
+                </a>{" "}
+                and{" "}
+                <Link
+                  href="/submit"
+                  className="underline hover:text-mip-purple"
+                  style={{ color: "var(--color-mip-purple)" }}
+                >
+                  add it below
+                </Link>
+                !
+              </p>
+            </>
+          )}
           <p>
             Looking for a specific schedule? See the{" "}
             <Link
