@@ -100,10 +100,14 @@ html.site-new .mip-input-label {
   letter-spacing: 0;
 }
 
-/* Page title band: stacked headline on chartreuse, buttons to the right. */
+/* Page title band: stacked headline on chartreuse, buttons to the right.
+   Texture: a printed-poster halftone in a darker chartreuse, growing from
+   nothing on the left to dense on the right edge. Ink text on the darkest
+   dot still has 6.7:1 contrast. On a phone the pattern is scaled down so
+   it stays a texture rather than a wall of dots. */
 .site-page-head {
   padding-block: 1.5rem;
-  background: var(--mip-chartreuse);
+  background: var(--mip-chartreuse) url("/site/head-halftone.svg") right top / min(728px, 78vw) auto repeat-y;
   font-family: var(--font-work-sans-text), "Work Sans", ui-sans-serif, system-ui, sans-serif;
 }
 .site-page-head-in {
