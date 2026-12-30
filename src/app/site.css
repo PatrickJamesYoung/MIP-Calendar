@@ -1704,6 +1704,27 @@ html.site-menu-open {
   color: var(--mip-chartreuse);
   text-decoration-color: var(--mip-chartreuse);
 }
+/* Round buttons for MIP's accounts on other sites. 44px so they are easy
+   to tap. */
+.site-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  color: var(--mip-white);
+  transition:
+    color 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+.site-social:hover {
+  background: var(--mip-chartreuse);
+  border-color: var(--mip-chartreuse);
+  color: var(--mip-ink);
+}
 .site-footer *:focus-visible {
   outline: 3px solid var(--mip-chartreuse);
   outline-offset: 2px;
