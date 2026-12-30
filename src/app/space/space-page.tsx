@@ -38,6 +38,18 @@ export const spaceMetadata = {
   ...(NEW_SITE_ENABLED ? { alternates: { canonical: SPACE_HREF } } : {}),
 };
 
+/**
+ * The intro text is written in the admin editor, which offers heading
+ * levels 3 and 4. On the new site the page title is the only level 1, so
+ * the intro's headings move up one level (3 to 2, 4 to 3) to keep the
+ * outline in order for screen readers.
+ */
+function raiseHeadings(html: string): string {
+  return html.replace(/<(\/?)h([34])(?=[\s>])/gi, (_m, slash, level) =>
+    `<${slash}h${Number(level) - 1}`
+  );
+}
+
 export async function SpacePage() {
   const supabase = await createClient();
 
@@ -85,7 +97,7 @@ export async function SpacePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-tool min-h-screen flex flex-col">
       <MipSiteHeader />
       {NEW_SITE_ENABLED && <SitePageHead lines={["Space", "Reservations"]} />}
       <main {...wrapProps("1200px", "py-8 flex-1")}>
@@ -103,10 +115,14 @@ export async function SpacePage() {
         <section
           className={
             NEW_SITE_ENABLED
-              ? "mb-8 max-w-3xl space-y-4 text-mip-gray-700"
+              ? "space-intro mb-8 max-w-3xl space-y-4 text-mip-gray-700"
               : "mb-8 max-w-3xl space-y-4 text-mip-gray-700 prose prose-sm max-w-none"
           }
-          dangerouslySetInnerHTML={{ __html: storefrontInfoHtml }}
+          dangerouslySetInnerHTML={{
+            __html: NEW_SITE_ENABLED
+              ? raiseHeadings(storefrontInfoHtml)
+              : storefrontInfoHtml,
+          }}
         />
         <Suspense fallback={null}>
           <SpacesBrowser

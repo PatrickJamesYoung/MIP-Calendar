@@ -48,7 +48,7 @@ export default function ContactPage() {
             <p>These requests have their own forms, so please do not send them here.</p>
             <ul>
               <li>
-                <Link href="/gear">Borrow gear</Link>
+                <Link href="/gear">Borrow from the Gear Library</Link>
               </li>
               <li>
                 <Link href={SPACE_HREF}>Reserve space</Link>

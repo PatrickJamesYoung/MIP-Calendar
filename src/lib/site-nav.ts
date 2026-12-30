@@ -75,7 +75,7 @@ export interface NavGroup {
 /** The three things most visitors come to do. Always visible. */
 export const PRIMARY_LINKS: NavLink[] = [
   { label: "Calendar", href: "/calendar" },
-  { label: "Borrow Gear", short: "Gear", href: "/gear" },
+  { label: "Gear Library", short: "Gear", href: "/gear" },
   { label: "Use Our Space", short: "Space", href: SPACE_HREF },
 ];
 
@@ -150,7 +150,7 @@ export const FOOTER_DO_GROUP: NavGroup = {
     { label: "Find an event", href: "/calendar" },
     { label: "Submit an event", href: "/submit" },
     { label: "Subscribe to the calendar", href: "/subscribe" },
-    { label: "Borrow gear", href: "/gear" },
+    { label: "Borrow from the Gear Library", href: "/gear" },
     { label: "Reserve space", href: SPACE_HREF },
     { label: "Donate", href: content("/donate") },
   ],

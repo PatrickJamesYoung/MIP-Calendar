@@ -78,7 +78,7 @@ export default async function GearIndexPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="site-tool min-h-screen flex flex-col">
       <MipSiteHeader />
       {NEW_SITE_ENABLED && <SitePageHead lines={["Gear", "Library"]} />}
       <main {...wrapProps("1200px", "py-8 flex-1")}>

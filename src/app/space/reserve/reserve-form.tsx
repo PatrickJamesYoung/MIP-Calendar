@@ -297,7 +297,7 @@ export function ReserveSpacesForm({
             <div className="mt-4">
               <Link
                 href={SPACE_HREF}
-                className="text-sm font-medium text-emerald-900 hover:underline"
+                className="site-back text-sm font-medium text-emerald-900 hover:underline"
               >
                 ← Back to spaces
               </Link>

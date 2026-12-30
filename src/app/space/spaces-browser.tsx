@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Search, X, Users } from "lucide-react";
 import { SmartImg } from "@/components/ui/smart-img";
 import { useModalFocus } from "@/components/ui/use-modal-focus";
-import { SPACE_RESERVE_HREF } from "@/lib/site-nav";
+import { NEW_SITE_ENABLED, SPACE_RESERVE_HREF } from "@/lib/site-nav";
 
 interface Space {
   id: string;
@@ -142,6 +142,11 @@ export function SpacesBrowser({
 
   return (
     <>
+      {NEW_SITE_ENABLED && !embed && (
+        <h2 className="mb-4 border-b border-mip-gray-200 pb-2 text-xl font-bold text-mip-gray-900">
+          Choose a Space
+        </h2>
+      )}
       {/* Sliding-scale tier picker — moved here from the reserve form so
           people see adjusted rates while browsing. */}
       <div className="mb-6">
