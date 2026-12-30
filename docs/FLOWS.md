@@ -54,9 +54,9 @@ test project.
 - Expect: heading "Gear Library"; the item count and prices change; the item dialog shows a photo and description; `/gear/reserve` shows "Review your request" with the item listed
 
 ## Space reservations browse and request
-- Start: `/spaces`
+- Start: `/spaces` (`/space` once the new site is switched on; `/spaces` then forwards there)
 - Steps: open a space; select it; continue
-- Expect: heading "Space Reservations"; the space dialog shows a photo; `/spaces/reserve` shows "Review your request"
+- Expect: heading "Space Reservations"; the space dialog shows a photo; `/spaces/reserve` (`/space/reserve` on the new site) shows "Review your request"
 
 ## Daybook page and archive
 - Start: `/daybook`

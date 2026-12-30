@@ -5,6 +5,7 @@ import { useState, useTransition, useEffect, useMemo, useRef } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2, Users } from "lucide-react";
+import { SPACE_HREF } from "@/lib/site-nav";
 import { submitSpaceReservationAction } from "./actions";
 
 interface SpaceLine {
@@ -21,7 +22,7 @@ interface Props {
   donationDisclaimer: string;
   tierLabels: { full: string; mid: string; low: string };
   tierMultipliers: { full: number; mid: number; low: number };
-  /** Tier chosen on the /spaces menu; carried through the URL. */
+  /** Tier chosen on the rooms menu; carried through the URL. */
   initialTier: "full" | "mid" | "low";
   /** Slug of the space that triggers the equipment follow-up. Empty = disabled. */
   artProductionSlug: string;
@@ -93,7 +94,7 @@ export function ReserveSpacesForm({
   const [eventEnd, setEventEnd] = useState(() => nextHourNyDatetimeLocal(27));
   const [loadOut, setLoadOut] = useState(() => nextHourNyDatetimeLocal(28));
 
-  // Sliding-scale tier is chosen on the /spaces menu and passed through
+  // Sliding-scale tier is chosen on the rooms menu and passed through
   // the URL. We keep it in state (and forward via a hidden input) so the
   // donation preview here can react without another round trip.
   const [tier] = useState<Tier>(initialTier);
@@ -294,7 +295,7 @@ export function ReserveSpacesForm({
             </p>
             <div className="mt-4">
               <Link
-                href="/spaces"
+                href={SPACE_HREF}
                 className="text-sm font-medium text-emerald-900 hover:underline"
               >
                 ← Back to spaces
@@ -369,7 +370,7 @@ export function ReserveSpacesForm({
           </ul>
           <div className="mt-3">
             <Link
-              href={`/spaces?spaces=${encodeURIComponent(
+              href={`${SPACE_HREF}?spaces=${encodeURIComponent(
                 spaces.map((s) => s.slug).join(",")
               )}`}
               className="text-xs text-mip-purple hover:underline"
@@ -489,7 +490,7 @@ export function ReserveSpacesForm({
             />
           </div>
 
-          {/* Tier is chosen on the /spaces menu page; forwarded here through
+          {/* Tier is chosen on the rooms menu page; forwarded here through
               the URL. We just render a small summary + link to change. */}
           <div className="mt-4 rounded-md border border-mip-gray-200 bg-mip-gray-50 p-3 text-sm text-mip-gray-700">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -505,7 +506,7 @@ export function ReserveSpacesForm({
                 </div>
               </div>
               <Link
-                href="/spaces"
+                href={SPACE_HREF}
                 className="text-xs text-mip-purple hover:underline"
               >
                 Change
@@ -614,7 +615,7 @@ export function ReserveSpacesForm({
 
           <div className="flex items-center justify-end gap-3">
             <Link
-              href={`/spaces?spaces=${encodeURIComponent(
+              href={`${SPACE_HREF}?spaces=${encodeURIComponent(
                 spaces.map((s) => s.slug).join(",")
               )}`}
               className="text-sm text-mip-gray-500 hover:text-mip-gray-900"

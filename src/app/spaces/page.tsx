@@ -1,117 +1,16 @@
-import { Suspense } from "react";
-import { createClient } from "@/lib/supabase/server";
-import { MipSiteHeader } from "@/components/mip-site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { SpacesBrowser } from "./spaces-browser";
-import { NEW_SITE_ENABLED } from "@/lib/site-nav";
-import { SitePageHead, wrapProps } from "@/components/site/page-shell";
+import { SpacePage, spaceMetadata } from "@/app/space/space-page";
+
+/**
+ * The rooms page at its address on the live site today.
+ *
+ * Once the new site is switched on, src/proxy.ts forwards /spaces to
+ * /space before this file is reached. After cutover this folder can go.
+ */
 
 export const dynamic = "force-dynamic";
 
-interface Space {
-  id: string;
-  slug: string;
-  name: string;
-  category: string | null;
-  capacity: number | null;
-  suggested_contribution_per_hour: number;
-  short_description: string | null;
-  how_to_use_url: string | null;
-  photo_url: string | null;
-  sort_order: number;
-}
+export const metadata = spaceMetadata;
 
-interface Setting {
-  key: string;
-  value: unknown;
-}
-
-export const metadata = {
-  title: "Space Reservations — Movement Infrastructure Project",
-  description:
-    "Request space at our building for meetings, trainings, events, and organizing work.",
-};
-
-export default async function SpacesIndexPage() {
-  const supabase = await createClient();
-
-  const [spacesRes, settingsRes] = await Promise.all([
-    supabase
-      .from("spaces")
-      .select(
-        "id,slug,name,category,capacity,suggested_contribution_per_hour,short_description,how_to_use_url,photo_url,sort_order"
-      )
-      .eq("active", true)
-      .order("sort_order", { ascending: true })
-      .order("name", { ascending: true }),
-    supabase
-      .from("spaces_settings")
-      .select("key,value")
-      .in("key", [
-        "storefront_info_html",
-        "donation_min_hours",
-        "tier_full_label",
-        "tier_mid_label",
-        "tier_low_label",
-        "tier_full_multiplier",
-        "tier_mid_multiplier",
-        "tier_low_multiplier",
-      ]),
-  ]);
-
-  const spaces = (spacesRes.data ?? []) as Space[];
-  const settings = (settingsRes.data ?? []) as Setting[];
-  const s = new Map(settings.map((row) => [row.key, row.value]));
-
-  const storefrontInfoHtml =
-    (s.get("storefront_info_html") as string) ??
-    "<p>Welcome. Use the form below to request space at our building.</p>";
-  const donationMinHours = Number(s.get("donation_min_hours") ?? 2);
-  const tierLabels = {
-    full: (s.get("tier_full_label") as string | undefined) ?? "Well-resourced organization",
-    mid: (s.get("tier_mid_label") as string | undefined) ?? "Small organization or coalition",
-    low: (s.get("tier_low_label") as string | undefined) ?? "Volunteer group or individual",
-  };
-  const tierMultipliers = {
-    full: Number(s.get("tier_full_multiplier") ?? 1),
-    mid: Number(s.get("tier_mid_multiplier") ?? 0.85),
-    low: Number(s.get("tier_low_multiplier") ?? 0.65),
-  };
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <MipSiteHeader />
-      {NEW_SITE_ENABLED && <SitePageHead lines={["Space", "Reservations"]} />}
-      <main {...wrapProps("1200px", "py-8 flex-1")}>
-        {!NEW_SITE_ENABLED && (
-          <h1
-            className="mip-heading text-3xl md:text-4xl mb-4"
-            style={{ color: "var(--color-mip-purple)" }}
-          >
-            Space Reservations
-          </h1>
-        )}
-        {/* Admin-editable info panel. HTML comes from spaces_settings and is
-            written through a TipTap editor in /admin/spaces/settings, so we
-            trust the shape. */}
-        <section
-          className={
-            NEW_SITE_ENABLED
-              ? "mb-8 max-w-3xl space-y-4 text-mip-gray-700"
-              : "mb-8 max-w-3xl space-y-4 text-mip-gray-700 prose prose-sm max-w-none"
-          }
-          dangerouslySetInnerHTML={{ __html: storefrontInfoHtml }}
-        />
-        <Suspense fallback={null}>
-          <SpacesBrowser
-            spaces={spaces}
-            donationMinHours={donationMinHours}
-            tierLabels={tierLabels}
-            tierMultipliers={tierMultipliers}
-          />
-        </Suspense>
-      </main>
-      <SiteFooter />
-    </div>
-  );
+export default function SpacesRoute() {
+  return <SpacePage />;
 }

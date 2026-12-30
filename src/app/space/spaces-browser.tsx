@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, X, Users } from "lucide-react";
 import { SmartImg } from "@/components/ui/smart-img";
+import { SPACE_RESERVE_HREF } from "@/lib/site-nav";
 
 interface Space {
   id: string;
@@ -130,8 +131,8 @@ export function SpacesBrowser({
     : "";
   const reserveHref = selected.size
     ? embed
-      ? `${reserveBaseUrl}/spaces/reserve${reserveQuery}`
-      : `/spaces/reserve${reserveQuery}`
+      ? `${reserveBaseUrl}${SPACE_RESERVE_HREF}${reserveQuery}`
+      : `${SPACE_RESERVE_HREF}${reserveQuery}`
     : "";
 
   return (
