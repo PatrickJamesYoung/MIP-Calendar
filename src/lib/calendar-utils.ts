@@ -10,18 +10,29 @@ export const CAL_TZ = "America/New_York";
  * Get date parts (year, month, day, hour, minute, weekday) for a given
  * Date in the calendar's timezone. Month is 1-12. Weekday is 0-6 (Sun-Sat).
  */
+// Building a date formatter is slow next to using one, and the grid views
+// call this for every event they hold. Keep one formatter per timezone.
+const partsFormatters = new Map<string, Intl.DateTimeFormat>();
+function partsFormatter(tz: string): Intl.DateTimeFormat {
+  let dtf = partsFormatters.get(tz);
+  if (!dtf) {
+    dtf = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      weekday: "short",
+      hour12: false,
+    });
+    partsFormatters.set(tz, dtf);
+  }
+  return dtf;
+}
+
 export function partsInTz(d: Date, tz = CAL_TZ) {
-  const dtf = new Intl.DateTimeFormat("en-US", {
-    timeZone: tz,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    weekday: "short",
-    hour12: false,
-  });
-  const parts = dtf.formatToParts(d);
+  const parts = partsFormatter(tz).formatToParts(d);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   const weekdayShort = get("weekday");
   const weekdayMap: Record<string, number> = {

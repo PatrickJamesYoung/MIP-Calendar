@@ -47,13 +47,25 @@ export function formatTimeRange(
 }
 
 /** Convert a date to a YYYY-MM-DD key in the specified timezone (stable across locales). */
+// Building a date formatter is slow next to using one, and the calendar asks
+// for a day key for every event it holds. Keep one formatter per timezone.
+const dayKeyFormatters = new Map<string, Intl.DateTimeFormat>();
+function dayKeyFormatter(timezone: string): Intl.DateTimeFormat {
+  let formatter = dayKeyFormatters.get(timezone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    dayKeyFormatters.set(timezone, formatter);
+  }
+  return formatter;
+}
+
 export function dayKeyInTz(dateStr: string, timezone = "America/New_York"): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(dateStr));
+  const parts = dayKeyFormatter(timezone).formatToParts(new Date(dateStr));
   const y = parts.find((p) => p.type === "year")?.value ?? "";
   const m = parts.find((p) => p.type === "month")?.value ?? "";
   const d = parts.find((p) => p.type === "day")?.value ?? "";

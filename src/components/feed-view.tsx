@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarListEvent } from "@/lib/calendar-list";
 import { EventCard } from "./event-card";
 import { groupByDay, dayKeyInTz } from "@/lib/utils";
 import { FEED_BATCH, feedWindow, nextFeedLimit, readFeedLimit } from "@/lib/feed-window";
 import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 
 interface FeedViewProps {
-  events: CalendarEvent[];
+  events: CalendarListEvent[];
+  /**
+   * False while the rest of the calendar is still on its way. Until then
+   * the list is only the first screen, so the total is left unsaid.
+   */
+  complete?: boolean;
 }
 
 /**
@@ -64,7 +69,7 @@ function createLimitStore() {
  * left and event rows to the right. Uses Playfair Display for the day
  * number and Montserrat for everything else.
  */
-export function FeedView({ events }: FeedViewProps) {
+export function FeedView({ events, complete = true }: FeedViewProps) {
   const [store] = useState(createLimitStore);
   const limit = useSyncExternalStore(store.subscribe, store.get, store.getServer);
   const { visible: groups, shown, total, hasMore, lastDayKey, nextDayKey } = feedWindow(
@@ -178,9 +183,11 @@ export function FeedView({ events }: FeedViewProps) {
       {total > 0 && (
         <div className="flex flex-col items-center gap-3 border-t border-mip-gray-200 pt-8 text-center">
           <p className="text-sm text-mip-gray-700" role="status" aria-live="polite">
-            {hasMore
-              ? `Showing ${shown} of ${total} events, through ${lastDayLabel}.`
-              : `Showing all ${total} event${total === 1 ? "" : "s"}.`}
+            {!complete
+              ? `Showing ${shown} event${shown === 1 ? "" : "s"}, through ${lastDayLabel}. Loading more…`
+              : hasMore
+                ? `Showing ${shown} of ${total} events, through ${lastDayLabel}.`
+                : `Showing all ${total} event${total === 1 ? "" : "s"}.`}
           </p>
           {hasMore && (
             <button
@@ -195,7 +202,7 @@ export function FeedView({ events }: FeedViewProps) {
         </div>
       )}
 
-      {events.length === 0 && (
+      {events.length === 0 && complete && (
         <div className="text-center py-16 text-mip-gray-500">
           <p className="mip-display text-2xl mb-2">No upcoming events</p>
           <p className="text-sm">Check back soon or submit an event to get it on the calendar.</p>

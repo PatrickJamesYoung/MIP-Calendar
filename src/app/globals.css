@@ -150,6 +150,14 @@ body {
   border-radius: 2px;
 }
 
+/* The ring must show the instant focus lands. Tailwind's colour transition
+   includes the outline colour, which fades in from the element's own text
+   colour: on a selected (white-on-violet) button that is a white ring on a
+   white page for the first 150ms. Leave the outline out of the fade. */
+.transition-colors:focus-visible {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+}
+
 /* Form input styling */
 .mip-input {
   display: block;

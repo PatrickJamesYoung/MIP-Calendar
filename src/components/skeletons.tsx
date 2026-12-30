@@ -168,6 +168,30 @@ export function CalendarSkeleton() {
   );
 }
 
+/**
+ * The calendar's event list on its own, for the loading boundary inside the
+ * calendar page. Tall enough to keep the footer off screen so nothing on
+ * screen moves when the events arrive.
+ */
+export function CalendarBodySkeleton() {
+  return (
+    <div className="mx-auto w-full px-6 py-6 min-h-screen" style={{ maxWidth: "1200px" }}>
+      <Status>
+        <div className="flex flex-wrap items-center gap-2">
+          {[64, 72, 64, 72].map((w, i) => (
+            <Bar key={i} className="h-9" style={{ width: w }} />
+          ))}
+        </div>
+        <div className="mt-6 space-y-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Bar key={i} className="h-28 w-full" />
+          ))}
+        </div>
+      </Status>
+    </div>
+  );
+}
+
 /** Public event detail page. */
 export function EventDetailSkeleton() {
   return (

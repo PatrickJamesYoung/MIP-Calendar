@@ -1,9 +1,17 @@
 "use client";
 
 import { wrapProps } from "@/components/site/page-shell";
-import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { CalendarEvent, OverlayCalendar } from "@/lib/types";
+import { startTransition, useEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import type { OverlayCalendar } from "@/lib/types";
+import {
+  createCalendarAttacher,
+  CALENDAR_EVENTS_ENDPOINT,
+  mergeCalendarRows,
+  type CalendarEventType,
+  type CalendarListRow,
+} from "@/lib/calendar-list";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import { FeaturedBar } from "./featured-bar";
 import { FeedView } from "./feed-view";
 import { MonthView } from "./month-view";
@@ -13,11 +21,35 @@ import { OverlayFilter } from "./overlay-filter";
 import { todayYmd } from "@/lib/calendar-utils";
 
 interface CalendarShellProps {
-  events: CalendarEvent[];
+  /** Events without their calendar or type attached; see calendar-list.ts. */
+  events: CalendarListRow[];
   overlays: OverlayCalendar[];
+  eventTypes: CalendarEventType[];
   /** Passed to FeaturedBar; pages with their own h1 pass 2. */
   featuredHeadingLevel?: 1 | 2;
+  /**
+   * True when `events` is only the first screen. The shell then fetches the
+   * whole calendar in the background and swaps it in.
+   */
+  loadRest?: boolean;
 }
+
+/**
+ * The whole calendar, once fetched, kept for the life of the tab. Coming
+ * back to the calendar from an event page then shows the full list at once
+ * (and the feed can restore its longer length) instead of starting again
+ * from the first screen. Refetched when older than five minutes.
+ */
+let fullRowsCache: { rows: CalendarListRow[]; at: number } | null = null;
+const FULL_ROWS_MAX_AGE_MS = 5 * 60 * 1000;
+
+function freshFullRows(): CalendarListRow[] | null {
+  if (!fullRowsCache) return null;
+  if (Date.now() - fullRowsCache.at > FULL_ROWS_MAX_AGE_MS) return null;
+  return fullRowsCache.rows;
+}
+
+type RestState = "loading" | "done" | "failed";
 
 type ViewMode = "feed" | "3day" | "week" | "month";
 
@@ -26,11 +58,66 @@ type ViewMode = "feed" | "3day" | "week" | "month";
  * down to the featured bar and the currently selected view.
  */
 export function CalendarShell({
-  events,
+  events: rows,
   overlays,
+  eventTypes,
   featuredHeadingLevel = 1,
+  loadRest = false,
 }: CalendarShellProps) {
-  const router = useRouter();
+  // The full list replaces the first screen once it arrives. The cache is
+  // only ever filled by a fetch in this tab, so it is empty during the first
+  // page load and the first render always matches what the server sent.
+  const [fullRows, setFullRows] = useState<CalendarListRow[] | null>(() =>
+    loadRest ? freshFullRows() : null
+  );
+  const [restState, setRestState] = useState<RestState>(() =>
+    !loadRest || fullRows ? "done" : "loading"
+  );
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!loadRest || freshFullRows()) return;
+    const controller = new AbortController();
+    fetch(CALENDAR_EVENTS_ENDPOINT, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<{ events?: CalendarListRow[] }>;
+      })
+      .then((body) => {
+        if (!Array.isArray(body.events)) throw new Error("Unexpected response");
+        const all = body.events;
+        fullRowsCache = { rows: all, at: Date.now() };
+        // Not urgent: let typing, scrolling and taps go first.
+        startTransition(() => {
+          setFullRows(all);
+          setRestState("done");
+        });
+      })
+      .catch((e: unknown) => {
+        if ((e as { name?: string })?.name === "AbortError") return;
+        console.error("[calendar] could not load the full calendar:", e);
+        setRestState("failed");
+      });
+    return () => controller.abort();
+  }, [loadRest, attempt]);
+
+  const retryRest = () => {
+    setRestState("loading");
+    setAttempt((n) => n + 1);
+  };
+
+  // Rows sent with the page are newer than a cached full list, so they win
+  // where both have the same event.
+  const allRows = useMemo(
+    () => (fullRows ? mergeCalendarRows(rows, fullRows) : rows),
+    [rows, fullRows]
+  );
+  const attach = useMemo(
+    () => createCalendarAttacher(overlays, eventTypes),
+    [overlays, eventTypes]
+  );
+  const events = useMemo(() => attach(allRows), [attach, allRows]);
+  const complete = restState === "done";
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -44,7 +131,10 @@ export function CalendarShell({
   );
   const [anchorYmd, setAnchorYmd] = useState<string>(initialDate);
 
-  // Sync state back to URL (shallow — doesn't refetch server data).
+  // Sync state back to the address bar. This goes straight to the browser's
+  // history rather than through the router: the router would ask the server
+  // for the whole page again on every view or date change, and the page has
+  // nothing new to say. useSearchParams still follows the change.
   // Feed is the default view, so we omit its params from the URL to keep
   // the path clean; other views always carry both params.
   // Preserve the current pathname ("/", "/calendar", "/embed", …) instead
@@ -69,7 +159,15 @@ export function CalendarShell({
     const currentQs = searchParams.toString();
     const currentUrl = currentQs ? `${pathname}?${currentQs}` : pathname;
     if (nextUrl !== currentUrl) {
-      router.replace(nextUrl, { scroll: false });
+      // Hand over our own history values only (the feed's remembered
+      // length). The router adds its own bookkeeping; passing its values
+      // back would make it treat this as its own call and miss the change.
+      const own: Record<string, unknown> = {};
+      const current = (window.history.state as Record<string, unknown> | null) ?? {};
+      for (const [key, value] of Object.entries(current)) {
+        if (!key.startsWith("_")) own[key] = value;
+      }
+      window.history.replaceState(own, "", nextUrl);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, anchorYmd]);
@@ -125,6 +223,14 @@ export function CalendarShell({
     [upcomingEvents]
   );
 
+  // New site only: with every calendar switched off and nothing left to
+  // show, say so, rather than "No upcoming events".
+  const nothingSelected =
+    NEW_SITE_ENABLED &&
+    overlays.length > 0 &&
+    visibleOverlayIds.size === 0 &&
+    filteredEvents.length === 0;
+
   return (
     <>
       <FeaturedBar events={featuredEvents} headingLevel={featuredHeadingLevel} />
@@ -158,11 +264,43 @@ export function CalendarShell({
               </ViewButton>
 
               <div className="flex-1" />
-              <span className="text-xs text-mip-gray-500">
-                {view === "feed" ? upcomingEvents.length : filteredEvents.length} event
-                {(view === "feed" ? upcomingEvents.length : filteredEvents.length) === 1 ? "" : "s"}
-              </span>
+              {/* How many events are listed. Shown once the whole calendar
+                  has arrived, so it never flashes the first-screen number.
+                  On the new site it appears in Feed only: in the grid views
+                  it counted every loaded event, not the days on screen. */}
+              {complete && (view === "feed" || !NEW_SITE_ENABLED) && !nothingSelected && (
+                <span className="text-xs text-mip-gray-500">
+                  {view === "feed" ? upcomingEvents.length : filteredEvents.length} event
+                  {(view === "feed" ? upcomingEvents.length : filteredEvents.length) === 1 ? "" : "s"}
+                </span>
+              )}
             </div>
+
+            {restState === "loading" && view !== "feed" && (
+              <p className="mb-3 text-sm text-mip-gray-700" role="status">
+                Loading the rest of the calendar…
+              </p>
+            )}
+            {restState === "failed" && (
+              <div
+                role="alert"
+                className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border border-mip-gray-300 px-4 py-3 text-sm text-mip-gray-900"
+                style={{ borderRadius: "var(--radius-button)" }}
+              >
+                <span>
+                  Only the next {rows.length} events loaded. Past dates and later
+                  events are missing.
+                </span>
+                <button
+                  type="button"
+                  onClick={retryRest}
+                  className="font-semibold underline"
+                  style={{ color: "var(--color-mip-purple)" }}
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
 
             {/* Mobile-only overlay filter (collapsed above the feed) */}
             <details className="md:hidden mb-4 border border-mip-gray-200 rounded p-3">
@@ -179,27 +317,46 @@ export function CalendarShell({
               </div>
             </details>
 
-            {view === "feed" && <FeedView events={upcomingEvents} />}
-            {view === "3day" && (
-              <ThreeDayView
-                events={filteredEvents}
-                anchorYmd={anchorYmd}
-                onAnchorChange={setAnchorYmd}
-              />
-            )}
-            {view === "week" && (
-              <WeekView
-                events={filteredEvents}
-                anchorYmd={anchorYmd}
-                onAnchorChange={setAnchorYmd}
-              />
-            )}
-            {view === "month" && (
-              <MonthView
-                events={filteredEvents}
-                anchorYmd={anchorYmd}
-                onAnchorChange={setAnchorYmd}
-              />
+            {nothingSelected ? (
+              <div className="py-16 text-center">
+                <h2 className="mip-display text-2xl mb-2">No Calendars Selected</h2>
+                <p className="text-sm text-mip-gray-700 mb-5">
+                  Every calendar is switched off, so there is nothing to show.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setAllOverlays(true)}
+                  className="feed-more-button inline-flex min-h-11 items-center justify-center border-2 px-6 py-2.5 text-[15px] font-medium transition-colors"
+                  style={{ borderRadius: "var(--radius-button)" }}
+                >
+                  Show All Calendars
+                </button>
+              </div>
+            ) : (
+              <>
+                {view === "feed" && <FeedView events={upcomingEvents} complete={complete} />}
+                {view === "3day" && (
+                  <ThreeDayView
+                    events={filteredEvents}
+                    anchorYmd={anchorYmd}
+                    onAnchorChange={setAnchorYmd}
+                  />
+                )}
+                {view === "week" && (
+                  <WeekView
+                    events={filteredEvents}
+                    anchorYmd={anchorYmd}
+                    onAnchorChange={setAnchorYmd}
+                  />
+                )}
+                {view === "month" && (
+                  <MonthView
+                    events={filteredEvents}
+                    anchorYmd={anchorYmd}
+                    onAnchorChange={setAnchorYmd}
+                  />
+                )}
+              </>
             )}
           </div>
         </div>
@@ -224,6 +381,7 @@ function ViewButton({
     <button
       type="button"
       onClick={() => onClick(value)}
+      aria-pressed={active}
       className="mip-button-text px-3 py-1.5 transition-colors"
       style={{
         borderRadius: "var(--radius-button)",

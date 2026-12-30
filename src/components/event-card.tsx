@@ -1,15 +1,16 @@
 "use client";
 
+import { memo } from "react";
 import Link from "next/link";
 import { MapPin, Globe, Users, Star } from "lucide-react";
-import type { CalendarEvent } from "@/lib/types";
+import type { CalendarListEvent } from "@/lib/calendar-list";
 import { formatTimeRange } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { SmartImg } from "@/components/ui/smart-img";
 import { chipTextColor } from "@/lib/color";
 
 interface EventCardProps {
-  event: CalendarEvent;
+  event: CalendarListEvent;
   layout?: "feed" | "compact";
 }
 
@@ -18,7 +19,7 @@ interface EventCardProps {
  * FeedView's group header, so this card focuses on: time · title · host ·
  * location, with a small square thumbnail on the right.
  */
-export function EventCard({ event, layout = "feed" }: EventCardProps) {
+export const EventCard = memo(function EventCard({ event, layout = "feed" }: EventCardProps) {
   const time = formatTimeRange(
     event.starts_at,
     event.ends_at,
@@ -156,4 +157,4 @@ export function EventCard({ event, layout = "feed" }: EventCardProps) {
       </div>
     </Link>
   );
-}
+});
