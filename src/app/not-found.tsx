@@ -14,7 +14,7 @@ export const metadata: Metadata = NEW_SITE_ENABLED
 const WAYS_ON = [
   { href: "/calendar", label: "Find an Event", note: "Actions, meetings and trainings across DC." },
   { href: "/gear", label: "Gear Library", note: "Sound systems, stages, tents and more to borrow." },
-  { href: SPACE_HREF, label: "Use Our Space", note: "Rooms at 33 Grant Circle NW." },
+  { href: SPACE_HREF, label: "Reserve Space", note: "Rooms at 33 Grant Circle NW." },
   { href: "/contact", label: "Contact Us", note: "Tell us what you were looking for." },
 ];
 
