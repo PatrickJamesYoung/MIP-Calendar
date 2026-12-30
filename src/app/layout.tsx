@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import localFont from "next/font/local";
 import { PrivacySafeAnalytics } from "@/components/privacy-safe-analytics";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/site";
@@ -8,33 +7,19 @@ import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import "./globals.css";
 import "./site.css";
 
-// Fonts are bundled (SIL Open Font License, latin subset, variable weight)
-// instead of fetched from Google Fonts at build time, so production builds
-// don't fail when Google's CSS endpoint misbehaves for Vercel's builders.
-const montserrat = localFont({
-  src: "./fonts/montserrat-latin.woff2",
-  weight: "400 800",
-  variable: "--font-montserrat",
-  display: "swap",
-});
-
-const workSans = localFont({
-  src: "./fonts/work-sans-latin.woff2",
-  weight: "500 900",
-  variable: "--font-work-sans",
-  display: "swap",
-});
-
-// The same Work Sans file with the Regular weight switched on, for the new
-// website pages, where Work Sans is also the body face (MIP style guide,
-// December 2026). Kept separate so text on the existing pages does not change.
-const workSansText = localFont({
-  src: "./fonts/work-sans-latin.woff2",
-  weight: "400 900",
-  variable: "--font-work-sans-text",
-  display: "swap",
-  preload: false,
-});
+// Which typefaces ship depends on the build. The current site loads
+// Montserrat and Work Sans (fonts-legacy.ts); the new site loads Work Sans
+// alone (fonts-new.ts). The comparison is written out on the build-time
+// variables, matching NEW_SITE_ENABLED, so the bundler drops the branch that
+// is not used and its font files with it.
+const fontClasses =
+  process.env.NEXT_PUBLIC_NEW_SITE === "1" ||
+  (process.env.NEXT_PUBLIC_VERCEL_ENV === "preview" &&
+    (process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF ?? "").startsWith("site-"))
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require("./fonts-new") as typeof import("./fonts-new")).fontClasses
+    : // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require("./fonts-legacy") as typeof import("./fonts-legacy")).fontClasses;
 
 export const metadata: Metadata = {
   // Resolves relative canonical and share-image URLs against the public host,
@@ -61,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${workSans.variable} ${workSansText.variable}${
+      className={`${fontClasses}${
         // Switches the calendar, gear and space pages to the new colors and type (site.css).
         NEW_SITE_ENABLED ? " site-new" : ""
       }`}
