@@ -29,14 +29,9 @@ interface Setting {
 }
 
 export const metadata = {
-  // New-site wording: one title pattern, and a description that matches
-  // what the page shows. The live title and description are unchanged.
-  title: NEW_SITE_ENABLED
-    ? "Gear Library: Event Equipment Loans in DC | Movement Infrastructure Project"
-    : "Gear Library — Movement Infrastructure Project",
-  description: NEW_SITE_ENABLED
-    ? "Borrow sound systems, staging, projectors, tents, tables and marshal vests for actions and events in Washington, DC. Each item lists a suggested contribution."
-    : "Free equipment loans for grassroots events in DC: mics, speakers, radios, mult boxes, and more.",
+  title: "Gear Library: Event Equipment Loans in DC | Movement Infrastructure Project",
+  description:
+    "Borrow sound systems, staging, projectors, tents, tables and marshal vests for actions and events in Washington, DC. Each item lists a suggested contribution.",
   // Only the new site declares a canonical address; the live page is
   // left exactly as it was.
   ...(NEW_SITE_ENABLED ? { alternates: { canonical: "/gear" } } : {}),

@@ -30,14 +30,9 @@ interface Setting {
  */
 
 export const spaceMetadata = {
-  // New-site wording: one title pattern and a fuller description. The
-  // live title and description are unchanged.
-  title: NEW_SITE_ENABLED
-    ? "Meeting and Event Space in DC | Movement Infrastructure Project"
-    : "Space Reservations — Movement Infrastructure Project",
-  description: NEW_SITE_ENABLED
-    ? "Reserve a meeting room, classroom or art and production space at 33 Grant Circle NW in Washington, DC for movement meetings, trainings and events. Each room lists a suggested hourly contribution."
-    : "Request space at our building for meetings, trainings, events, and organizing work.",
+  title: "Meeting and Event Space in DC | Movement Infrastructure Project",
+  description:
+    "Reserve a meeting room, classroom or art and production space at 33 Grant Circle NW in Washington, DC for movement meetings, trainings and events. Each room lists a suggested hourly contribution.",
   // Only the new site declares a canonical address; the live page is
   // left exactly as it was.
   ...(NEW_SITE_ENABLED ? { alternates: { canonical: SPACE_HREF } } : {}),
