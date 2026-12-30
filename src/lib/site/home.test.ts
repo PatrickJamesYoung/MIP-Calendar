@@ -7,7 +7,6 @@ import {
   homeEventTime,
   homeEventWhen,
   parseMailchimpFormAction,
-  pickNextUp,
   type HomeEvent,
 } from "./home";
 
@@ -62,18 +61,6 @@ describe("groupEventsByDay", () => {
 
   it("returns nothing for an empty week", () => {
     expect(groupEventsByDay([])).toEqual([]);
-  });
-});
-
-describe("pickNextUp", () => {
-  it("prefers the first event with a start time", () => {
-    const next = pickNextUp([event({ slug: "all", all_day: true }), event({ slug: "timed" })]);
-    expect(next?.slug).toBe("timed");
-  });
-
-  it("falls back to an all-day event, then to nothing", () => {
-    expect(pickNextUp([event({ slug: "all", all_day: true })])?.slug).toBe("all");
-    expect(pickNextUp([])).toBeNull();
   });
 });
 

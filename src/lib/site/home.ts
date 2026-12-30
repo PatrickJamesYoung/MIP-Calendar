@@ -14,6 +14,9 @@ export const HOME_TIME_ZONE = "America/New_York";
 export const HOME_WEEK_DAYS = 7;
 export const HOME_WEEK_LIMIT = 10;
 
+/** The most featured events the bar under the hero steps through. */
+export const HOME_FEATURED_LIMIT = 6;
+
 export interface HomeEvent {
   id: string;
   title: string;
@@ -118,11 +121,6 @@ export function groupEventsByDay(events: HomeEvent[]): HomeDay[] {
   return days;
 }
 
-/** The next event with a start time, for the "Next Up" block. */
-export function pickNextUp(events: HomeEvent[]): HomeEvent | null {
-  return events.find((e) => !e.all_day) ?? events[0] ?? null;
-}
-
 /** "$10", "$0.50": whole dollars without cents, anything else with them. */
 export function formatDollars(amount: number): string {
   return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
@@ -166,7 +164,11 @@ export function parseMailchimpFormAction(value: string | undefined | null): Mail
 
 export interface HomeData {
   days: HomeDay[];
-  nextUp: HomeEvent | null;
+  /**
+   * Upcoming events marked as featured on the calendar, in the order set
+   * there (then by start time). Empty when nothing is featured.
+   */
+  featured: HomeEvent[];
   /** Events in the coming week beyond the ones listed. */
   moreThisWeek: number;
   gear: HomeGearItem[];
@@ -178,7 +180,7 @@ export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
   const supabase = createPublicClient();
   const until = new Date(now.getTime() + HOME_WEEK_DAYS * 24 * 60 * 60 * 1000);
 
-  const [eventsRes, gearRes, spacesRes, updates] = await Promise.all([
+  const [eventsRes, featuredRes, gearRes, spacesRes, updates] = await Promise.all([
     supabase
       .from("events")
       .select(
@@ -191,6 +193,18 @@ export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
       .lt("starts_at", until.toISOString())
       .order("starts_at", { ascending: true })
       .limit(HOME_WEEK_LIMIT),
+    // Same rule as the calendar's own Featured list: published, still to
+    // come, and not past the date its feature runs out.
+    supabase
+      .from("events")
+      .select("id,title,slug,starts_at,all_day,location_text")
+      .eq("status", "published")
+      .eq("is_featured", true)
+      .gte("starts_at", now.toISOString())
+      .or(`featured_until.is.null,featured_until.gte.${now.toISOString()}`)
+      .order("featured_sort_order", { ascending: true, nullsFirst: false })
+      .order("starts_at", { ascending: true })
+      .limit(HOME_FEATURED_LIMIT),
     supabase
       .from("gear_items")
       .select("slug,name,suggested_contribution,unit")
@@ -208,17 +222,20 @@ export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
   ]);
 
   if (eventsRes.error) console.error("[home] events read failed:", eventsRes.error);
+  if (featuredRes.error) console.error("[home] featured events read failed:", featuredRes.error);
   if (gearRes.error) console.error("[home] gear read failed:", gearRes.error);
   if (spacesRes.error) console.error("[home] spaces read failed:", spacesRes.error);
 
-  const events: HomeEvent[] = (eventsRes.data ?? []).map((e) => ({
+  const toHomeEvent = (e: Record<string, unknown>): HomeEvent => ({
     id: e.id as string,
     title: (e.title as string).trim(),
     slug: e.slug as string,
     starts_at: e.starts_at as string,
     all_day: Boolean(e.all_day),
     location_text: ((e.location_text as string | null) ?? "").trim() || null,
-  }));
+  });
+  const events: HomeEvent[] = (eventsRes.data ?? []).map(toHomeEvent);
+  const featured: HomeEvent[] = (featuredRes.data ?? []).map(toHomeEvent);
 
   const order = new Map<string, number>(HOME_GEAR_SLUGS.map((slug, i) => [slug, i]));
   const gear: HomeGearItem[] = (gearRes.data ?? [])
@@ -240,7 +257,7 @@ export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
 
   return {
     days: groupEventsByDay(events),
-    nextUp: pickNextUp(events),
+    featured,
     moreThisWeek: Math.max(0, (eventsRes.count ?? events.length) - events.length),
     gear,
     spaces,

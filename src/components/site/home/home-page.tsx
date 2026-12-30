@@ -14,6 +14,7 @@ import {
 } from "@/lib/site/home";
 import { siteJsonLd } from "@/lib/seo/event";
 import { jsonLdScript } from "@/lib/seo/site";
+import { FeaturedEvents } from "./featured-events";
 import { SignupBand } from "./signup-band";
 
 /**
@@ -63,7 +64,7 @@ function shortDate(iso: string): string {
 }
 
 export async function HomePage() {
-  const { days, nextUp, moreThisWeek, gear, spaces, updates } = await loadHomeData();
+  const { days, featured, moreThisWeek, gear, spaces, updates } = await loadHomeData();
   const roomSizes = capacityRange(spaces);
   const signup = parseMailchimpFormAction(process.env.MAILCHIMP_FORM_ACTION);
   // Until the Mailchimp form address is set, show the band on previews (so
@@ -116,19 +117,16 @@ export async function HomePage() {
           </div>
         </section>
 
-        {nextUp && (
-          <section className="home-next" aria-label="Next up on the calendar">
-            <div className="site-wrap home-next-in">
-              <p className="home-next-kicker">
-                <span>Next Up</span> {homeEventWhen(nextUp)}
-              </p>
-              <p className="home-next-title">
-                <Link href={`/e/${nextUp.slug}`}>{nextUp.title}</Link>
-              </p>
-              {nextUp.location_text && <p className="home-next-place">{nextUp.location_text}</p>}
-            </div>
-          </section>
-        )}
+        {/* Leaves itself out when nothing on the calendar is featured. */}
+        <FeaturedEvents
+          items={featured.map((event) => ({
+            id: event.id,
+            title: event.title,
+            href: `/e/${event.slug}`,
+            when: homeEventWhen(event),
+            place: event.location_text,
+          }))}
+        />
 
         <section className="home-tasks" aria-label="Start here">
           <ul className="site-wrap">
@@ -165,6 +163,18 @@ export async function HomePage() {
                 </p>
                 <span className="home-go">
                   See the Rooms <Arrow />
+                </span>
+              </Link>
+            </li>
+            <li>
+              <Link href="/daybook">
+                <h2>Read the Daybook</h2>
+                <p>
+                  The DC Daybook is our morning briefing for organizers: movement actions,
+                  Congress, the courts, the White House and local government. New each weekday.
+                </p>
+                <span className="home-go">
+                  Read Today&rsquo;s Daybook <Arrow />
                 </span>
               </Link>
             </li>
@@ -231,12 +241,12 @@ export async function HomePage() {
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/site/home/radio-rack-800.webp"
-                srcSet="/site/home/radio-rack-800.webp 800w, /site/home/radio-rack-1600.webp 1600w"
+                src="/site/home/gear-speakers-800.webp"
+                srcSet="/site/home/gear-speakers-800.webp 800w, /site/home/gear-speakers-1600.webp 1600w"
                 sizes="(min-width: 900px) 50vw, 100vw"
                 width={1600}
                 height={1200}
-                alt="A wire shelf holding a long row of two-way radios standing in their chargers."
+                alt="Two loudspeakers on stands and a mixer rack set up on the plaza in front of the Lincoln Memorial, with a volunteer at the controls and people holding a painted banner beside them."
                 loading="lazy"
                 decoding="async"
               />
@@ -299,7 +309,7 @@ export async function HomePage() {
                   <tbody>
                     {spaces.map((space) => (
                       <tr key={space.slug}>
-                        <th scope="row">{space.name}</th>
+                        <th scope="row">{space.name.replace(/\//g, "/\u200b")}</th>
                         <td>{space.capacity ? `${space.capacity} people` : "Ask us"}</td>
                         <td>
                           {space.suggested_contribution_per_hour
@@ -323,12 +333,13 @@ export async function HomePage() {
             <figure>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/site/home/sanctuary-800.webp"
-                srcSet="/site/home/sanctuary-800.webp 800w, /site/home/sanctuary-1600.webp 1600w"
+                className="home-photo-right"
+                src="/site/home/space-forum-800.webp"
+                srcSet="/site/home/space-forum-800.webp 800w, /site/home/space-forum-1600.webp 1600w"
                 sizes="(min-width: 900px) 50vw, 100vw"
                 width={1600}
                 height={1200}
-                alt="The church sanctuary seen from the balcony, with people seated in the pews facing a stage and a projection screen."
+                alt="A full room on wooden benches watching a five-person panel under a large projection screen, with Movement Infrastructure Project signs on the wall."
                 loading="lazy"
                 decoding="async"
               />
