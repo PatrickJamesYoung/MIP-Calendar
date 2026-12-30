@@ -3,6 +3,7 @@
 import { adminFormAction } from "@/lib/admin/action";
 import { requireAdmin } from "@/lib/auth";
 import { uploadGearImage } from "@/lib/gear-storage";
+import { GEAR_DESCRIPTION_MAX } from "./limits";
 
 const ALLOWED_UNITS = ["per_event", "per_day"] as const;
 type Unit = (typeof ALLOWED_UNITS)[number];
@@ -62,7 +63,7 @@ export const createGearItem = adminFormAction(
       quantity_total,
       suggested_contribution,
       unit: unitField(formData),
-      short_description: stringField(formData, "short_description", { max: 400 }),
+      short_description: stringField(formData, "short_description", { max: GEAR_DESCRIPTION_MAX }),
       how_to_use_url: stringField(formData, "how_to_use_url"),
       photo_url: stringField(formData, "photo_url"),
       active: formData.get("active") === "on",
@@ -100,7 +101,7 @@ export const updateGearItem = adminFormAction(
       ["name", undefined],
       ["slug", undefined],
       ["category", undefined],
-      ["short_description", { max: 400 }],
+      ["short_description", { max: GEAR_DESCRIPTION_MAX }],
       ["how_to_use_url", undefined],
       ["photo_url", undefined],
       ["follow_up_question", { max: 500 }],
