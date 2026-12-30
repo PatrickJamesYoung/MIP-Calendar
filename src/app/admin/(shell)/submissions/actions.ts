@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { absoluteUrl } from "@/lib/seo/site";
 import {
   emailSubmitterApproved,
   emailSubmitterRejected,
@@ -136,13 +137,11 @@ export async function approveSubmissionAction(
   });
 
   // Email submitter (best-effort)
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://app.movementinfrastructureproject.org";
   emailSubmitterApproved({
     submitterName: sub.submitter_name,
     submitterEmail: sub.submitter_email,
     eventTitle: p.title,
-    eventUrl: `${siteUrl}/e/${newEvent.slug}`,
+    eventUrl: absoluteUrl(`/e/${newEvent.slug}`),
   }).catch((e) => console.error("[approve] email failed", e));
 
   revalidatePath("/admin/submissions");

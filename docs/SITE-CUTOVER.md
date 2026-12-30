@@ -24,6 +24,11 @@ Both are read when the app is built, so changing one needs a new deployment.
   and robots.txt list www.*. Does not move visitors unless the first switch is also on.
   **Do not set it before www.* points at Vercel**, or visitors are sent to Squarespace.
 
+Canonical and share-card addresses, structured data, the sitemap, robots.txt, and links
+to public pages in emails, embeds and calendar feeds all come from `PUBLIC_ORIGIN` and move
+with the second switch. Admin links in emails, invites, and the Zapier callback use
+`NEXT_PUBLIC_SITE_URL`, which stays `https://app.movementinfrastructureproject.org`.
+
 Admin and sign-in stay on app.*. Background routes, `/embed`, and calendar feeds are
 answered on whichever host was asked, so existing subscriptions keep working.
 
@@ -33,7 +38,10 @@ answered on whichever host was asked, so existing subscriptions keep working.
 2. Add www.* and the bare domain to the Vercel project. Do not set a redirect between
    them in Vercel: the app does it, which keeps old links to one redirect.
 3. Point DNS at Vercel and wait until www.* is served by this app.
-4. Set both switches for Production and redeploy.
+4. Set both switches for Production and redeploy. Leave `NEXT_PUBLIC_SITE_URL` on app.*.
+   Before or with this step, outside this app: add www.* and the bare domain to the
+   Cloudflare Turnstile widget's hostnames, and to Givebutter's allowed domains if the
+   account restricts them. Supabase sign-in addresses need no change (sign-in stays on app.*).
 5. Run `node scripts/check-addresses.mjs https://www.movementinfrastructureproject.org --launch`.
 
 To undo step 4, remove `NEXT_PUBLIC_SITE_ON_WWW` and redeploy. Browsers may remember

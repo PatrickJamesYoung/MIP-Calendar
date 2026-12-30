@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatDateBadge, formatTimeRange } from "@/lib/utils";
 import type { CalendarEvent } from "@/lib/types";
 import { SmartImg } from "@/components/ui/smart-img";
+import { absoluteUrl } from "@/lib/seo/site";
 
 // Featured-events embed. Renders only events flagged is_featured=true whose
 // featured_until has not passed. Two layouts:
@@ -114,7 +115,7 @@ function ListCard({ event }: { event: CalendarEvent }) {
 
   return (
     <Link
-      href={`https://app.movementinfrastructureproject.org/e/${event.slug}`}
+      href={absoluteUrl(`/e/${event.slug}`)}
       target="_top"
       className="bg-mip-white border border-mip-gray-200 hover:border-mip-purple transition-colors p-3 flex gap-3"
       style={{ borderRadius: "var(--radius-button)" }}
@@ -208,7 +209,7 @@ function StripCard({ event }: { event: CalendarEvent }) {
 
   return (
     <Link
-      href={`https://app.movementinfrastructureproject.org/e/${event.slug}`}
+      href={absoluteUrl(`/e/${event.slug}`)}
       target="_top"
       className="snap-start shrink-0 w-72 bg-mip-white border border-mip-gray-200 hover:border-mip-purple transition-colors p-2.5 flex gap-2"
       style={{ borderRadius: "var(--radius-button)" }}

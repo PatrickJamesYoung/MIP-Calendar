@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { SpacesBrowser } from "@/app/space/spaces-browser";
+import { SITE_URL } from "@/lib/seo/site";
 
 // Iframe-embeddable version of the space selection UI. No site header,
 // no info panel — just the search, filters, grid, and sticky Continue
@@ -78,12 +79,8 @@ export default async function SpacesEmbedPage() {
   };
 
   // Absolute origin so the top-level navigation lands on the real reserve
-  // page, not on the embedder's origin. Falls back to the production URL.
-  const reserveBaseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    process.env.SITE_URL ??
-    "https://app.movementinfrastructureproject.org"
-  ).replace(/\/$/, "");
+  // page, not on the embedder's origin. Follows the public site to www.*.
+  const reserveBaseUrl = SITE_URL;
 
   return (
     <div className="mx-auto w-full px-4 py-4" style={{ maxWidth: "1200px" }}>
