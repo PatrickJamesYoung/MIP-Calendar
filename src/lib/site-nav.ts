@@ -24,6 +24,7 @@ export const NEW_SITE_ENABLED =
 /** Content pages that now live in this app rather than on Squarespace. */
 const MIGRATED_PATHS = new Set<string>([
   "/about",
+  "/calendar-submission-guidelines",
   "/contact",
   "/dc-organizing-principles",
   "/donate",
@@ -35,6 +36,14 @@ const MIGRATED_PATHS = new Set<string>([
 function content(path: string): string {
   return MIGRATED_PATHS.has(path) ? path : `${MIP_ORIGIN}${path}`;
 }
+
+/**
+ * What belongs on the Movement Calendar. Linked from the calendar and from
+ * the Submit page. The page lives on Squarespace until the new site is on.
+ */
+export const SUBMISSION_GUIDELINES_HREF = NEW_SITE_ENABLED
+  ? content("/calendar-submission-guidelines")
+  : `${MIP_ORIGIN}/calendar-submission-guidelines`;
 
 export interface NavLink {
   label: string;

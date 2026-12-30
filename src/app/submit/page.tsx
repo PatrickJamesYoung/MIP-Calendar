@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import Link from "next/link";
+import { NEW_SITE_ENABLED, SUBMISSION_GUIDELINES_HREF } from "@/lib/site-nav";
 import { SitePageHead } from "@/components/site/page-shell";
 import { SubmitForm } from "./submit-form";
 
@@ -47,6 +48,16 @@ export default async function SubmitPage() {
           an admin will review it within <strong>3 business days</strong>. You&apos;ll
           get an email confirming submission and another when it&apos;s approved.
         </p>
+        {NEW_SITE_ENABLED && (
+          <p className="mt-2">
+            <Link className="site-more" href={SUBMISSION_GUIDELINES_HREF}>
+              Calendar Submission Guidelines
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </Link>
+          </p>
+        )}
         <p className="mt-2 text-sm text-mip-gray-500">
           Fields marked * are required.
         </p>

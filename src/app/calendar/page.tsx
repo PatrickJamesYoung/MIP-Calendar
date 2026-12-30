@@ -7,7 +7,7 @@ import { CalendarShell } from "@/components/calendar-shell";
 import { createClient } from "@/lib/supabase/server";
 import { siteJsonLd } from "@/lib/seo/event";
 import { SITE_NAME, jsonLdScript } from "@/lib/seo/site";
-import { NEW_SITE_ENABLED } from "@/lib/site-nav";
+import { NEW_SITE_ENABLED, SUBMISSION_GUIDELINES_HREF } from "@/lib/site-nav";
 import { SitePageHead, wrapProps } from "@/components/site/page-shell";
 import type { CalendarEvent, OverlayCalendar } from "@/lib/types";
 
@@ -124,9 +124,9 @@ export default async function CalendarPage() {
             Know about an action or event that should be included in the
             calendar? Click here to read the{" "}
             <a
-              href="https://www.movementinfrastructureproject.org/calendar-submission-guidelines"
-              target="_blank"
-              rel="noopener noreferrer"
+              href={SUBMISSION_GUIDELINES_HREF}
+              // Another site until the new site is on, so it opens in a new tab.
+              {...(NEW_SITE_ENABLED ? {} : { target: "_blank", rel: "noopener noreferrer" })}
               className="underline hover:text-mip-purple"
               style={{ color: "var(--color-mip-purple)" }}
             >

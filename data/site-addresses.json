@@ -13,7 +13,7 @@
     {"path": "/home", "expect": "redirect", "to": "/"},
     {"path": "/borrow-gear", "expect": "redirect", "to": "/gear"},
     {"path": "/submit-an-event", "expect": "redirect", "to": "/submit"},
-    {"path": "/calendar-submission-guidelines", "expect": "redirect", "to": "/submit"},
+    {"path": "/calendar-submission-guidelines", "expect": "page"},
     {"path": "/invest", "expect": "redirect", "to": "/donate"},
     {"path": "/april-5", "expect": "gone"},
     {"path": "/unwelcoming-committee", "expect": "gone"},

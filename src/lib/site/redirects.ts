@@ -69,7 +69,6 @@ export const FIXED_RULES: ReadonlyMap<string, FixedRule> = new Map<string, Fixed
   ["/home", { to: "/" }],
   ["/borrow-gear", { to: "/gear" }],
   ["/submit-an-event", { to: "/submit" }],
-  ["/calendar-submission-guidelines", { to: "/submit" }],
   ["/invest", { to: "/donate" }],
 
   // Gone on purpose
