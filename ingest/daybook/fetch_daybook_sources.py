@@ -554,6 +554,30 @@ ALERT_DC_BASE = "https://trainingtrack.hsema.dc.gov"
 ALERT_DC_MAX_ITEMS = 12
 ALERT_DC_DETAIL_LIMIT = 320
 
+# Editorial rule: a traffic update from an earlier day (a road or lane
+# closure, a crash, a traffic advisory) is old news by the next morning and
+# is left out. The exception is anything about First Amendment activity,
+# which readers of this briefing do want to see the day after.
+_ALERT_DC_TRAFFIC = re.compile(
+    r"\b(?:road|lane|street|ramp|bridge|tunnel|highway|sidewalk)\s+closures?\b"
+    r"|\btraffic\b|\bcrash(?:es)?\b|\bcollisions?\b|\bdisabled\s+vehicles?\b|\bdetours?\b",
+    re.I,
+)
+_ALERT_DC_FIRST_AMENDMENT = re.compile(r"\bfirst\s+amendment\b", re.I)
+
+
+def _alert_dc_is_traffic(headline: str) -> bool:
+    """True for traffic updates, judged by the headline alone.
+
+    The body is not consulted: a water outage or a weather alert often
+    mentions a closed road in passing and is not a traffic update.
+    """
+    return bool(_ALERT_DC_TRAFFIC.search(headline))
+
+
+def _alert_dc_is_first_amendment(headline: str, body: str) -> bool:
+    return bool(_ALERT_DC_FIRST_AMENDMENT.search(headline) or _ALERT_DC_FIRST_AMENDMENT.search(body))
+
 
 def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> dict:
     """Extract AlertDC notices relevant to this publication.
@@ -561,8 +585,11 @@ def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> d
     Window: alerts issued on the publication date or the day before (two
     days before for the weekly edition), so a 6:15 AM briefing still shows
     what was issued overnight and yesterday. Crime alerts are skipped.
+    Traffic updates issued before the publication date are skipped too,
+    unless they are about First Amendment activity.
 
-    Returns {"items": [...], "rows_seen", "crime_skipped", "truncated"}.
+    Returns {"items": [...], "rows_seen", "crime_skipped",
+    "past_traffic_skipped", "truncated"}.
     Items are newest first, shaped as AlertDcItem:
         { headline, issued_at, url?, detail? }
 
@@ -578,6 +605,7 @@ def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> d
     soup = BeautifulSoup(html_text, "html.parser")
     rows_seen = 0
     crime_skipped = 0
+    past_traffic_skipped = 0
     items: list[dict] = []
     for tr in soup.find_all("tr"):
         link = tr.find("a", href=re.compile(r"AlertDetails/\d+"))
@@ -601,6 +629,13 @@ def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> d
         if not headline:
             continue
         body = _clean(cells[1].get_text(" "))
+        if (
+            issued.date() < pub
+            and _alert_dc_is_traffic(headline)
+            and not _alert_dc_is_first_amendment(headline, body)
+        ):
+            past_traffic_skipped += 1
+            continue
         if body.startswith(raw_title):
             body = body[len(raw_title):].strip()
         detail = re.sub(r"^\[AlertDC\]\s*", "", body).strip()
@@ -626,12 +661,14 @@ def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> d
         "items": items[:ALERT_DC_MAX_ITEMS],
         "rows_seen": rows_seen,
         "crime_skipped": crime_skipped,
+        "past_traffic_skipped": past_traffic_skipped,
         "truncated": truncated,
     }
 
 
 def fetch_alert_dc() -> FetchResult:
-    """AlertDC notices (no crime alerts) from HSEMA's public alert list."""
+    """AlertDC notices from HSEMA's public alert list (no crime alerts, no
+    earlier-day traffic updates except First Amendment activity)."""
     r = requests.get(ALERT_DC_URL, headers={"User-Agent": UA}, timeout=TIMEOUT)
     if not r.ok:
         return FetchResult(ok=False, http_status=r.status_code, error=f"http_{r.status_code}")

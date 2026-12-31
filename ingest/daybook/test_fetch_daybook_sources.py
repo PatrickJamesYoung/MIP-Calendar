@@ -404,6 +404,74 @@ def test_alert_dc_keeps_public_alerts_and_skips_crime_alerts():
     assert not any("[AlertDC]" in json.dumps(it) for it in out["items"])
 
 
+def _alert_headlines(pub: str, edition: str = "daybook", fixture: str = "alert_dc_list_2026-12-31.html"):
+    out = fds._parse_alert_dc(_fixture(fixture), publication_date=pub, edition=edition)
+    return [it["headline"] for it in out["items"]], out
+
+
+def test_alert_dc_drops_earlier_day_traffic_updates():
+    headlines, out = _alert_headlines("2026-12-29")
+    # Issued Dec 28: four traffic updates go, the two about First Amendment
+    # activity stay, and so does the notice that is not about traffic.
+    assert out["past_traffic_skipped"] == 4
+    for gone in (
+        "Final Update: Road Closure / Downed Wires (Alabama Avenue, SE)",
+        "Road Closure / Downed Wires (Alabama Avenue, SE)",
+        "Update 1: Road Closure / Utility Repairs (South Capitol Street, SE)",
+        "Lane Closures / High Standing Water (South Capitol Street, SE)",
+    ):
+        assert gone not in headlines
+    assert "DC Water Controlled Blasting Beginning January 2027" in headlines
+
+
+def test_alert_dc_keeps_earlier_day_first_amendment_traffic_updates():
+    headlines, _ = _alert_headlines("2026-12-29")
+    assert "Road Closures / First Amendment Activity (16th Street, NW)" in headlines
+    assert "Final Update: Road Closures / First Amendment Activity (16th Street, NW)" in headlines
+
+    headlines, out = _alert_headlines("2026-12-31")
+    assert out["past_traffic_skipped"] == 0
+    assert headlines == [
+        "Cold Alert for DC: 9AM Today to 9AM on 1/1",
+        "Final Update: Road Closure / First Amendment Activity (7th Street and H Street, NW)",
+        "Road Closure / First Amendment Activity (7th Street and H Street, NW)",
+        "Cold Alert for DC: 9AM Today to 9AM on 12/31",
+    ]
+
+
+def test_alert_dc_keeps_same_day_traffic_updates():
+    # Both advisories were issued on Dec 29, so the Dec 29 edition has both.
+    headlines, _ = _alert_headlines("2026-12-29")
+    assert "Traffic Advisory: 2027 DC Government Swearing-In Ceremony" in headlines
+    assert "Traffic Advisory: First Amendment Demonstrations" in headlines
+    # A day later only the First Amendment one is still shown.
+    headlines, out = _alert_headlines("2026-12-30")
+    assert "Traffic Advisory: First Amendment Demonstrations" in headlines
+    assert "Traffic Advisory: 2027 DC Government Swearing-In Ceremony" not in headlines
+    assert out["past_traffic_skipped"] == 1
+
+
+def test_alert_dc_weekly_also_drops_earlier_day_traffic_updates():
+    # The weekly looks back two days; the rule is the same.
+    headlines, out = _alert_headlines("2026-12-30", edition="weekly")
+    assert out["past_traffic_skipped"] == 5
+    assert not any("Downed Wires" in h or "Standing Water" in h or "Utility Repairs" in h for h in headlines)
+    assert "Road Closures / First Amendment Activity (16th Street, NW)" in headlines
+
+
+def test_alert_dc_traffic_is_judged_by_headline_only():
+    assert fds._alert_dc_is_traffic("Update 2: Lane Closure / Crash (I-295 Northbound)")
+    assert fds._alert_dc_is_traffic("Traffic Advisory: Rock 'n' Roll Marathon")
+    assert fds._alert_dc_is_traffic("Bridge Closure / Police Activity (14th Street Bridge)")
+    assert not fds._alert_dc_is_traffic("Water Outage / Utility Repairs (K Street, NW)")
+    assert not fds._alert_dc_is_traffic("Cold Alert for DC: 9AM Today to 9AM on 12/29")
+    assert not fds._alert_dc_is_traffic("DC Water Controlled Blasting Beginning January 2027")
+    # A water outage issued the day before stays even though it is not today's.
+    headlines, _ = _alert_headlines("2026-12-28", fixture="alert_dc_list_2026-12-28.html")
+    assert "Water Outage / Utility Repairs (K Street, NW)" in headlines
+    assert "Lane Closures / High Standing Water (South Capitol Street, SE)" in headlines
+
+
 def test_alert_dc_items_are_newest_first_with_et_timestamps_and_links():
     out = fds._parse_alert_dc(
         _fixture("alert_dc_list_2026-12-28.html"), publication_date="2026-12-28", edition="daybook"

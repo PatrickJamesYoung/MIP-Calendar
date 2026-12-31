@@ -39,6 +39,7 @@
         "url": "https://trainingtrack.hsema.dc.gov/NRss/RssFeed/AlertDetails/66106"
       }
     ],
+    "past_traffic_skipped": 0,
     "rows_seen": 20,
     "truncated": 0
   },
