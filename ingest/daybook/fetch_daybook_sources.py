@@ -555,15 +555,19 @@ ALERT_DC_MAX_ITEMS = 12
 ALERT_DC_DETAIL_LIMIT = 320
 
 # Editorial rule: a traffic update from an earlier day (a road or lane
-# closure, a crash, a traffic advisory) is old news by the next morning and
-# is left out. The exception is anything about First Amendment activity,
-# which readers of this briefing do want to see the day after.
+# closure, a crash) is old news by the next morning and is left out.
+# Two exceptions stay for as long as any other alert does:
+#   - anything about First Amendment activity, which readers of this
+#     briefing do want to see the day after;
+#   - a "Traffic Advisory", which MPD issues ahead of a planned event, so
+#     it is still news the morning after it is issued.
 _ALERT_DC_TRAFFIC = re.compile(
     r"\b(?:road|lane|street|ramp|bridge|tunnel|highway|sidewalk)\s+closures?\b"
     r"|\btraffic\b|\bcrash(?:es)?\b|\bcollisions?\b|\bdisabled\s+vehicles?\b|\bdetours?\b",
     re.I,
 )
 _ALERT_DC_FIRST_AMENDMENT = re.compile(r"\bfirst\s+amendment\b", re.I)
+_ALERT_DC_ADVANCE_ADVISORY = re.compile(r"\btraffic\s+advisory\b", re.I)
 
 
 def _alert_dc_is_traffic(headline: str) -> bool:
@@ -579,6 +583,11 @@ def _alert_dc_is_first_amendment(headline: str, body: str) -> bool:
     return bool(_ALERT_DC_FIRST_AMENDMENT.search(headline) or _ALERT_DC_FIRST_AMENDMENT.search(body))
 
 
+def _alert_dc_is_advance_advisory(headline: str) -> bool:
+    """True for a "Traffic Advisory", the notice issued ahead of a planned event."""
+    return bool(_ALERT_DC_ADVANCE_ADVISORY.search(headline))
+
+
 def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> dict:
     """Extract AlertDC notices relevant to this publication.
 
@@ -586,7 +595,8 @@ def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> d
     days before for the weekly edition), so a 6:15 AM briefing still shows
     what was issued overnight and yesterday. Crime alerts are skipped.
     Traffic updates issued before the publication date are skipped too,
-    unless they are about First Amendment activity.
+    unless they are about First Amendment activity or are advance traffic
+    advisories; those stay for the whole window, like any other alert.
 
     Returns {"items": [...], "rows_seen", "crime_skipped",
     "past_traffic_skipped", "truncated"}.
@@ -632,6 +642,7 @@ def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> d
         if (
             issued.date() < pub
             and _alert_dc_is_traffic(headline)
+            and not _alert_dc_is_advance_advisory(headline)
             and not _alert_dc_is_first_amendment(headline, body)
         ):
             past_traffic_skipped += 1
@@ -668,7 +679,8 @@ def _parse_alert_dc(html_text: str, *, publication_date: str, edition: str) -> d
 
 def fetch_alert_dc() -> FetchResult:
     """AlertDC notices from HSEMA's public alert list (no crime alerts, no
-    earlier-day traffic updates except First Amendment activity)."""
+    earlier-day traffic updates except First Amendment activity and advance
+    traffic advisories)."""
     r = requests.get(ALERT_DC_URL, headers={"User-Agent": UA}, timeout=TIMEOUT)
     if not r.ok:
         return FetchResult(ok=False, http_status=r.status_code, error=f"http_{r.status_code}")

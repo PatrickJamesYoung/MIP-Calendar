@@ -53,7 +53,7 @@ Sections appear in this order. A section with no items is left out.
 |---|---|---|
 | Weather (daily edition only) | `weather` | National Weather Service forecast and active alerts for DC (api.weather.gov, no key) |
 | Movement Calendar | `mip_calendar` | MIP calendar ICS feed (hard-required). The daily edition lists today and tomorrow under "Today" and "Tomorrow" headings; a day with no events gets no heading. The weekly edition lists the week by day. |
-| AlertDC | `alert_dc` | AlertDC list page; crime alerts skipped; publication day plus the day before; traffic updates from before the publication day skipped unless about First Amendment activity |
+| AlertDC | `alert_dc` | AlertDC list page; crime alerts skipped; publication day plus the day before; traffic updates from before the publication day skipped unless about First Amendment activity or an advance traffic advisory |
 | Congressional Press Pool | `ebbs` | Senate EBBS "Upcoming Schedule" (ebbs.senate.gov) |
 | Congressional Committee Schedule | `congress` | api.congress.gov committee meetings |
 | Supreme Court | `scotus` | The Court's per-session argument calendar PDFs |
@@ -91,9 +91,13 @@ Known limits of the sources:
 - AlertDC traffic rule: an alert counts as a traffic update when its
   headline names a road, lane, street, ramp, bridge, tunnel, highway or
   sidewalk closure, or says traffic, crash, collision, disabled vehicle
-  or detour. One issued before the publication date is left out, unless
-  its headline or text says "First Amendment". Same-day traffic updates
-  are kept. The payload records the count as `past_traffic_skipped`.
+  or detour. One issued before the publication date is left out, with
+  two exceptions that stay for the whole window like any other alert:
+  its headline or text says "First Amendment", or its headline says
+  "Traffic Advisory" (the notice MPD issues ahead of a planned event, so
+  it shows the day it is issued and the day after). Same-day traffic
+  updates are kept. The payload records the count as
+  `past_traffic_skipped`.
 - Congressional committees: titles longer than 280 characters are
   shortened in the email and link to the full listing. The fetcher looks
   up at most 40 meetings per chamber from a list filtered by update date,
