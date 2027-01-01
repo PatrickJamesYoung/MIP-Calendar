@@ -404,6 +404,89 @@ def test_alert_dc_keeps_public_alerts_and_skips_crime_alerts():
     assert not any("[AlertDC]" in json.dumps(it) for it in out["items"])
 
 
+def _alert_headlines(pub: str, edition: str = "daybook", fixture: str = "alert_dc_list_2026-12-31.html"):
+    out = fds._parse_alert_dc(_fixture(fixture), publication_date=pub, edition=edition)
+    return [it["headline"] for it in out["items"]], out
+
+
+def test_alert_dc_drops_earlier_day_traffic_updates():
+    headlines, out = _alert_headlines("2026-12-29")
+    # Issued Dec 28: four traffic updates go, the two about First Amendment
+    # activity stay, and so does the notice that is not about traffic.
+    assert out["past_traffic_skipped"] == 4
+    for gone in (
+        "Final Update: Road Closure / Downed Wires (Alabama Avenue, SE)",
+        "Road Closure / Downed Wires (Alabama Avenue, SE)",
+        "Update 1: Road Closure / Utility Repairs (South Capitol Street, SE)",
+        "Lane Closures / High Standing Water (South Capitol Street, SE)",
+    ):
+        assert gone not in headlines
+    assert "DC Water Controlled Blasting Beginning January 2027" in headlines
+
+
+def test_alert_dc_keeps_earlier_day_first_amendment_traffic_updates():
+    headlines, _ = _alert_headlines("2026-12-29")
+    assert "Road Closures / First Amendment Activity (16th Street, NW)" in headlines
+    assert "Final Update: Road Closures / First Amendment Activity (16th Street, NW)" in headlines
+
+    headlines, out = _alert_headlines("2026-12-31")
+    assert out["past_traffic_skipped"] == 0
+    assert headlines == [
+        "Cold Alert for DC: 9AM Today to 9AM on 1/1",
+        "Final Update: Road Closure / First Amendment Activity (7th Street and H Street, NW)",
+        "Road Closure / First Amendment Activity (7th Street and H Street, NW)",
+        "Cold Alert for DC: 9AM Today to 9AM on 12/31",
+    ]
+
+
+def test_alert_dc_keeps_same_day_traffic_updates():
+    # The standing-water lane closure was issued on Dec 28 itself.
+    headlines, out = _alert_headlines("2026-12-28", fixture="alert_dc_list_2026-12-28.html")
+    assert "Lane Closures / High Standing Water (South Capitol Street, SE)" in headlines
+    assert out["past_traffic_skipped"] == 0
+
+
+def test_alert_dc_keeps_advance_traffic_advisories_for_a_second_day():
+    swearing_in = "Traffic Advisory: 2027 DC Government Swearing-In Ceremony"
+    demonstrations = "Traffic Advisory: First Amendment Demonstrations"
+    # Issued Dec 29: shown that day and the next.
+    for pub in ("2026-12-29", "2026-12-30"):
+        headlines, _ = _alert_headlines(pub)
+        assert swearing_in in headlines
+        assert demonstrations in headlines
+    _, out = _alert_headlines("2026-12-30")
+    assert out["past_traffic_skipped"] == 0
+    # On the third day they are outside the window, like any other alert.
+    headlines, _ = _alert_headlines("2026-12-31")
+    assert swearing_in not in headlines
+    assert demonstrations not in headlines
+
+
+def test_alert_dc_weekly_also_drops_earlier_day_traffic_updates():
+    # The weekly looks back two days; the rule is the same.
+    headlines, out = _alert_headlines("2026-12-30", edition="weekly")
+    assert out["past_traffic_skipped"] == 4
+    assert not any("Downed Wires" in h or "Standing Water" in h or "Utility Repairs" in h for h in headlines)
+    assert "Road Closures / First Amendment Activity (16th Street, NW)" in headlines
+    assert "Traffic Advisory: 2027 DC Government Swearing-In Ceremony" in headlines
+
+
+def test_alert_dc_traffic_is_judged_by_headline_only():
+    assert fds._alert_dc_is_traffic("Update 2: Lane Closure / Crash (I-295 Northbound)")
+    assert fds._alert_dc_is_traffic("Traffic Advisory: Rock 'n' Roll Marathon")
+    assert fds._alert_dc_is_traffic("Bridge Closure / Police Activity (14th Street Bridge)")
+    assert fds._alert_dc_is_advance_advisory("Traffic Advisory: Rock 'n' Roll Marathon")
+    assert fds._alert_dc_is_advance_advisory("Update 1: Traffic Advisory: Rock 'n' Roll Marathon")
+    assert not fds._alert_dc_is_advance_advisory("Road Closure / Traffic Signal Outage (K Street, NW)")
+    assert not fds._alert_dc_is_traffic("Water Outage / Utility Repairs (K Street, NW)")
+    assert not fds._alert_dc_is_traffic("Cold Alert for DC: 9AM Today to 9AM on 12/29")
+    assert not fds._alert_dc_is_traffic("DC Water Controlled Blasting Beginning January 2027")
+    # A water outage issued the day before stays even though it is not today's.
+    headlines, _ = _alert_headlines("2026-12-28", fixture="alert_dc_list_2026-12-28.html")
+    assert "Water Outage / Utility Repairs (K Street, NW)" in headlines
+    assert "Lane Closures / High Standing Water (South Capitol Street, SE)" in headlines
+
+
 def test_alert_dc_items_are_newest_first_with_et_timestamps_and_links():
     out = fds._parse_alert_dc(
         _fixture("alert_dc_list_2026-12-28.html"), publication_date="2026-12-28", edition="daybook"
