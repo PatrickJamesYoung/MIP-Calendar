@@ -1,4 +1,5 @@
 import { createPublicClient } from "@/lib/supabase/public";
+import { weekWindow } from "./this-week";
 
 /**
  * Data for the homepage. Everything is read with the anonymous key, so only
@@ -9,8 +10,7 @@ import { createPublicClient } from "@/lib/supabase/public";
 
 export const HOME_TIME_ZONE = "America/New_York";
 
-/** How far ahead "This Week in DC" looks, and how many events it lists. */
-export const HOME_WEEK_DAYS = 7;
+/** How many events "This Week in DC" lists. */
 export const HOME_WEEK_LIMIT = 10;
 
 /** The most featured events the bar under the hero steps through. */
@@ -176,7 +176,7 @@ export interface HomeData {
 
 export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
   const supabase = createPublicClient();
-  const until = new Date(now.getTime() + HOME_WEEK_DAYS * 24 * 60 * 60 * 1000);
+  const { end } = weekWindow(now);
 
   const [eventsRes, featuredRes, gearRes, spacesRes] = await Promise.all([
     supabase
@@ -188,7 +188,7 @@ export async function loadHomeData(now: Date = new Date()): Promise<HomeData> {
       .eq("status", "published")
       .eq("overlay_calendar.slug", "movement")
       .gte("starts_at", now.toISOString())
-      .lt("starts_at", until.toISOString())
+      .lt("starts_at", end)
       .order("starts_at", { ascending: true })
       .limit(HOME_WEEK_LIMIT),
     // Same rule as the calendar's own Featured list: published, still to

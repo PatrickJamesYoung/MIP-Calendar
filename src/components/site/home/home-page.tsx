@@ -109,9 +109,9 @@ export async function HomePage() {
               to take bold action.
             </p>
             <p className="home-cta">
-              <a className="site-btn site-btn-solid" href="#week">
+              <Link className="site-btn site-btn-solid" href="/this-week">
                 See This Week <Arrow />
-              </a>
+              </Link>
             </p>
           </div>
           <HeroMotionToggle />
@@ -225,7 +225,7 @@ export async function HomePage() {
                 <p className="home-add">
                   {moreThisWeek > 0 && (
                     <>
-                      <Link href="/calendar">
+                      <Link href="/this-week">
                         {moreThisWeek} more {moreThisWeek === 1 ? "event" : "events"} this week
                       </Link>{" "}
                       on the calendar.{" "}

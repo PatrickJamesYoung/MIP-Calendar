@@ -80,6 +80,7 @@ export default function CalendarPage() {
       {/* Intro copy — mirrors the intro on movementinfrastructureproject.org/calendar */}
       {NEW_SITE_ENABLED && (
         <SitePageHead id="calendar-title" lines={["Movement", "Calendar"]}>
+          <Link href="/this-week" className="site-btn">This Week</Link>
           <Link href="/subscribe" className="site-btn site-btn-solid">
             <CalendarPlus className="h-4 w-4" aria-hidden />
             Subscribe to the Calendar
