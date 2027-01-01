@@ -214,7 +214,7 @@ describe("weather", () => {
   it("leads the daily email with the forecast, conditions, alerts, and outlook", () => {
     const html = renderEmailHtml(build("daybook").composition);
     expect(html.indexOf(">Weather</h2>")).toBeLessThan(html.indexOf(">Movement Calendar</h2>"));
-    expect(html).toContain("<strong>LIGHT RAIN.</strong> Rain. Cloudy, with a high near 46.");
+    expect(html).toContain("<strong>Light Rain.</strong> Rain. Cloudy, with a high near 46.");
     expect(html).toContain("<strong>46° / 37°</strong>");
     expect(html).toContain(">High / Low</div>");
     expect(html).toMatch(/<strong>NW [^<]+<\/strong><div[^>]*>Wind<\/div>/);
@@ -277,7 +277,7 @@ describe("weather", () => {
     const html = renderEmailHtml(
       build("daybook", MONDAY, { weather: { ok: true, payload: { items: [night] } } }).composition,
     );
-    expect(html).toContain("<strong>MOSTLY CLEAR.</strong>");
+    expect(html).toContain("<strong>Mostly Clear.</strong>");
     expect(html).toMatch(/<strong>37°<\/strong><div[^>]*>Low<\/div>/);
     expect(html).not.toContain("46°");
     expect(html).not.toContain(">High");
@@ -395,10 +395,10 @@ describe("rendered email", () => {
   });
 
   it("uses the card layout with the brand colors and no header block", () => {
-    expect(html).toContain('bgcolor="#f7f7f7"');
-    expect(html).toContain("border-bottom:3px solid #C5E629");
-    expect(html).toContain("font-family:'Montserrat',Arial,Helvetica,sans-serif");
-    expect(html).toContain('bgcolor="#0E0E0E"');
+    // MIP style guide, December 2026: Pale Tint page, Chartreuse rule, Ink footer.
+    expect(html).toContain('bgcolor="#F7F5FC"');
+    expect(html).toContain("border-bottom:3px solid #C2E812");
+    expect(html).toContain('bgcolor="#1B1236"');
     expect(html).toContain(">DC Daybook</div>");
     // Buttondown supplies the header, so the first thing in the body is a section card.
     expect(html.indexOf("<h2")).toBeLessThan(html.indexOf("DC Daybook</div>"));
@@ -410,9 +410,37 @@ describe("rendered email", () => {
     }
   });
 
+  it("follows the MIP style guide: Work Sans, Title Case, palette colors only", () => {
+    const withNote = renderEmailHtml({
+      ...built.composition,
+      note: { headline: "A Note", body: "Text", button_label: "Read More", button_url: "https://example.org" },
+    });
+    // Royal Violet, Chartreuse, Ink, White, Pale Tint, Lavender and Pink from the
+    // guide, plus the website's muted text, rule and on-dark text.
+    const palette = new Set([
+      "#3d2877", "#c2e812", "#1b1236", "#ffffff", "#f7f5fc", "#a595d0", "#e60086", "#5b546e", "#e0dbee", "#d9d3ea",
+    ]);
+    for (const out of [html, withNote]) {
+      expect(out).toContain("family=Work+Sans:wght@400;600;700;800");
+      expect(out).toContain("font-family:'Work Sans',Arial,Helvetica,sans-serif");
+      expect(out).not.toContain("Montserrat");
+      // Headings and labels are Title Case, not tracked capitals.
+      expect(out).not.toMatch(/text-transform|letter-spacing/);
+      const colors = out.match(/(?:color:|solid |bgcolor=")#[0-9a-fA-F]{3,8}/g) ?? [];
+      expect(colors.length).toBeGreaterThan(20);
+      for (const c of colors) expect(palette, c).toContain(c.slice(c.indexOf("#")).toLowerCase());
+      // Text on Chartreuse is Royal Violet or Ink, never white.
+      expect(out).not.toMatch(/background-color:#C2E812;color:#ffffff/i);
+    }
+    // Headings are Royal Violet ExtraBold; the note's button is a Royal Violet pill with a white label.
+    expect(html).toMatch(/<h2 style="margin:0;font-family:'Work Sans',[^"]*font-weight:800;[^"]*color:#3D2877">Weather<\/h2>/);
+    expect(withNote).toMatch(/bgcolor="#3D2877" style="background-color:#3D2877;border-radius:999px">/);
+  });
+
   it("marks each committee meeting with its chamber", () => {
-    expect(html).toMatch(/background-color:#1663a2;[^>]*>Senate<\/span>/);
-    expect(html).toMatch(/background-color:#0E0E0E;[^>]*>House<\/span>/);
+    expect(html).toMatch(/background-color:#3D2877;color:#ffffff;[^>]*>Senate<\/span>/);
+    // Text on Chartreuse is Royal Violet, never white.
+    expect(html).toMatch(/background-color:#C2E812;color:#3D2877;[^>]*>House<\/span>/);
   });
 
   it("catches a card heading with nothing under it", () => {
@@ -447,7 +475,9 @@ describe("rendered email", () => {
 });
 
 describe("Movement Calendar in the daily edition", () => {
-  const BAND = 'bgcolor="#f4f4f4"';
+  // A day band: a Pale Tint cell with the band's own padding (the weather
+  // cards use the same tint, with different padding).
+  const BAND = 'bgcolor="#F7F5FC" style="background-color:#F7F5FC;padding:6px 10px;';
   const ev = (title: string, start: string) => ({ title, start });
   const render = (items: Record<string, unknown>[], date = MONDAY, edition: "daybook" | "weekly" = "daybook") => {
     // Only the Movement Calendar has items, so every band in the output is its own.
@@ -458,7 +488,7 @@ describe("Movement Calendar in the daily edition", () => {
     return { built, html: renderEmailHtml(built.composition), items };
   };
   const bands = (html: string) =>
-    [...html.matchAll(/<td[^>]*bgcolor="#f4f4f4"[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
+    [...html.matchAll(/<td[^>]*bgcolor="#F7F5FC" style="background-color:#F7F5FC;padding:6px 10px;[^>]*>([^<]*)<\/td>/g)].map((m) => m[1]);
 
   it("puts today's and tomorrow's events under their own headings", () => {
     const { built, html, items } = render([

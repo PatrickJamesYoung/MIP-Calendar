@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowLeft, Mail } from "lucide-react";
+import { SitePageHead } from "@/components/site/page-shell";
 import type { DaybookPageData } from "@/lib/daybook/public-data";
+import { NEW_SITE_ENABLED } from "@/lib/site-nav";
 import {
   editionHeading,
   editionName,
@@ -13,7 +15,15 @@ import {
 /**
  * The public Daybook: the latest (or a chosen) edition, a sign-up button and
  * the archive. Used by /daybook and, without the page title, by /embed/daybook.
+ *
+ * With the new site switched on it follows the MIP style guide (December
+ * 2026) the way the other pages do: the stacked title on the chartreuse band,
+ * Royal Violet headlines in Title Case, pill buttons and the Pale Tint side
+ * column. Otherwise it keeps the look it had.
  */
+const LEDE =
+  "A morning briefing for organizers in Washington, DC: movement actions and events, Congress, the courts, the White House and local government. New each weekday morning, with a Weekly Planner on Sundays.";
+
 export function DaybookPublicView({
   data,
   basePath,
@@ -25,6 +35,93 @@ export function DaybookPublicView({
   embedded?: boolean;
 }) {
   const { editions, current, html, isLatest } = data;
+
+  if (NEW_SITE_ENABLED) {
+    return (
+      <>
+        {!embedded && (
+          <SitePageHead lines={["DC", "Daybook"]} lede={LEDE}>
+            <SignupButton variant="solid" />
+          </SitePageHead>
+        )}
+        <div className="site-bar daybook-body">
+          {/* The archive sits beside the edition on wide screens and below it
+              on narrow ones, where this link jumps to it. */}
+          <div className={`daybook-jump${embedded ? "" : " daybook-jump-narrow"}`}>
+            {embedded && <SignupButton />}
+            <a href="#archive" className="site-more daybook-jump-narrow">
+              Browse the Archive
+            </a>
+          </div>
+
+          <div className="daybook-grid">
+            <main className="min-w-0">
+              {current && html ? (
+                <article aria-labelledby="edition-heading">
+                  <div className="mb-4">
+                    {!isLatest && (
+                      <Link href={basePath} className="site-more mb-1">
+                        <ArrowLeft className="h-4 w-4" aria-hidden />
+                        Latest Update
+                      </Link>
+                    )}
+                    <div className="daybook-label">
+                      {isLatest ? "Latest Update" : "From the Archive"} · {editionName(current.edition)}
+                    </div>
+                    <h2 id="edition-heading" className="site-hl mt-1">
+                      {editionHeading(current)}
+                    </h2>
+                  </div>
+                  {/* The stored edition, checked against an allowlist in lib/daybook/public.ts. */}
+                  <div className="daybook-edition daybook-frame" dangerouslySetInnerHTML={{ __html: html }} />
+                  <div className="daybook-signup">
+                    <h3>Want the Daybook in Your Inbox?</h3>
+                    <SignupButton />
+                  </div>
+                </article>
+              ) : (
+                <div className="daybook-signup">
+                  <h2 className="site-hl">The First Update is on its Way</h2>
+                  <p>New updates are posted here each weekday morning. Sign up to get them by email.</p>
+                  {!embedded && <SignupButton />}
+                </div>
+              )}
+            </main>
+
+            <aside id="archive" aria-labelledby="archive-heading" className="page-side daybook-archive scroll-mt-6">
+              <h2 id="archive-heading" className="page-side-heading">
+                Archive
+              </h2>
+              {editions.length === 0 ? (
+                <p className="site-fine mt-2">Past updates will be listed here.</p>
+              ) : (
+                <nav aria-label="Past updates">
+                  {groupByMonth(editions).map((m, i, months) => (
+                    <details
+                      key={m.month}
+                      open={i < 2 || i === months.findIndex((x) => x.items.some((e) => e === current))}
+                    >
+                      <summary>{m.month}</summary>
+                      <ul>
+                        {m.items.map((e) => (
+                          <li key={`${e.date}-${e.edition}`}>
+                            <Link href={`${basePath}/${e.date}`} aria-current={e === current ? "page" : undefined}>
+                              {shortDate(e.date)}
+                              {e.edition === "weekly" && <span>Weekly Planner</span>}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ))}
+                </nav>
+              )}
+            </aside>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="mx-auto w-full px-4 sm:px-6 pb-12" style={{ maxWidth: "1040px" }}>
@@ -111,7 +208,22 @@ export function DaybookPublicView({
   );
 }
 
-function SignupButton() {
+function SignupButton({ variant }: { variant?: "solid" }) {
+  if (NEW_SITE_ENABLED) {
+    // Pill buttons from the style guide: Royal Violet with a white label on
+    // the chartreuse title band, chartreuse with a violet outline elsewhere.
+    return (
+      <a
+        href={SIGNUP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={variant === "solid" ? "site-btn site-btn-solid" : "site-btn"}
+      >
+        <Mail className="h-4 w-4" aria-hidden />
+        Get the Daybook by Email
+      </a>
+    );
+  }
   return (
     <a
       href={SIGNUP_URL}

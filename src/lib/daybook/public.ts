@@ -163,8 +163,10 @@ export function webHtml(rendered: string): WebHtmlResult {
   if (opens !== checked) return { ok: false, reason: "unparsed_markup" };
 
   const html = body
-    // The email asks for 'Montserrat' by name; the app ships it under a
-    // generated name exposed as a CSS variable.
+    // The email asks for 'Work Sans' by name; the app ships it under a
+    // generated name exposed as a CSS variable. Editions stored before the
+    // December 2026 style guide ask for 'Montserrat' in their headings.
+    .replace(/'Work Sans',/g, "var(--font-work-sans-text),'Work Sans',")
     .replace(/'Montserrat',/g, "var(--font-montserrat),'Montserrat',")
     // Open links in a new tab so they also work inside an embedded frame.
     .replace(/<a\s/g, '<a target="_blank" rel="noopener noreferrer" ');
