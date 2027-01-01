@@ -5,9 +5,10 @@
  * email-safe HTML. Empty sections are dropped (Patrick's preference:
  * omit non-substantive sections rather than showing "N/A").
  *
- * Layout: the MIP card design. A light gray page, one white card per
- * section with a chartreuse rule under an uppercase Montserrat heading,
- * a blue time column, and a black footer. A special note for the day, if
+ * Layout: the MIP card design in the December 2026 style guide's colors
+ * and type. A Pale Tint page, one white card per section with a Chartreuse
+ * rule under a Royal Violet Work Sans heading in Title Case, a Royal Violet
+ * time column, and an Ink footer. A special note for the day, if
  * an admin wrote one, sits above the first section. There is no header block;
  * Buttondown supplies the publication header. Email clients are strict,
  * so this is tables with inline styles only, and every colored cell
@@ -31,38 +32,47 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
 export const MOVEMENT_CALENDAR_URL = "https://calendar.movementinfrastructureproject.org";
 export const WH_POOL_REPORT_URL = "https://www.forth.news/whpool/Cbva3YjK27VrM6642eary";
 
-/** Brand colors. Meta text is #666666 rather than #888888 so small gray text stays readable on white. */
+/**
+ * Brand colors, from the MIP style guide (December 2026): Royal Violet and
+ * Chartreuse are the primaries, Ink is for text and the footer, Pale Tint for
+ * backgrounds, Lavender a soft accent, Pink for highlight blocks only.
+ * Text on Chartreuse is always Royal Violet or Ink, never white.
+ * `muted` is Ink at reduced strength (the website's --mip-muted); it keeps
+ * small text at 7:1 on white. `onDark` is the website's --mip-on-dark.
+ */
 export const BRAND = {
-  page: "#f7f7f7",
+  page: "#F7F5FC",
   card: "#ffffff",
-  accent: "#C5E629",
-  blue: "#1663a2",
-  ink: "#111111",
-  sub: "#555555",
-  meta: "#666666",
-  band: "#f4f4f4",
-  rule: "#eeeeee",
-  footer: "#0E0E0E",
-  footerMeta: "#888888",
-  alert: "#c62828",
-  alertBg: "#fdecea",
+  accent: "#C2E812",
+  violet: "#3D2877",
+  ink: "#1B1236",
+  muted: "#5b546e",
+  band: "#F7F5FC",
+  rule: "#e0dbee",
+  lavender: "#A595D0",
+  footer: "#1B1236",
+  onDark: "#d9d3ea",
+  alert: "#E60086",
+  alertBg: "#F7F5FC",
 } as const;
 
-const BODY_FONT = "Arial,Helvetica,sans-serif";
-// Montserrat loads where the mail client allows web fonts; elsewhere the
-// heading falls back to bold Arial.
-const HEAD_FONT = "'Montserrat',Arial,Helvetica,sans-serif";
+// Work Sans for everything: headlines ExtraBold 800, subheads Bold 700,
+// buttons and labels SemiBold 600, body Regular 400. It loads where the mail
+// client allows web fonts; elsewhere the text falls back to Arial, which
+// draws 600 and up as bold.
+const BODY_FONT = "'Work Sans',Arial,Helvetica,sans-serif";
+const HEAD_FONT = BODY_FONT;
 const FONT_LINK =
-  '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">';
+  '<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">';
 
-const LINK_STYLE = `color:${BRAND.blue}`;
+const LINK_STYLE = `color:${BRAND.violet}`;
 const TABLE = 'role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"';
 const CARD_BG = `bgcolor="${BRAND.card}"`;
 const cardCell = (style: string) => `${CARD_BG} style="background-color:${BRAND.card};${style}"`;
 
-/** Small uppercase Montserrat label (day bands, outlook cards, footer). */
-const labelStyle = (size: number, color: string) =>
-  `font-family:${HEAD_FONT};font-weight:900;font-size:${size}px;line-height:1.3;letter-spacing:0.06em;text-transform:uppercase;color:${color}`;
+/** Work Sans heading or label in Title Case (section titles, day bands, outlook cards, footer). */
+const labelStyle = (size: number, color: string, weight: 600 | 700 | 800 = 700) =>
+  `font-family:${HEAD_FONT};font-weight:${weight};font-size:${size}px;line-height:1.3;color:${color}`;
 
 /**
  * One section card. `body` is one or more complete <tr> rows. Returns ""
@@ -71,12 +81,12 @@ const labelStyle = (size: number, color: string) =>
 function section(title: string, body: string, subheading = ""): string {
   if (!body.trim()) return "";
   const sub = subheading
-    ? `<tr><td ${cardCell(`padding:10px 20px 2px;font-family:${BODY_FONT};font-size:12px;line-height:1.45;color:${BRAND.sub}`)}>${subheading}</td></tr>`
+    ? `<tr><td ${cardCell(`padding:10px 20px 2px;font-family:${BODY_FONT};font-size:12px;line-height:1.45;color:${BRAND.muted}`)}>${subheading}</td></tr>`
     : "";
   return (
     `<table ${TABLE}>` +
-    `<tr><td ${cardCell(`border-bottom:3px solid ${BRAND.accent};padding:14px 20px 11px`)}>` +
-    `<h2 style="margin:0;${labelStyle(14, BRAND.ink)};letter-spacing:0.08em">${esc(title)}</h2></td></tr>` +
+    `<tr><td ${cardCell(`border-bottom:3px solid ${BRAND.accent};padding:14px 20px 10px`)}>` +
+    `<h2 style="margin:0;${labelStyle(19, BRAND.violet, 800)}">${esc(title)}</h2></td></tr>` +
     sub +
     body +
     `<tr><td ${cardCell("height:8px;font-size:0;line-height:0")}>&nbsp;</td></tr>` +
@@ -149,7 +159,8 @@ function dayOf(value: string | null | undefined): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : etDate(value);
 }
 
-type Pill = { label: string; color: string };
+/** A small tag before a title. `text` is the label color that is readable on `color`. */
+type Pill = { label: string; color: string; text: string };
 
 /** One line in a section, before layout. All text is unescaped here. */
 type Row = {
@@ -168,24 +179,24 @@ type Row = {
 
 function rowHtml(row: Row, showTime: boolean): string {
   const title = row.url
-    ? `<a href="${esc(row.url)}" style="${LINK_STYLE};text-decoration:none;font-weight:bold">${esc(row.title)}</a>`
-    : `<strong>${esc(row.title)}</strong>`;
+    ? `<a href="${esc(row.url)}" style="${LINK_STYLE};text-decoration:none;font-weight:600">${esc(row.title)}</a>`
+    : `<span style="font-weight:600">${esc(row.title)}</span>`;
   const pill = row.pill
-    ? `<span style="display:inline-block;background-color:${row.pill.color};color:#ffffff;font-family:${BODY_FONT};font-size:10px;font-weight:bold;letter-spacing:0.04em;text-transform:uppercase;padding:2px 7px;border-radius:3px">${esc(row.pill.label)}</span> `
+    ? `<span style="display:inline-block;background-color:${row.pill.color};color:${row.pill.text};font-family:${BODY_FONT};font-size:11px;line-height:1.3;font-weight:600;padding:2px 9px;border-radius:999px">${esc(row.pill.label)}</span> `
     : "";
   const meta = (row.meta ?? [])
     .filter((m): m is string => Boolean(m))
-    .map((m) => `<div style="font-size:12px;line-height:1.45;color:${BRAND.meta};margin-top:2px">${esc(m)}</div>`)
+    .map((m) => `<div style="font-size:12px;line-height:1.45;color:${BRAND.muted};margin-top:2px">${esc(m)}</div>`)
     .join("");
   const content =
     `<td valign="top" style="padding:7px 0;font-family:${BODY_FONT};font-size:14px;line-height:1.4;color:${BRAND.ink}">` +
     `${pill}${title}${meta}</td>`;
   if (!showTime) return `<tr>${content}</tr>`;
   const note = row.timeNote
-    ? `<div style="font-size:11px;font-weight:normal;color:${BRAND.meta};margin-top:2px">${esc(row.timeNote)}</div>`
+    ? `<div style="font-size:11px;font-weight:normal;color:${BRAND.muted};margin-top:2px">${esc(row.timeNote)}</div>`
     : "";
   return (
-    `<tr><td width="110" valign="top" style="width:110px;padding:7px 12px 7px 0;font-family:${BODY_FONT};font-size:14px;line-height:1.4;font-weight:bold;color:${BRAND.blue}">` +
+    `<tr><td width="110" valign="top" style="width:110px;padding:7px 12px 7px 0;font-family:${BODY_FONT};font-size:14px;line-height:1.4;font-weight:600;color:${BRAND.violet}">` +
     `${esc(row.time)}${note}</td>${content}</tr>`
   );
 }
@@ -243,7 +254,7 @@ function renderRows(rows: Row[], edition: DaybookEdition, dailyBand?: BandLabel)
       const band = bandFor(day, days.length);
       if (band) {
         lines.push(
-          `<tr><td${span} bgcolor="${BRAND.band}" style="background-color:${BRAND.band};padding:6px 10px;${labelStyle(11, "#333333")}">` +
+          `<tr><td${span} bgcolor="${BRAND.band}" style="background-color:${BRAND.band};padding:6px 10px;${labelStyle(13, BRAND.violet)}">` +
           `${esc(band)}</td></tr>`,
         );
       }
@@ -265,7 +276,7 @@ const NOTE_INLINE =
 
 function noteInline(text: string, inBold = false): string {
   const link = (href: string, label: string) =>
-    `<a href="${esc(href)}" style="${LINK_STYLE};font-weight:bold">${esc(label)}</a>`;
+    `<a href="${esc(href)}" style="${LINK_STYLE};font-weight:600">${esc(label)}</a>`;
   let out = "";
   let last = 0;
   for (const m of text.matchAll(NOTE_INLINE)) {
@@ -301,17 +312,17 @@ export function renderNoteBlock(note: SpecialNote): string {
     .map((p, i) => `<div style="margin:${i === 0 ? "0" : "12px 0 0"}">${p}</div>`)
     .join("");
   const headline = note.headline
-    ? `<div style="font-family:${HEAD_FONT};font-weight:700;font-size:18px;line-height:1.3;color:${BRAND.ink};margin:0 0 8px">${esc(note.headline)}</div>`
+    ? `<div style="font-family:${HEAD_FONT};font-weight:800;font-size:19px;line-height:1.3;color:${BRAND.violet};margin:0 0 8px">${esc(note.headline)}</div>`
     : "";
   const button = note.button_label && note.button_url
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px"><tr>` +
-      `<td bgcolor="${BRAND.blue}" style="background-color:${BRAND.blue};border-radius:4px">` +
-      `<a href="${esc(note.button_url)}" style="display:inline-block;padding:10px 20px;font-family:${BODY_FONT};font-size:14px;line-height:1.3;font-weight:bold;color:#ffffff;text-decoration:none">${esc(note.button_label)}</a>` +
+      `<td bgcolor="${BRAND.violet}" style="background-color:${BRAND.violet};border-radius:999px">` +
+      `<a href="${esc(note.button_url)}" style="display:inline-block;padding:11px 24px;font-family:${BODY_FONT};font-size:14px;line-height:1.3;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px">${esc(note.button_label)}</a>` +
       `</td></tr></table>`
     : "";
   return (
     `<table ${TABLE}>` +
-    `<tr><td ${cardCell(`border-left:4px solid ${BRAND.blue};padding:16px 20px 18px;font-family:${BODY_FONT};font-size:15px;line-height:1.55;color:${BRAND.ink}`)}>` +
+    `<tr><td ${cardCell(`border-left:4px solid ${BRAND.violet};padding:16px 20px 18px;font-family:${BODY_FONT};font-size:15px;line-height:1.55;color:${BRAND.ink}`)}>` +
     `${headline}${body}${button}</td></tr>` +
     `<tr><td height="12" style="height:12px;font-size:0;line-height:0">&nbsp;</td></tr>` +
     `</table>`
@@ -336,10 +347,13 @@ export function renderNotePreviewHtml(note: SpecialNote): string {
   return shell(renderNoteBlock(note));
 }
 
-const CHAMBER_PILL: Record<"house" | "senate" | "joint", string> = {
-  house: BRAND.footer,
-  senate: BRAND.blue,
-  joint: BRAND.sub,
+// Chamber tags use palette colors only, each with a label color that is
+// readable on it: white on Royal Violet, Royal Violet on Chartreuse (never
+// white), Ink on Lavender.
+const CHAMBER_PILL: Record<"house" | "senate" | "joint", { color: string; text: string }> = {
+  house: { color: BRAND.accent, text: BRAND.violet },
+  senate: { color: BRAND.violet, text: "#ffffff" },
+  joint: { color: BRAND.lavender, text: BRAND.ink },
 };
 
 export function renderEmailHtml(comp: DaybookComposition): string {
@@ -419,7 +433,7 @@ export function renderEmailHtml(comp: DaybookComposition): string {
   parts.push(section("Congressional Committee Schedule", renderRows(comp.congress.map((it): Row => ({
     day: dayOf(it.start),
     time: timeLabel(it.start),
-    pill: { label: chamberLabel(it.chamber), color: CHAMBER_PILL[it.chamber] },
+    pill: { label: chamberLabel(it.chamber), ...CHAMBER_PILL[it.chamber] },
     title: clip(it.title, CONGRESS_TITLE_LIMIT),
     url: it.url,
     meta: [[committeeLabel(it.chamber, it.committee), it.room].filter(Boolean).join(" · ")],
@@ -463,8 +477,8 @@ export function renderEmailHtml(comp: DaybookComposition): string {
 
   const footer =
     `<table ${TABLE}><tr><td bgcolor="${BRAND.footer}" style="background-color:${BRAND.footer};padding:18px 20px">` +
-    `<div style="${labelStyle(13, BRAND.accent)};letter-spacing:0.08em">${ed === "weekly" ? "DC Weekly Planner" : "DC Daybook"}</div>` +
-    `<div style="font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:${BRAND.footerMeta};margin-top:4px">Movement Infrastructure Project</div>` +
+    `<div style="${labelStyle(16, BRAND.accent, 800)}">${ed === "weekly" ? "DC Weekly Planner" : "DC Daybook"}</div>` +
+    `<div style="font-family:${BODY_FONT};font-size:12px;line-height:1.5;color:${BRAND.onDark};margin-top:4px">Movement Infrastructure Project</div>` +
     `</td></tr></table>`;
 
   return shell(parts.filter(Boolean).join("") + footer);
@@ -547,7 +561,8 @@ function renderWeather(w: WeatherForecast): string {
     out.push(`<tr><td ${cardCell("padding:12px 20px 0")}><table ${TABLE}>${banners}</table></td></tr>`);
   }
 
-  const lead = w.headline.replace(/[.\s]+$/, "").toUpperCase();
+  // The forecast's own short headline ("Mostly Sunny"), in the case NWS wrote it.
+  const lead = w.headline.replace(/[.\s]+$/, "");
   out.push(textRow(`<strong>${esc(lead)}.</strong>${w.detail ? ` ${esc(w.detail)}` : ""}`));
 
   // precip_pct is not shown: the NWS sentence above already states the
@@ -563,8 +578,8 @@ function renderWeather(w: WeatherForecast): string {
   if (w.sunset) stats.push([w.sunset, "Sunset"]);
   if (stats.length > 0) {
     const cells = stats.map(([value, label], i) =>
-      `<td align="center" valign="top" ${cardCell(`padding:8px 6px;font-family:${BODY_FONT};font-size:13px;line-height:1.35;color:${BRAND.ink}${i > 0 ? `;border-left:1px solid ${BRAND.rule}` : ""}`)}>` +
-      `<strong>${esc(value)}</strong><div style="font-size:11px;color:${BRAND.meta}">${esc(label)}</div></td>`,
+      `<td align="center" valign="top" ${cardCell(`padding:8px 4px;font-family:${BODY_FONT};font-size:13px;line-height:1.35;color:${BRAND.ink}${i > 0 ? `;border-left:1px solid ${BRAND.rule}` : ""}`)}>` +
+      `<strong>${esc(value)}</strong><div style="font-size:11px;color:${BRAND.muted}">${esc(label)}</div></td>`,
     ).join("");
     out.push(
       `<tr><td ${cardCell("padding:4px 20px 6px")}><table ${TABLE} style="border-top:1px solid ${BRAND.rule};border-bottom:1px solid ${BRAND.rule}"><tr>${cells}</tr></table></td></tr>`,
@@ -582,10 +597,10 @@ function renderWeather(w: WeatherForecast): string {
       return (
         (i > 0 ? `<td width="6" style="width:6px;font-size:0;line-height:0">&nbsp;</td>` : "") +
         `<td width="${width}%" align="center" valign="top" bgcolor="${BRAND.page}" style="background-color:${BRAND.page};padding:12px 8px;font-family:${BODY_FONT};font-size:13px;line-height:1.4;color:${BRAND.ink}">` +
-        `<div style="${labelStyle(11, BRAND.sub)}">${esc(o.label)}</div>` +
+        `<div style="${labelStyle(13, BRAND.violet)}">${esc(o.label)}</div>` +
         (icon ? `<div style="font-size:22px;line-height:1.3;margin-top:4px">${icon}</div>` : "") +
-        `<div style="font-weight:bold;margin-top:2px">${esc(temps)}</div>` +
-        `<div style="font-size:12px;color:${BRAND.meta};margin-top:2px">${esc(o.summary)}</div></td>`
+        `<div style="font-weight:600;margin-top:2px">${esc(temps)}</div>` +
+        `<div style="font-size:12px;color:${BRAND.muted};margin-top:2px">${esc(o.summary)}</div></td>`
       );
     }).join("");
     out.push(`<tr><td ${cardCell("padding:8px 20px 8px")}><table ${TABLE}><tr>${cells}</tr></table></td></tr>`);

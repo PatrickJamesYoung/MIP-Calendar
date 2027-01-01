@@ -140,9 +140,16 @@ describe("webHtml", () => {
       if (!out.ok) continue;
       expect(out.html).not.toMatch(/<(html|head|body|style|meta|title)\b/i);
       expect(out.html).toContain("Movement Calendar");
-      expect(out.html).toContain("var(--font-montserrat),'Montserrat',");
+      expect(out.html).toContain("var(--font-work-sans-text),'Work Sans',");
+      expect(out.html).not.toContain("Montserrat");
       expect(out.html).not.toMatch(/<a (?!target="_blank" rel="noopener noreferrer" )/);
     }
+  });
+
+  it("still shows editions stored before the December 2026 style guide", () => {
+    const old = `<html><body><h2 style="font-family:'Montserrat',Arial,Helvetica,sans-serif">Weather</h2></body></html>`;
+    const out = webHtml(old);
+    expect(out.ok && out.html).toContain("var(--font-montserrat),'Montserrat',");
   });
 
   it("keeps note text escaped", () => {

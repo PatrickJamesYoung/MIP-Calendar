@@ -297,21 +297,37 @@ removed LLM composer and are no longer read by the Daybook.
 
 ## Email design
 
-`render.ts` outputs the MIP card layout: a light gray page, one white
-card per section with a chartreuse (`#C5E629`) rule under an uppercase
-Montserrat heading, a blue (`#1663a2`) time column, chamber pills on
-committee meetings (black House, blue Senate), and a black footer. A
-special note, when there is one, is a white card with a blue left edge
-above the first section. There is no header block; Buttondown supplies
-its own.
+`render.ts` outputs the MIP card layout in the colors and type of the MIP
+style guide (December 2026; admin wiki page `mip-style-guide`): a Pale
+Tint (`#F7F5FC`) page, one white card per section with a Chartreuse
+(`#C2E812`) rule under a Royal Violet (`#3D2877`) heading in Title Case, a
+Royal Violet time column and links, Ink (`#1B1236`) body text, chamber
+tags on committee meetings (Chartreuse House, Royal Violet Senate,
+Lavender joint), and an Ink footer. A special note, when there is one, is
+a white card with a Royal Violet left edge above the first section; its
+button is a Royal Violet pill with a white label. Weather alerts are
+highlight blocks with a Pink (`#E60086`) edge. There is no header block;
+Buttondown supplies its own.
 
+- Work Sans for everything: headings ExtraBold 800, day bands and
+  subheads Bold 700, titles, times, tags and buttons SemiBold 600, body
+  Regular 400. No uppercase or letter-spacing; headings and labels are
+  Title Case. Work Sans is loaded from Google Fonts. Mail clients that
+  block web fonts (Gmail among them) show Arial instead.
+- Palette colors only. Text on Chartreuse is Royal Violet or Ink, never
+  white. Secondary text is `#5b546e` (the website's `--mip-muted`). A
+  test in `tests/daybook-build.test.ts` fails if any other color, an
+  uppercase transform or Montserrat comes back.
 - Tables and inline styles only. Every colored cell sets both `bgcolor`
-  and `background-color`; no CSS backgrounds on `div`/`p`/`span`.
-- Montserrat is loaded from Google Fonts. Mail clients that block web
-  fonts show the headings in bold Arial instead.
-- The weekly edition groups each section's rows under a gray band per
-  day instead of repeating the date on every line.
+  and `background-color`; no CSS backgrounds on `div`/`p`.
+- The weekly edition groups each section's rows under a Pale Tint band
+  per day instead of repeating the date on every line.
 - The colors live in `BRAND` at the top of `render.ts`.
+- The public page shows the stored HTML, so editions built before this
+  change keep the earlier look (gray page, blue links, uppercase
+  headings) in the archive. With the new site on, the page around the
+  edition uses the site's own pieces: the stacked title band, pill
+  buttons and the Pale Tint side column for the archive.
 - Not yet confirmed: how Buttondown wraps or rewrites this HTML in a
   real send. Check the first live issue in Gmail and Apple Mail.
 
