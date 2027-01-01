@@ -62,6 +62,7 @@ interface SitemapRow {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/calendar"), changeFrequency: "hourly", priority: 1 },
+    { url: absoluteUrl("/this-week"), changeFrequency: "hourly", priority: 0.9 },
     { url: absoluteUrl("/congressional-schedule"), changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/supreme-court"), changeFrequency: "weekly", priority: 0.8 },
     { url: absoluteUrl("/subscribe"), changeFrequency: "monthly", priority: 0.5 },

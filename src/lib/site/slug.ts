@@ -36,6 +36,7 @@ export const RESERVED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   "submit",
   "subscribe",
   "supreme-court",
+  "this-week",
   // Files and folders served from the site root
   "brand",
   "favicon",

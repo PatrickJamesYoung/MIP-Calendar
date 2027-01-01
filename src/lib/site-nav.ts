@@ -148,6 +148,7 @@ export const FOOTER_DO_GROUP: NavGroup = {
   label: "Get started",
   links: [
     { label: "Find an event", href: "/calendar" },
+    { label: "This Week", href: "/this-week" },
     { label: "Submit an event", href: "/submit" },
     { label: "Subscribe to the calendar", href: "/subscribe" },
     { label: "Borrow from the Gear Library", href: "/gear" },
